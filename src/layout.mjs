@@ -129,7 +129,7 @@ export const up = (depth) => (depth ? '../' : '');
 
 export function mark(depth) {
   return `<a class="mark" href="${up(depth)}index.html">
-  <img class="mark-logo" src="${up(depth)}assets/logo-on-dark.svg" alt="${esc(business.name)}" width="156" height="44">
+  <img class="mark-logo" src="${up(depth)}assets/logo-on-dark.svg" alt="${esc(business.name)}" width="218" height="56">
   <span class="mark-since">${esc(business.tagline)}</span>
 </a>`;
 }
@@ -144,6 +144,7 @@ export function telRow(phone) {
 function header(depth, current) {
   const p = up(depth);
   const navItems = nav
+    .filter((item) => item.topBar !== false)
     .map((item) => {
       const href = item.href.startsWith('http') ? item.href : p + item.href;
       if (item.children) {
@@ -273,15 +274,6 @@ function footer(depth, current) {
 </footer>`;
 }
 
-function mobileRail(depth) {
-  const p = up(depth);
-  return `<nav class="rail glass" aria-label="Quick actions">
-  <a href="${business.whatsapp}" target="_blank" rel="noopener"><b>WhatsApp</b>Chat now</a>
-  <a href="${p}contact.html"><b>Enquire</b>Send details</a>
-  <a href="${p}branches.html"><b>Branches</b>${branchCount} shops</a>
-  <a href="${p}index.html#equipment"><b>Range</b>${products.length} ranges</a>
-</nav>`;
-}
 
 /** Shared block: every branch as a glass card. */
 // Delivery and service reach beyond the towns with a shop in them. The
@@ -402,8 +394,7 @@ export function pageHead(depth, { title, lede, image, crumbs }) {
     <h1>${title}</h1>
     ${lede ? `<p class="lede">${lede}</p>` : ''}
   </div>
-</section>
-${tickerBar}`;
+</section>`;
 }
 
 /**
@@ -424,14 +415,18 @@ export function shell({ depth = 0, current = '', title, description, body, jsonL
 <link rel="apple-touch-icon" href="${p}assets/apple-touch-icon.png">
 <meta name="theme-color" content="#024E38">`;
 
-  const page = `${header(depth, current)}
+  // The ticker sits above the header, not under it: the header is a sticky
+  // floating pill, so the strip simply scrolls away and the pill then sticks
+  // to the top on its own. Putting it below meant it only appeared after the
+  // hero, which is not where a strip of facts earns its place.
+  const page = `${tickerBar}
+${header(depth, current)}
 <a class="skip" href="#main">Skip to the page</a>
 <main id="main" tabindex="-1">
 ${body}
 </main>
 ${footer(depth, current)}
 ${socialRail(depth)}
-${mobileRail(depth)}
 <script src="${p}app.js" defer></script>${ANALYTICS}`;
 
   if (mode === 'fragment') return `${head}\n${page}\n`;

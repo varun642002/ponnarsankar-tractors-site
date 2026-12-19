@@ -200,10 +200,20 @@ img{
 .cta-row{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 
 /* ---------- header ---------- */
-.site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:35;padding-top:10px}
+/* A plain bar, not a floating pill: it runs the full width and sits flush
+   under the fact strip, so the two read as one band across the top. The
+   pill shapes elsewhere on the site are unchanged. */
+.site-head{position:sticky;top:env(safe-area-inset-top,0px);z-index:35;padding-top:0}
 .head-row{
-  display:flex;align-items:center;gap:14px;min-height:62px;
-  padding:11px 14px;border-radius:var(--r-pill);color:var(--on-field);
+  display:flex;flex-wrap:wrap;align-items:center;gap:14px;min-height:62px;
+  padding:11px 0;border-radius:0;color:var(--on-field);
+}
+/* the bar's dark field spans the viewport while its contents stay on the
+   page's own measure, which the .wrap inside it keeps */
+.site-head > .wrap{max-width:none;padding:0}
+.site-head .head-row{
+  padding-inline:max(18px,env(safe-area-inset-left,0px));
+  border-radius:0;border-inline:0;
 }
 /* one control height across the bar, so the pills share top and bottom edges */
 .head-row .nav > a,
@@ -217,7 +227,10 @@ img{
    sets it as text beside the mark — it is sized by height and lets its width
    follow. Header and footer are both dark fields, hence the on-dark drawing
    in both places. */
-.mark-logo{height:44px;width:auto;flex:none;display:block}
+/* max-width:none matters: the global img rule caps images at their parent's
+   width, and .mark is a shrinking flex item, so on a narrow header the crest
+   was being squeezed to a few pixels wide instead of holding its size. */
+.mark-logo{height:56px;width:auto;max-width:none;flex:none;display:block}
 .mark-since{
   font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--on-field-soft);padding-left:12px;margin-left:2px;
@@ -258,11 +271,22 @@ img{
 }
 .chip:hover{border-color:var(--amber-bright);color:var(--amber-bright);background:rgba(255,255,255,.14);transform:translateY(-2px)}
 .chip:active{transform:scale(.94);transition-duration:.09s}
-.head-call{display:none}
-/* the bottom bar already carries Enquire on phones, so it appears only once
-   there is room for it beside the wordmark */
+/* Enquire lives in the header at every width now. It used to be hidden on
+   phones because the bottom bar carried it; with that bar gone it is the
+   only way to reach the enquiry form without opening the menu, so it stays
+   and simply gets tighter on a narrow screen. */
+.head-call{display:inline-flex;align-items:center;height:40px;padding:0 14px;font-size:13px}
 @media (min-width:620px){
-  .head-call{display:inline-flex;align-items:center;height:40px;padding:0 22px;font-size:15px}
+  .head-call{padding:0 22px;font-size:15px}
+}
+/* On a small phone the crest, the language chip, Menu and Enquire cannot all
+   sit at full size, so the crest steps down and the controls tighten. The
+   name is still the largest thing in the bar. */
+@media (max-width:460px){
+  .mark-logo{height:34px}
+  .head-row{gap:8px;padding-block:9px}
+  .head-row .chip{padding:9px 11px;font-size:11px}
+  .head-call{padding:0 12px;font-size:12px}
 }
 .burger{display:inline-flex}
 @media (min-width:1080px){.burger{display:none}}
@@ -283,7 +307,6 @@ img{
 .drawer[hidden]{display:none}
 /* while it is open the bottom bar would overlap it, and the page behind it
    should not scroll under the finger */
-:root.drawer-open .rail{display:none}
 :root.drawer-open body{overflow:hidden}
 @media (min-width:1080px){.drawer{display:none!important}}
 .drawer a{
@@ -340,16 +363,25 @@ img{
 /* the photograph behind these runs light in places, so they carry a shadow */
 .slide h1,.slide h2,.page-head h1{text-shadow:0 2px 18px rgba(0,0,0,.55)}
 .slide .lede,.page-head .lede{text-shadow:0 1px 10px rgba(0,0,0,.5)}
-/* The nav lives in the slide stack and shares its single grid cell, so it is
-   pinned to the bottom of the photograph itself. It used to be absolutely
-   placed against the whole hero with a bottom offset tuned for one row of
-   stat pills; on a phone those pills stack four deep and the arrows landed
-   on top of them. */
+/* The arrows, dots and pause button are off the photograph: the hero reads
+   as one picture again, and on a phone they are no longer sitting on the
+   hero's own buttons.
+
+   They are hidden, not deleted. The slideshow advances on its own, and
+   content that moves for longer than five seconds has to offer a way to
+   stop it (WCAG 2.2.2) — deleting the only pause button would fail that
+   outright. So the row is lifted out of view and brought back the moment
+   anything inside it takes keyboard focus: a keyboard or screen-reader user
+   tabs to it and gets the full set, and nobody else ever sees it. */
 .slide-nav{
   grid-area:1/1;z-index:3;align-self:end;justify-self:start;
   margin:0 0 18px max(18px,env(safe-area-inset-left,0px));
   display:flex;gap:8px;align-items:center;
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .22s ease,transform .32s var(--settle);
 }
+.slide-nav:focus-within{opacity:1;transform:none;pointer-events:auto}
+@media (prefers-reduced-motion:reduce){.slide-nav{transition:none}}
 .dot{
   width:34px;height:10px;border-radius:var(--r-pill);cursor:pointer;
   background:rgba(255,255,255,.26);border:1px solid rgba(255,255,255,.3);padding:0;
@@ -377,7 +409,7 @@ img{
 
 .plate-wrap{position:relative;z-index:2;padding-block:clamp(16px,2vw,24px) clamp(16px,2vw,22px)}
 /* same track sizing and gap as .badges, so the two rows line up column for column */
-.plate{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.plate{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 .plate > div{padding:16px 20px;border-radius:var(--r-pill);text-align:center;min-width:0}
 .plate dt{font-family:var(--display);font-size:19px;font-weight:800;color:var(--amber-bright);line-height:1.1}
 .plate dd{margin:5px 0 0;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--on-field-soft);line-height:1.5}
@@ -400,7 +432,7 @@ img{
 .sec-head .lede{margin-top:0}
 
 /* ---------- badges ---------- */
-.badges{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.badges{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 .badge{
   display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px;
   border-radius:var(--r-pill);min-width:0;
@@ -414,8 +446,25 @@ img{
 .badge span{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);line-height:1.5;display:block;margin-top:2px}
 
 /* ---------- cards ---------- */
-.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(285px,1fr))}
+/* The ranges run sideways rather than wrapping onto rows: one rail you push
+   along, which is how a shelf of machines reads. It is a real scroll
+   container, so it keeps the trackpad, the touch swipe, the scrollbar and
+   shift+wheel for free — and carries tabindex and a label in the markup so a
+   keyboard can scroll it too, which a bare overflow box cannot. */
+.grid{
+  display:flex;gap:18px;overflow-x:auto;overflow-y:visible;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  /* room for the cards' hover lift and shadow, which a clipped box would cut */
+  padding:8px 4px 18px;margin:-8px -4px -18px;
+  scroll-padding-inline:4px;
+}
+.grid > .card{flex:0 0 clamp(265px,78vw,320px);scroll-snap-align:start}
+@media (min-width:760px){.grid > .card{flex-basis:300px}}
+.grid::-webkit-scrollbar{height:8px}
+.grid::-webkit-scrollbar-thumb{background:var(--line-strong,rgba(3,97,70,.3));border-radius:99px}
+.grid:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
 .card{
+  position:relative;
   border-radius:var(--r-lg);padding:10px;overflow:hidden;text-decoration:none;
   display:flex;flex-direction:column;min-width:0;
   transition:transform .4s var(--spring),box-shadow .4s var(--settle),border-color .22s ease;
@@ -456,13 +505,13 @@ img{
 .pill-link:active{transform:translateX(2px) scale(.96);transition-duration:.09s}
 
 /* ---------- stats / why ---------- */
-.stat-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.stat-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
 .stat{border-radius:var(--r-lg);padding:24px 20px;text-align:center;transition:transform .36s var(--spring),border-color .2s ease}
 .stat:hover{transform:translateY(-5px);border-color:var(--amber)}
 .stat b{display:block;font-family:var(--display);font-size:clamp(32px,4.4vw,46px);font-weight:800;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
 .stat span{display:block;margin-top:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 
-.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 .tile{border-radius:var(--r-lg);padding:26px 24px;display:grid;gap:10px;align-content:start;min-width:0;transition:transform .36s var(--spring),border-color .2s ease}
 .tile:hover{transform:translateY(-5px);border-color:var(--amber)}
 .tile h3{font-size:21px}
@@ -516,7 +565,7 @@ img{
 .quote-shots img{width:100%;aspect-ratio:4/3;object-fit:contain}
 
 /* ---------- branches ---------- */
-.branch-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}
+.branch-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}
 .branch{border-radius:var(--r-lg);padding:24px;display:grid;gap:12px;align-content:start;min-width:0;transition:transform .36s var(--spring),border-color .2s ease}
 .branch:hover{transform:translateY(-5px);border-color:var(--amber)}
 .branch.head{border-color:var(--amber)}
@@ -606,7 +655,7 @@ tr:last-child td{border-bottom:0}
 }
 
 /* ---------- gallery ---------- */
-.gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
 .gallery button{
   padding:8px;border-radius:var(--r-lg);cursor:pointer;border:1px solid var(--glass-edge);
   background:var(--glass);display:block;overflow:hidden;
@@ -802,23 +851,6 @@ main:focus{outline:none}
 }
 
 /* ---------- mobile rail ---------- */
-.rail{
-  position:fixed;z-index:38;
-  left:max(14px,env(safe-area-inset-left,0px));
-  right:max(14px,env(safe-area-inset-right,0px));
-  bottom:calc(14px + env(safe-area-inset-bottom,0px));
-  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-  border-radius:var(--r-pill);padding:6px;
-}
-@media (min-width:860px){.rail{display:none}}
-.rail a{
-  display:grid;gap:2px;place-items:center;padding:9px 2px;text-decoration:none;text-align:center;
-  font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);
-  border-radius:var(--r-pill);
-}
-.rail a:hover{background:var(--glass-strong)}
-.rail a b{font-family:var(--display);font-size:15px;letter-spacing:.04em;color:var(--ink)}
-
 /* ---------- tamil ---------- */
 :root[lang="ta"] .ta-swap{font-family:var(--tamil);letter-spacing:0;line-height:1.28}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
@@ -844,7 +876,7 @@ main:focus{outline:none}
   .arrow{width:44px}
   /* keep the whole header bar on one height here too */
   .head-row .chip,.head-row .head-call{height:44px}
-  .mark-logo{height:34px}
+  .mark-logo{height:44px}
   .mark-since{display:none}
   .copy,.chip{display:inline-flex;align-items:center;font-size:12px}
   .copy{padding:0 14px}
@@ -885,12 +917,22 @@ main:focus{outline:none}
 /* ====================================================== card + get price */
 /* A card is one big link, so the enquiry button cannot live inside it. The
    two are siblings in a wrapper that stretches to the grid row height. */
-.card-wrap{display:flex;flex-direction:column;gap:10px;min-width:0}
-.card-wrap>.card{flex:1}
-.card-price{justify-content:center;width:100%}
+/* Both calls to action sit in the card's foot. "View details" stretches an
+   invisible layer across the whole card so the card still reads as one big
+   target; the price button is lifted above that layer so its own tap wins. */
+.card-foot{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.card-open::after{content:"";position:absolute;inset:0;z-index:0}
+/* Kept to one line and sized to its words. Full width at the button's normal
+   size wrapped "Get quotation on WhatsApp" onto two rows and made the card
+   bottom-heavy; the mark says which app it opens, so the words need not. */
+.card-price{
+  position:relative;z-index:1;margin-left:auto;
+  gap:7px;padding:9px 15px;font-size:13px;white-space:nowrap;
+}
+.card-price .icon{width:16px;height:16px}
 
 /* ========================================================= job router */
-.jobs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.jobs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
 .job{
   position:relative;border-radius:var(--r-lg);padding:26px 24px;text-decoration:none;
   display:grid;gap:11px;align-content:start;min-width:0;
@@ -934,7 +976,7 @@ main:focus{outline:none}
 }
 
 /* ============================================================== brands */
-.brands{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.brands{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
 .brand{border-radius:var(--r-lg);padding:26px 24px;display:grid;gap:13px;align-content:start;min-width:0;transition:transform .36s var(--spring),border-color .2s ease}
 .brand:hover{transform:translateY(-5px);border-color:var(--amber)}
 .brand-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
@@ -999,7 +1041,7 @@ main:focus{outline:none}
 /* ===================================================== subsidy documents */
 .doc-list{
   list-style:none;margin:0;padding:0;
-  display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));
+  display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(248px,100%),1fr));
 }
 .doc-list li{
   display:flex;align-items:flex-start;gap:11px;min-width:0;
@@ -1020,21 +1062,24 @@ main:focus{outline:none}
    exactly half its own width, so the second copy arrives where the first
    began and the loop never shows a join. */
 .ticker{
-  background:var(--field-deep);color:var(--on-field);
+  /* a darker tone than the header below it, so the two read as two bands
+     rather than one slab of the same green */
+  background:#01261B;color:var(--on-field);
   overflow:hidden;position:relative;
-  border-block:1px solid rgba(255,255,255,.1);
-  /* the edges fade rather than cut, so a line never looks chopped */
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
-  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  /* No mask here. Fading the ends to transparent let the page behind show
+     through, which against a pale background read as white patches eating
+     into the strip. A clean edge is better than a dirty fade. */
 }
 .tick-track{display:flex;width:max-content;animation:tick 48s linear infinite}
 .ticker:hover .tick-track,.ticker:focus-within .tick-track{animation-play-state:paused}
 .tick-run{display:flex;flex:none}
 .tick{
-  display:inline-flex;align-items:center;gap:10px;flex:none;
-  padding:13px 26px;font-family:var(--display);font-size:15px;font-weight:600;
-  letter-spacing:.05em;color:var(--on-field);white-space:nowrap;
+  display:inline-flex;align-items:center;gap:8px;flex:none;
+  padding:8px 22px;font-family:var(--display);font-size:13.5px;font-weight:600;
+  letter-spacing:.05em;color:var(--on-field-soft);white-space:nowrap;
 }
+.tick .icon{width:16px;height:16px}
 .tick .icon{color:var(--fill);flex:none}
 @keyframes tick{to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){
@@ -1047,11 +1092,20 @@ main:focus{outline:none}
 
 /* ====================================================== brands we deal in */
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+/* the marks run sideways rather than wrapping, so the row stays one line of
+   brands however many there are; same scroll container as the range rail */
 .strip-label{
   font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
   color:var(--ink-soft);flex:none;
 }
-.strip-items{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px;flex:1;min-width:0}
+.strip-items{
+  list-style:none;margin:0;padding:4px 2px 12px;display:flex;gap:12px;flex:1;min-width:0;
+  overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+}
+.strip-items > li{flex:none;scroll-snap-align:start}
+.strip-items::-webkit-scrollbar{height:6px}
+.strip-items::-webkit-scrollbar-thumb{background:rgba(3,97,70,.28);border-radius:99px}
+.strip-items:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .strip-items li{
   display:grid;place-items:center;min-width:128px;height:66px;padding:0 20px;
   border-radius:var(--r-md);background:var(--glass-strong);border:1px solid var(--line);
@@ -1064,7 +1118,7 @@ main:focus{outline:none}
 .strip-type{font-family:var(--display);font-size:18px;font-weight:800;letter-spacing:.03em;color:var(--field-deep);text-align:center;line-height:1.1}
 
 /* ======================================================= distributor list */
-.dists{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.dists{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
 .dist{
   display:flex;align-items:center;gap:15px;min-width:0;
   padding:13px 18px;border-radius:var(--r-md);

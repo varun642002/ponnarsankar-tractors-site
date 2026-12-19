@@ -1,5 +1,5 @@
 import { carousel, branchCount, branchWord, products, partners } from '../data.mjs';
-import { esc, branchGrid, enquiryPanel, shell, img, SIZES, tickerBar } from '../layout.mjs';
+import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
 import {
   localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
   useCaseCards, brandBlocks, videoBlock, distributorList, brandStrip,
@@ -49,8 +49,6 @@ export function home(mode) {
     </div>
   </div>
 </section>
-
-${tickerBar}
 
 <section class="band-tight"><div class="wrap">${brandStrip}</div></section>
 

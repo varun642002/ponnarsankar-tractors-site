@@ -61,7 +61,6 @@ test('the menu covers the page and hides the bottom bar', async ({ page }) => {
 
   await expect(drawer).toBeVisible();
   await expect(burger).toHaveText('Close');
-  await expect(page.locator('.rail')).toBeHidden();
 
   const state = await page.evaluate(() => {
     const d = document.getElementById('drawer');
@@ -82,12 +81,13 @@ test('the menu covers the page and hides the bottom bar', async ({ page }) => {
 
   await page.keyboard.press('Escape');
   await expect(drawer).toBeHidden();
-  await expect(page.locator('.rail')).toBeVisible();
 });
 
-test('Enquire stays out of the phone header', async ({ page }) => {
+test('Enquire is reachable from the phone header', async ({ page }) => {
   await page.goto('/index.html');
-  await expect(page.locator('.head-call')).toBeHidden();
+  // the bottom bar that used to carry it is gone, so the header is now the
+  // only way to the enquiry form short of opening the menu
+  await expect(page.locator('.head-call')).toBeVisible();
   // the wordmark is the crest image now, so "not truncated" means it fits
   // inside the header pill rather than running off the side of it
   const fits = await page.evaluate(() => {
@@ -112,6 +112,9 @@ test('the carousel advances and its dot follows', async ({ page }) => {
     }));
 
   const before = await state();
+  // the control row sits off the photograph and only takes pointer events
+  // once something inside it has focus, which is how a keyboard user gets it
+  await page.locator('#slide-next').focus();
   await page.locator('#slide-next').click();
   await expect.poll(async () => (await state()).slide).not.toBe(before.slide);
 
@@ -123,6 +126,7 @@ test('the carousel advances and its dot follows', async ({ page }) => {
 test('the slideshow can be stopped and announces itself', async ({ page }) => {
   await page.goto('/index.html');
   const pause = page.locator('#slide-pause');
+  await pause.focus(); // hidden until focused, so the photograph stays clean
   await expect(pause).toHaveAttribute('aria-label', 'Pause the slideshow');
 
   await pause.click();
@@ -254,6 +258,7 @@ test('the active dot fills towards the next slide, and empties when stopped', as
   await expect.poll(filled, { message: 'the bar should be growing' }).toBeGreaterThan(0.2);
 
   // stopping the slideshow has to stop the clock it is drawing
+  await page.locator('#slide-pause').focus();
   await page.locator('#slide-pause').click();
   await expect.poll(filled, { message: 'a stopped bar shows no time running' }).toBe(0);
   await page.waitForTimeout(1500);
@@ -265,6 +270,7 @@ test('each slide uncovers its photograph within its turn', async ({ page }) => {
   // Stop autoplay first. The cover clears at six seconds and the slide turns at
   // seven, so against a moving carousel this test would be sampling a one
   // second window and would fail on timing rather than on behaviour.
+  await page.locator('#slide-pause').focus();
   await page.locator('#slide-pause').click();
 
   const scrim = () =>

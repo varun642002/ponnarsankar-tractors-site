@@ -2,6 +2,7 @@
 import {
   business, badges, support, partners, testimonials, products, branches, branchWord,
   productOfferings, useCases, useCaseCount, brandGroups, videos, waAbout,
+  tradeBrands,
 } from './data.mjs';
 import { esc, img, SIZES, ORIGIN } from './layout.mjs';
 import { icon } from './icons.mjs';
@@ -109,10 +110,13 @@ export const specChips = (model, limit = 3) =>
 // within an anchor is invalid and a tap would open whichever the browser
 // guessed. Card and button are siblings in a wrapper instead.
 export const productCards = (depth = 0) =>
-  `<div class="grid">${products
+  `<div class="grid" role="region" aria-label="Our ranges, scroll sideways for more" tabindex="0">${products
     .map(
-      (p) => `<div class="card-wrap">
-<a class="card glass" href="products/${p.slug}.html">
+      // The card is a div, not a link. Both the details link and the price
+      // button live inside it, and an anchor inside an anchor is invalid, so
+      // "View details" stretches a transparent layer over the whole card to
+      // keep it clickable end to end; the price button sits above that layer.
+      (p) => `<div class="card glass">
   <span class="card-media">${img(p.image, { cls: 'card-img', alt: esc(p.name), sizes: SIZES.card })}</span>
   <div class="card-body">
     <h3>${esc(p.name)}<span class="ta">${p.ta}</span></h3>
@@ -122,10 +126,11 @@ export const productCards = (depth = 0) =>
       .slice(0, 4)
       .map((m) => `<li>${esc(m.name.replace(/^(VST Shakti |Gomadhi |Tractor )/, ''))}</li>`)
       .join('\n')}</ul>
-    <div class="card-foot"><span class="pill-link">View details &rarr;</span></div>
+    <div class="card-foot">
+      <a class="pill-link card-open" href="products/${p.slug}.html">View details &rarr;</a>
+      <a class="btn btn-amber card-price" href="${waAbout(p.name)}" target="_blank" rel="noopener">${icon('whatsapp')}Get quotation</a>
+    </div>
   </div>
-</a>
-<a class="btn btn-amber card-price" href="${waAbout(p.name)}" target="_blank" rel="noopener">Get price on WhatsApp</a>
 </div>`,
     )
     .join('\n')}</div>`;
@@ -154,9 +159,9 @@ export const brandBlocks = (depth = 0) =>
       (b) => `<article class="brand glass">
   <div class="brand-head">
     <h3>${esc(b.maker)}</h3>
-    <span class="seal">${esc(b.standing)}</span>
+    ${b.standing ? `<span class="seal">${esc(b.standing)}</span>` : ''}
   </div>
-  <p class="tagline">${esc(b.note)}</p>
+  ${b.note ? `<p class="tagline">${esc(b.note)}</p>` : ''}
   <ul class="brand-ranges">${b.ranges
     .map(
       (p) => `<li><a href="${depth ? '' : ''}products/${p.slug}.html">${esc(p.name)}<span>${
@@ -249,14 +254,14 @@ export const distributorList = `<ul class="dists">${brandGroups
 // else's mark taken off the web.
 export const brandStrip = `<div class="strip">
   <p class="strip-label">Brands we deal in</p>
-  <ul class="strip-items">${brandGroups
+  <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[...brandGroups.map((b) => ({ name: b.maker, logo: b.logo })), ...tradeBrands]
     .map(
       (b) => `<li>${
         b.logo
           ? b.logo.endsWith('.svg')
-            ? `<img src="${b.logo}" alt="${esc(b.maker)}" width="78" height="48" loading="lazy" decoding="async">`
-            : img(b.logo, { alt: esc(b.maker), sizes: SIZES.logo })
-          : `<span class="strip-type">${esc(b.maker)}</span>`
+            ? `<img src="${b.logo}" alt="${esc(b.name)}" width="78" height="48" loading="lazy" decoding="async">`
+            : img(b.logo, { alt: esc(b.name), sizes: SIZES.logo })
+          : `<span class="strip-type">${esc(b.name)}</span>`
       }</li>`,
     )
     .join('')}</ul>

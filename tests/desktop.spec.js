@@ -176,21 +176,26 @@ test('the header and footer crests actually render', async ({ page }) => {
 
 test('every machine card offers a price on WhatsApp, naming that machine', async ({ page }) => {
   await page.goto('/index.html');
-  const cards = page.locator('.card-wrap');
+  const cards = page.locator('.grid > .card');
   const n = await cards.count();
-  expect(n, 'one wrapper per range').toBeGreaterThan(3);
+  expect(n, 'one card per range').toBeGreaterThan(3);
   for (let i = 0; i < n; i++) {
-    const wrap = cards.nth(i);
-    const name = (await wrap.locator('.card h3').innerText()).split('\n')[0].trim();
-    const href = await wrap.locator('.card-price').getAttribute('href');
+    const card = cards.nth(i);
+    const name = (await card.locator('h3').innerText()).split('\n')[0].trim();
+    const href = await card.locator('.card-price').getAttribute('href');
     // the point of the button is that the branch does not have to ask which
     // machine was meant, so the name has to be in the message itself
     expect(decodeURIComponent(href), name).toContain(name);
     expect(href).toContain('wa.me/');
+    // and it belongs in the card, beside View details
+    await expect(card.locator('.card-foot .card-price')).toHaveCount(1);
   }
-  // a link inside a link would be invalid and the tap ambiguous
-  expect(await page.locator('.card a.card-price').count(), 'price link must not nest in the card link').toBe(0);
-  expect(await page.locator('.card-wrap > .card-price').count(), 'it is a sibling of the card').toBe(n);
+  // an anchor inside an anchor is invalid and its tap ambiguous, which is why
+  // the card is a div with a stretched link rather than one big <a>
+  const nested = await page.evaluate(
+    () => [...document.querySelectorAll('a a')].map((a) => a.outerHTML.slice(0, 80)),
+  );
+  expect(nested, 'no link may sit inside another link').toEqual([]);
 });
 
 test('the job router sends you to a section that exists, with a true count', async ({ page }) => {
@@ -311,7 +316,7 @@ test('the carousel controls stay on the photograph, clear of the stat pills', as
 test('the hero figures are counted, not typed', async ({ page }) => {
   await page.goto('/index.html');
   const said = await page.locator('.plate dt').allInnerTexts();
-  const ranges = await page.locator('.card-wrap').count();
+  const ranges = await page.locator('.grid > .card').count();
   const branches = await page.locator('.branch:not(.area)').count();
   expect(said.find((t) => t.includes('ranges'))).toBe(`${ranges} ranges`);
   expect(said.find((t) => t.includes('branches'))).toBe(`${branches} branches`);
@@ -351,10 +356,129 @@ test('the brand strip and distributor list cover every maker, once each', async 
   await page.goto('/index.html');
   const makers = await page.locator('.dist-text b').allInnerTexts();
   expect(new Set(makers).size, 'no maker listed twice').toBe(makers.length);
-  expect(makers.length).toBe(3);
-  await expect(page.locator('.strip-items li')).toHaveCount(makers.length);
-  // a maker with no logo file is set as type, never as a borrowed image
-  const imgs = await page.locator('.strip-items img').count();
-  const types = await page.locator('.strip-type').count();
-  expect(imgs + types, 'every strip slot shows either a logo or a wordmark').toBe(makers.length);
+  expect(makers.length, 'one entry per maker we sell machines from').toBeGreaterThanOrEqual(3);
+
+  // The strip carries those makers plus the brands we only stock (oils,
+  // blades), so it is longer than the distributor list by exactly those.
+  const trade = await page.evaluate(
+    () => [...document.querySelectorAll('.strip-items > li')].length,
+  );
+  expect(trade, 'the strip covers at least every maker').toBeGreaterThanOrEqual(makers.length);
+
+  const slots = await page.evaluate(() =>
+    [...document.querySelectorAll('.strip-items > li')].map((li) => ({
+      img: !!li.querySelector('img'),
+      type: !!li.querySelector('.strip-type'),
+      label: (li.querySelector('img')?.alt || li.textContent).trim(),
+    })),
+  );
+  // every slot shows either a logo or a wordmark, never both and never neither
+  for (const s of slots) {
+    expect(s.img !== s.type, `${s.label}: a logo or a wordmark, not both`).toBe(true);
+  }
+  expect(new Set(slots.map((s) => s.label)).size, 'no brand twice').toBe(slots.length);
+  // the row scrolls sideways, so it must be reachable from a keyboard
+  await expect(page.locator('.strip-items')).toHaveAttribute('tabindex', '0');
+});
+
+test('the ticker runs across the very top, above the sticky header', async ({ page }) => {
+  for (const path of ['/index.html', '/products.html', '/subsidy.html']) {
+    await page.goto(path);
+    const first = await page.evaluate(() => document.body.firstElementChild.className);
+    expect(first, `${path}: the strip must be the first thing on the page`).toContain('ticker');
+
+    const top = await page.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      return { ticker: r('.ticker'), head: r('.site-head') };
+    });
+    expect(top.ticker.top, `${path}: flush with the top`).toBeLessThanOrEqual(1);
+    expect(top.head.top, `${path}: header sits under the strip`).toBeGreaterThanOrEqual(
+      top.ticker.bottom - 1,
+    );
+
+    // and the header still sticks once the strip has scrolled away
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await page.waitForTimeout(120);
+    const after = await page.evaluate(() => ({
+      head: document.querySelector('.site-head').getBoundingClientRect().top,
+      ticker: document.querySelector('.ticker').getBoundingClientRect().bottom,
+    }));
+    expect(after.head, `${path}: header must stick to the top`).toBeLessThanOrEqual(2);
+    expect(after.ticker, `${path}: the strip scrolls away rather than sticking`).toBeLessThan(0);
+  }
+});
+
+test('the carousel controls are off the photograph but still reachable', async ({ page }) => {
+  await page.goto('/index.html');
+  const nav = page.locator('.slide-nav');
+
+  // not on the picture, and not in the way of the hero's own buttons
+  const hidden = await nav.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { opacity: cs.opacity, pointer: cs.pointerEvents };
+  });
+  expect(hidden.opacity, 'the control row must not show over the photograph').toBe('0');
+  expect(hidden.pointer, 'and must not swallow taps meant for the hero buttons').toBe('none');
+
+  // but an auto-advancing slideshow has to offer a way to stop it, so the
+  // controls come back for anyone arriving by keyboard
+  await page.locator('#slide-pause').focus();
+  await expect
+    .poll(async () => (await nav.evaluate((el) => getComputedStyle(el).opacity)) === '1', {
+      message: 'the row must appear when it takes focus',
+    })
+    .toBe(true);
+  const shown = await nav.evaluate((el) => getComputedStyle(el).pointerEvents);
+  expect(shown).toBe('auto');
+
+  // and pausing still works from there
+  await page.locator('#slide-pause').click();
+  await expect(page.locator('#slide-pause')).toHaveAttribute('aria-label', /play|resume/i);
+});
+
+test('the two rails scroll sideways and the crest is never squeezed', async ({ page }) => {
+  await page.goto('/index.html');
+
+  for (const [sel, what] of [
+    ['.grid', 'the range rail'],
+    ['.strip-items', 'the brand rail'],
+  ]) {
+    const rail = await page.locator(sel).evaluate((el) => ({
+      overflowX: getComputedStyle(el).overflowX,
+      tabindex: el.getAttribute('tabindex'),
+      role: el.getAttribute('role'),
+      label: el.getAttribute('aria-label'),
+      children: el.children.length,
+    }));
+    expect(rail.overflowX, `${what} must scroll sideways`).toBe('auto');
+    // a scroll container that only a mouse can reach fails WCAG 2.1.1
+    expect(rail.tabindex, `${what} must be reachable from a keyboard`).toBe('0');
+    expect(rail.role, `${what} needs a role for that tab stop to make sense`).toBe('region');
+    expect(rail.label, `${what} needs a name`).toBeTruthy();
+    expect(rail.children, `${what} should hold something`).toBeGreaterThan(2);
+  }
+
+  // the crest sits in a shrinking flex item, so it must opt out of max-width
+  // 280 is below any phone, deliberately: the squeeze showed up first at the
+  // narrow end, and a rule that only holds at common widths is not a rule
+  for (const w of [280, 320, 360, 390, 768, 1280]) {
+    await page.setViewportSize({ width: w, height: 860 });
+    // the header and the footer both draw it, and both sit in flex rows
+    const crests = await page.evaluate(() =>
+      [...document.querySelectorAll('.mark-logo')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { w: r.width, h: r.height, natural: el.naturalWidth / el.naturalHeight };
+      }),
+    );
+    expect(crests.length, 'the crest should be drawn').toBeGreaterThan(0);
+    for (const logo of crests) {
+      // drawn at its true proportions, not crushed to a sliver
+      expect(logo.w / logo.h, `crest distorted at ${w}px`).toBeCloseTo(logo.natural, 1);
+      expect(logo.w, `crest collapsed at ${w}px`).toBeGreaterThan(90);
+    }
+    const over = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(over, `page overflows sideways at ${w}px`).toBeLessThanOrEqual(1);
+  }
 });

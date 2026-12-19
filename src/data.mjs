@@ -10,7 +10,7 @@ export const business = {
     { display: '+91 90423 50451', raw: '+919042350451' },
     { display: '+91 94434 24552', raw: '+919443424552' },
   ],
-  whatsapp: 'https://wa.me/919042350451?text=Hello!%20I%20have%20an%20enquiry%20about%20your%20products.',
+  whatsapp: 'https://wa.me/919344535277?text=Hello!%20I%20have%20an%20enquiry%20about%20your%20products.',
   address: {
     lines: ['Bypass Road, Padamudipaalayam', 'Paramathi Velur, Namakkal — 638 182'],
     street: 'Bypass Road, Padamudipaalayam',
@@ -78,8 +78,12 @@ export const nav = [
   { label: 'Home', ta: 'முகப்பு', href: 'index.html' },
   { label: 'About', ta: 'எங்களைப் பற்றி', href: 'about.html' },
   { label: 'Products', ta: 'தயாரிப்புகள்', href: 'products.html', children: true },
-  { label: 'Gallery', ta: 'படத்தொகுப்பு', href: 'about.html#gallery' },
-  { label: 'Branches', ta: 'கிளைகள்', href: 'branches.html' },
+  // topBar:false keeps these off the header row — it was crowded — while the
+  // menu, the footer and the bottom rail still carry them. Dropping them from
+  // the data outright would orphan branches.html and the gallery, which is the
+  // last thing a business with five shops wants.
+  { label: 'Gallery', ta: 'படத்தொகுப்பு', href: 'about.html#gallery', topBar: false },
+  { label: 'Branches', ta: 'கிளைகள்', href: 'branches.html', topBar: false },
   { label: 'Subsidy', ta: 'மானியம்', href: 'subsidy.html' },
   { label: 'Contact', ta: 'தொடர்பு', href: 'contact.html' },
 ];
@@ -228,6 +232,146 @@ export const gallery = [
 ].map((alt, i) => ({ src: `assets/gallery-${i + 1}.jpg`, alt }));
 
 export const products = [
+  {
+    slug: 'blades',
+    name: 'Rotavator & Tiller Blades',
+    ta: 'கத்திகள்',
+    maker: 'Bull Agro Implements',
+    image: 'assets/blades.webp',
+    summary: 'Replacement blades for rotavators, power tillers and weeders, from Bull Agro and Star Italy.',
+    intro:
+      'Blades are the part that wears out, and the part a machine is worth nothing without. We hold rotary tiller, power tiller and weeder blades from Bull Agro, and L-type rotavator blades in the Star Italy pattern. Bring the old blade or tell us the machine and working width, and we will match the pattern, the pitch and the bolt holes.',
+    models: [
+      {
+        name: 'Bull Power',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull Power HD',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull Jumbo HD',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull MM 12 L Type',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull MM 12 C Type',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull Max',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Export Plus C Type',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Export Plus L Type',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull Prime',
+        maker: 'Bull Agro Implements',
+        body: 'A rotary tiller blade from the Bull Agro range. Ask us which pattern and pitch suit your machine.',
+        specs: [
+          ['Fits', 'Rotary tillers and rotavators'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull HD [S] 681',
+        maker: 'Bull Agro Implements',
+        body: 'A power tiller blade from the Bull Agro range. Bring your old blade or the machine model and we will match it.',
+        specs: [
+          ['Fits', 'Power tillers'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull HD [S] 981',
+        maker: 'Bull Agro Implements',
+        body: 'A power tiller blade from the Bull Agro range. Bring your old blade or the machine model and we will match it.',
+        specs: [
+          ['Fits', 'Power tillers'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull Sharp Edge',
+        maker: 'Bull Agro Implements',
+        body: 'A power tiller blade from the Bull Agro range. Bring your old blade or the machine model and we will match it.',
+        specs: [
+          ['Fits', 'Power tillers'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Bull Weeder Blade',
+        maker: 'Bull Agro Implements',
+        body: 'The Bull Agro power weeder blade, for the small inter-cultivation machines.',
+        specs: [
+          ['Fits', 'Power weeders'],
+          ['Supplied by', 'Bull Agro Implements'],
+        ],
+      },
+      {
+        name: 'Star Italy L-type rotavator blades',
+        image: 'assets/blades.webp',
+        maker: 'Star Italy',
+        body: 'L-type rotavator blades in the Star Italy pattern, the type most of our rotavator customers replace. Sold by the set; tell us your working width and blade count and we will make it up.',
+        specs: [
+          ['Type', 'L-type'],
+          ['Fits', 'Rotavators'],
+          ['Sold as', 'A full set'],
+        ],
+      },
+    ],
+  },
   {
     slug: 'power-tiller',
     name: 'Power Tillers',
@@ -566,7 +710,10 @@ export const searchTerms = [
 // A WhatsApp link that already names the machine. A farmer who taps "Get price"
 // on a rotavator should not then have to type which rotavator they meant, and
 // the branch should not have to ask.
-const WA_NUMBER = '919042350451';
+// The WhatsApp line, which is not either of the numbers listed for calling.
+// Every "get a quotation" link on the site is built from this one constant,
+// so the two can never drift apart.
+const WA_NUMBER = '919344535277';
 export const waAbout = (what) =>
   `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
     `Hello! I would like the price of the ${what}.`,
@@ -610,8 +757,16 @@ const MAKER_NOTES = {
   'VST Shakti': {
     standing: 'Authorised dealer',
     note: 'Power tillers from VST Tillers Tractors, held in stock with genuine spares and factory-trained service.',
-    // no logo file for VST, so the name is set in our own display face rather
-    // than a picture of someone else's mark pulled off the web
+    // the shop supplied this mark itself; it arrived on a black card, so the
+    // black is lifted out and the white of the wordmark set in our deep green
+    logo: 'assets/vst-logo.png',
+  },
+  'Bull Agro Implements': {
+    // No standing is claimed here. The shop stocks these blades; whether that
+    // comes with a dealership of any kind is not something this site can say,
+    // and an empty badge is worse than none.
+    standing: '',
+    note: 'Rotary tiller, power tiller and weeder blades from Bull Agro Implements, Coimbatore, matched to your machine at the counter.',
     logo: null,
   },
   'Gomadhi Engineering': {
@@ -635,6 +790,19 @@ export const brandGroups = [...new Set(products.map((p) => p.maker))].map((maker
 
 // The districts the branches sit in, counted from the addresses rather than
 // listed by hand. Delivery and service run out of the nearest of them.
+
+/* Brands held on the shelf rather than ranges we sell machines from, so they
+   belong on the strip but not in the distributor list. The two oil marks are
+   Castrol's own logo file (public domain on Wikimedia, a trademark of its
+   owner). Servo has no logo file of its own, and the IndianOil mark is not
+   the Servo mark, so Servo is set in our own face like every other name we
+   hold no artwork for. */
+export const tradeBrands = [
+  { name: 'Castrol', note: 'Engine and transmission oils', logo: 'assets/castrol-logo.svg' },
+  { name: 'Servo', note: "IndianOil's lubricant range", logo: null },
+  { name: 'Star Italy', note: 'L-type rotavator blades', logo: null },
+];
+
 export const districts = [
   ...new Set(
     branches.map((b) =>
