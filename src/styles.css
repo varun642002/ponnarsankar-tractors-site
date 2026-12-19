@@ -481,7 +481,10 @@ img{
 .card:hover::after{opacity:1}
 .card:active{transform:translateY(-2px) scale(.995);transition-duration:.1s}
 .card-media{display:block;overflow:hidden;border-radius:var(--r-md);min-width:0}
-.card-img{aspect-ratio:16/10;max-width:100%;width:100%;display:block;object-fit:cover;background:var(--paper-2);transition:transform .55s var(--settle)}
+/* 16/7 rather than 16/10: the photograph was taking the top third of the
+   card and pushing the name, the summary and the chips down. The machine
+   still reads at this height, and the words arrive sooner. */
+.card-img{aspect-ratio:16/7;max-width:100%;width:100%;display:block;object-fit:cover;background:var(--paper-2);transition:transform .55s var(--settle)}
 .card:hover .card-img{transform:scale(1.08)}
 .card-body{padding:18px 12px 12px;display:flex;flex-direction:column;gap:11px;flex:1;min-width:0}
 .card h3{font-size:25px}
