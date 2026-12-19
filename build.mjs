@@ -12,13 +12,14 @@ import { productsIndex, productPage } from './src/pages/products.mjs';
 import { about } from './src/pages/about.mjs';
 import { branchesPage, contact } from './src/pages/branches.mjs';
 import { notFound } from './src/pages/not-found.mjs';
+import { ORIGIN } from './src/layout.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, 'dist');
-// Where the built site will be served from, used by sitemap.xml and robots.txt.
+// ORIGIN comes from src/layout.mjs, which also writes it into og:image, so the
+// sitemap, the canonical links and the share card cannot point at two places.
 // Override when deploying elsewhere:
 //   SITE_ORIGIN=https://ponnarsankartractors.com node build.mjs
-const ORIGIN = (process.env.SITE_ORIGIN || 'https://varun642002.github.io/ponnarsankar-tractors-site').replace(/\/$/, '');
 
 const pages = [
   ['index.html', home('document'), '1.0'],
@@ -48,8 +49,21 @@ Sitemap: ${ORIGIN}/sitemap.xml
 await rm(dist, { recursive: true, force: true });
 await mkdir(join(dist, 'products'), { recursive: true });
 
+// Each page states its own address. The pages render before build.mjs pairs
+// them with a path, so the two tags that need one are added here rather than
+// threading the path through every page function.
+const withAddress = (html, path) => {
+  const url = `${ORIGIN}/${path === 'index.html' ? '' : path}`;
+  return html.replace(
+    '<meta property="og:type" content="website">',
+    `<link rel="canonical" href="${url}">
+<meta property="og:url" content="${url}">
+<meta property="og:type" content="website">`,
+  );
+};
+
 for (const [path, html] of pages) {
-  await writeFile(join(dist, path), html);
+  await writeFile(join(dist, path), withAddress(html, path));
 }
 // Served for any unknown path, so it is not in the sitemap and its links are
 // resolved against the deploy's base path rather than the path that was typed.
@@ -67,7 +81,7 @@ await cp(join(here, 'src', 'app.js'), join(dist, 'app.js'));
 // A source with no variant is already small enough to serve as it is.
 const assetsDir = join(here, 'assets');
 const assetNames = new Set(await readdir(assetsDir));
-const VARIANTS = [480, 720, 960, 1440];
+const VARIANTS = [320, 480, 720, 960, 1440];
 const supersededBySmallerCopies = (name) => {
   const m = /^(.+)\.(?:webp|jpe?g|png)$/i.exec(name);
   return m ? VARIANTS.some((w) => assetNames.has(`${m[1]}-${w}.webp`)) : false;

@@ -1,23 +1,76 @@
 /** Fragments shared by more than one page. */
-import { business, badges, support, partners, testimonials, products } from './data.mjs';
-import { esc, img, SIZES } from './layout.mjs';
+import { business, badges, support, partners, testimonials, products, branches, productOfferings } from './data.mjs';
+import { esc, img, SIZES, ORIGIN } from './layout.mjs';
 
+// A branch's address is written as two lines for the page; schema.org wants
+// the street on its own and the town and postcode apart from it. Each branch
+// line reads "<street>" then "<locality> — <postcode>", so the second line is
+// split on the dash where there is one.
+const postal = (lines) => {
+  // Rasipuram is a single line, with no street we have been given. An empty
+  // streetAddress or locality is worse than none at all, so a one-line address
+  // becomes the locality and no street is claimed.
+  const [first, tail = ''] = lines;
+  const m = /^(.*?)\s*[—-]\s*([\d\s]+)$/.exec(tail);
+  const locality = (m ? m[1] : tail).trim().replace(/,\s*Tamil Nadu$/i, '');
+  return {
+    '@type': 'PostalAddress',
+    ...(tail ? { streetAddress: first } : {}),
+    addressLocality: locality || first.replace(/,\s*Tamil Nadu$/i, '').trim(),
+    ...(m ? { postalCode: m[2].replace(/\s+/g, '') } : {}),
+    addressRegion: 'Tamil Nadu',
+    addressCountry: 'IN',
+  };
+};
+
+const HOURS = {
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  opens: '09:00',
+  closes: '18:00',
+};
+
+/** The dealership and its six shops, so a search engine can place each one.
+    Every branch is its own node under the head office, since they are real
+    separate addresses with their own phone numbers, not one store. */
 export const localBusiness = {
   '@context': 'https://schema.org',
   '@type': 'AutoPartsStore',
+  '@id': `${ORIGIN}/#business`,
   name: business.name,
+  url: `${ORIGIN}/`,
+  image: `${ORIGIN}/assets/share-card.jpg`,
+  logo: `${ORIGIN}/assets/apple-touch-icon.png`,
+  description:
+    'Authorised VST Tillers Tractors and Gomadhi Engineering dealer in Namakkal, selling power tillers, round balers, rotavators, cultivators and farm implements with spares and service from six branches across Tamil Nadu.',
   foundingDate: String(business.since),
   telephone: business.phones.map((p) => p.raw),
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: business.address.street,
-    addressLocality: business.address.locality,
-    addressRegion: business.address.region,
-    postalCode: business.address.postalCode,
-    addressCountry: 'IN',
-  },
-  openingHours: 'Mo-Sa 09:00-18:00',
+  priceRange: '$$',
+  currenciesAccepted: 'INR',
+  address: postal(business.address.lines),
+  hasMap: business.maps,
+  openingHoursSpecification: [HOURS],
+  areaServed: ['Namakkal', 'Tiruchirapalli', 'Karur', 'Salem', 'Erode'].map((n) => ({
+    '@type': 'AdministrativeArea',
+    name: n,
+  })),
+  // each offering is { en, ta }; schema takes one name
+  makesOffer: productOfferings.map((o) => ({
+    '@type': 'Offer',
+    itemOffered: { '@type': 'Product', name: o.en },
+  })),
   sameAs: business.social.map((s) => s.href),
+  subOrganization: branches
+    .filter((b) => !b.head)
+    .map((b) => ({
+      '@type': 'AutoPartsStore',
+      name: `${business.name} — ${b.name}`,
+      parentOrganization: { '@id': `${ORIGIN}/#business` },
+      telephone: b.phones.map((x) => x.raw),
+      address: postal(b.address),
+      hasMap: b.maps,
+      openingHoursSpecification: [HOURS],
+    })),
 };
 
 export const badgeStrip = `<div class="badges">${badges

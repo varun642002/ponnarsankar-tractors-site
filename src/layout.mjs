@@ -7,7 +7,7 @@ import { icon } from './icons.mjs';
 const assetFiles = new Set(
   readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'assets')),
 );
-const VARIANT_WIDTHS = [480, 720, 960, 1440];
+const VARIANT_WIDTHS = [320, 480, 720, 960, 1440];
 
 /**
  * An <img> offering the narrow variants optimize.py wrote, so a phone fetches a
@@ -51,6 +51,26 @@ export const SIZES = {
   quote: '(min-width:900px) 30vw, 60vw',
   logo: '160px',
 };
+
+/** Where the built site will be served from. build.mjs imports this so the
+    sitemap, the canonical links and the share card URL cannot drift apart. */
+export const ORIGIN = (process.env.SITE_ORIGIN
+  || 'https://varun642002.github.io/ponnarsankar-tractors-site').replace(/\/$/, '');
+
+/** One analytics tag, added only when a build asks for it:
+ *
+ *   SITE_ANALYTICS=https://plausible.io/js/script.js \
+ *   SITE_ANALYTICS_ID=ponnarsankartractors.com node build.mjs
+ *
+ * Nothing is loaded otherwise, so the site stays at zero third-party requests
+ * until there is an account to point it at. Both Plausible and GoatCounter
+ * take this shape; neither sets a cookie, so no consent banner is needed.
+ */
+const ANALYTICS = process.env.SITE_ANALYTICS
+  ? `<script defer src="${process.env.SITE_ANALYTICS}"${
+      process.env.SITE_ANALYTICS_ID ? ` data-domain="${process.env.SITE_ANALYTICS_ID}"` : ''
+    }></script>`
+  : '';
 
 export const esc = (s) =>
   String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -245,8 +265,13 @@ export function enquiryPanel(depth, heading) {
   const machineOptions = products
     .map((p) => `<option>${esc(p.name)}</option>`)
     .join('\n') + '\n<option>Spares or service</option>';
+  // Each branch carries its own WhatsApp number, so the enquiry opens a chat
+  // with the shop the person actually means rather than always the head office.
   const branchOptions = branches
-    .map((b) => `<option>${esc(b.name)}${b.head ? ' (head office)' : ''}</option>`)
+    .map(
+      (b) =>
+        `<option data-wa="${esc(b.phones[0].raw)}">${esc(b.name)}${b.head ? ' (head office)' : ''}</option>`,
+    )
     .join('\n');
 
   return `<div class="panel-dark glass-dark on-dark">
@@ -262,7 +287,7 @@ export function enquiryPanel(depth, heading) {
         <a class="btn btn-glass" href="${business.maps}" target="_blank" rel="noopener">Get directions</a>
       </div>
     </div>
-    <form class="form" id="enquiry" novalidate>
+    <form class="form" id="enquiry" data-wa="${esc(business.phones[0].raw)}" novalidate>
       <div class="field">
         <label for="f-name">Your name</label>
         <input id="f-name" name="name" type="text" autocomplete="name">
@@ -283,8 +308,8 @@ export function enquiryPanel(depth, heading) {
         <label for="f-msg">Acreage, crop or anything else</label>
         <textarea id="f-msg" name="message"></textarea>
       </div>
-      <button class="btn btn-amber" type="submit">Prepare my enquiry</button>
-      <p class="form-note" id="form-note">Submitting builds your enquiry as text you can copy into WhatsApp or read out on a call.</p>
+      <button class="btn btn-amber" type="submit">Send on WhatsApp</button>
+      <p class="form-note" id="form-note">This opens WhatsApp with your enquiry written out, addressed to the branch you choose. Nothing is sent until you press send there.</p>
     </form>
   </div>
 </div>`;
@@ -323,7 +348,10 @@ export function shell({ depth = 0, current = '', title, description, body, jsonL
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${p}assets/fonts/saira-condensed-800.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${p}assets/fonts/ibm-plex-sans.woff2">
-<link rel="stylesheet" href="${p}styles.css">`;
+<link rel="stylesheet" href="${p}styles.css">
+<link rel="icon" href="${p}assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${p}assets/apple-touch-icon.png">
+<meta name="theme-color" content="#024E38">`;
 
   const page = `${header(depth, current)}
 <main>
@@ -332,7 +360,7 @@ ${body}
 ${footer(depth, current)}
 ${socialRail(depth)}
 ${mobileRail(depth)}
-<script src="${p}app.js" defer></script>`;
+<script src="${p}app.js" defer></script>${ANALYTICS}`;
 
   if (mode === 'fragment') return `${head}\n${page}\n`;
 
@@ -347,6 +375,13 @@ ${head}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="${esc(business.name)}">
+<meta property="og:locale" content="en_IN">
+<meta property="og:image" content="${ORIGIN}/assets/share-card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Gomadhi round baler in a harvested field, under the Ponnar Sankar Tractors name">
+<meta name="twitter:card" content="summary_large_image">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}

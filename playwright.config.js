@@ -11,10 +11,22 @@ export default defineConfig({
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: origin },
 
-  // Phone first: every regression this suite exists for was a phone regression.
+  // Phone first: most regressions this suite exists for were phone regressions.
+  // The desktop project is narrow in scope on purpose — it runs only
+  // desktop.spec.js, for the parts of the page that do not exist on a phone:
+  // the social rail (1300px and up), the nav dropdown, and pointer hover.
   projects: [
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
-    { name: 'small-phone', use: { ...devices['Pixel 7'], viewport: { width: 360, height: 640 } } },
+    { name: 'phone', testIgnore: /desktop\.spec\.js/, use: { ...devices['Pixel 7'] } },
+    {
+      name: 'small-phone',
+      testIgnore: /desktop\.spec\.js/,
+      use: { ...devices['Pixel 7'], viewport: { width: 360, height: 640 } },
+    },
+    {
+      name: 'desktop',
+      testMatch: /desktop\.spec\.js/,
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
+    },
   ],
 
   // Build against the test origin so the 404's <base> resolves locally.

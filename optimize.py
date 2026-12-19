@@ -16,9 +16,27 @@ Needs Pillow; nothing else does.
 from pathlib import Path
 from PIL import Image
 
-WIDTHS = (480, 720, 960, 1440)
+WIDTHS = (320, 480, 720, 960, 1440)
 QUALITY = 72
+
+# The gallery is a grid of thumbnails behind a lightbox: the small variants are
+# drawn at about a third of a phone's width and never looked at closely, so
+# they are worth fewer bytes than a product photograph. The large ones feed the
+# lightbox and keep the full quality.
+THUMB_QUALITY = 58
+THUMB_PREFIXES = ("gallery-",)
+
+
+def quality_for(name: str, width: int) -> int:
+    if width <= 720 and name.startswith(THUMB_PREFIXES):
+        return THUMB_QUALITY
+    return QUALITY
 SOURCE_SUFFIXES = {".webp", ".jpg", ".jpeg", ".png"}
+
+# Fixed-size assets that are referenced by their exact filename from <head> or
+# from another site's link preview. Resizing them would both be pointless and
+# make build.mjs drop the original as superseded, so the URL in the tag 404s.
+FIXED = {"share-card", "apple-touch-icon"}
 
 assets = Path(__file__).parent / "assets"
 
@@ -43,6 +61,8 @@ def main() -> None:
     for src in sorted(assets.iterdir()):
         if src.suffix.lower() not in SOURCE_SUFFIXES or is_variant(src):
             continue
+        if src.stem in FIXED:
+            continue
 
         with Image.open(src) as im:
             im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
@@ -56,7 +76,7 @@ def main() -> None:
                 out = src.with_name(f"{src.stem}-{width}.webp")
                 height = round(im.height * width / original_width)
                 im.resize((width, height), Image.LANCZOS).save(
-                    out, "WEBP", quality=QUALITY, method=6
+                    out, "WEBP", quality=quality_for(src.stem, width), method=6
                 )
                 made += 1
                 if width == 960 or (width == 480 and original_width <= 960):

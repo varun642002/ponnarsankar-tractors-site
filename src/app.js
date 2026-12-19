@@ -270,7 +270,11 @@
     });
   }
 
-  /* ---------- enquiry form (no server behind it) ---------- */
+  /* ---------- enquiry form ---------- */
+  // There is no server behind this. Rather than ask someone to copy text into
+  // WhatsApp themselves, the form writes the message and opens a chat with the
+  // branch they picked, already filled in. Nothing is sent until they press
+  // send in WhatsApp, so the page never holds their details.
   var form = document.getElementById('enquiry');
   var note = document.getElementById('form-note');
   if (form && note) {
@@ -285,18 +289,34 @@
         return;
       }
       var extra = String(d.get('message') || '').trim();
+      var branch = String(d.get('branch') || '');
       var lines = [
         'Enquiry for Ponnar Sankar Tractors',
         'Name: ' + name,
         'Phone: ' + phone,
         'Machine: ' + d.get('machine'),
-        'Branch: ' + d.get('branch'),
+        'Branch: ' + branch,
       ];
       if (extra) lines.push('Details: ' + extra);
-      lines.push('');
-      lines.push('Copy this to WhatsApp on +91 90423 50451, or read it out when you call.');
+      var text = lines.join('\n');
+
+      // the branch select carries its own number; the head office answers for
+      // any option that does not
+      var sel = form.querySelector('#f-branch');
+      var opt = sel && sel.options[sel.selectedIndex];
+      var to = (opt && opt.getAttribute('data-wa')) || form.getAttribute('data-wa') || '';
+      var href = 'https://wa.me/' + to.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(text);
+
+      var win = window.open(href, '_blank', 'noopener');
       note.className = 'form-ok';
-      note.textContent = lines.join('\n');
+      if (win) {
+        note.textContent = 'Opening WhatsApp with your enquiry to ' + branch +
+          '. Press send there and we will call you back.\n\n' + text;
+      } else {
+        // a blocked popup must not lose what they typed
+        note.textContent = 'Your browser blocked the WhatsApp window. ' +
+          'Copy this and send it to ' + to + ':\n\n' + text;
+      }
     });
   }
 })();

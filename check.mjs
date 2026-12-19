@@ -98,7 +98,7 @@ for (const page of pages) {
   for (const src of attrs(html, /<img[^>]+src="([^"]+)"/g)) {
     const m = /([^/]+)\.(?:webp|jpe?g|png)$/i.exec(src || '');
     if (!m || /-(?:480|720|960|1440)$/.test(m[1])) continue;
-    const hasVariant = [480, 720, 960, 1440].some((w) => present.has(`assets/${m[1]}-${w}.webp`));
+    const hasVariant = [320, 480, 720, 960, 1440].some((w) => present.has(`assets/${m[1]}-${w}.webp`));
     if (hasVariant) fail(label, `full-size image used while variants exist -> ${src}`);
   }
 

@@ -1,0 +1,140 @@
+import { test, expect } from '@playwright/test';
+
+/**
+ * The parts of the page a phone never shows, and so the phone suite could
+ * never guard: the social rail (1300px and up), the products dropdown in the
+ * header, and the things that only happen under a pointer.
+ */
+
+test('the social rail opens only the name under the pointer', async ({ page }) => {
+  await page.goto('/index.html');
+  const rail = page.locator('.social-rail');
+  const pills = rail.locator('a');
+  await expect(rail).toBeVisible();
+  await expect(pills).toHaveCount(6);
+
+  const widths = () => pills.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+  expect(new Set(await widths()).size, 'all six start as round marks').toBe(1);
+
+  await pills.nth(2).hover();
+  // the pill unfolds on a spring, so wait for it rather than measuring mid-way
+  await expect.poll(async () => (await widths())[2], { message: 'the hovered pill should grow' })
+    .toBeGreaterThan(90);
+  const open = await widths();
+  // the bug this guards: without justify-items:end the grid column takes the
+  // widest child and all six stretch together
+  expect(open.filter((w) => w > 90), 'only one may be open').toHaveLength(1);
+});
+
+test('the rail is gone on a narrower desktop', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto('/index.html');
+  await expect(page.locator('.social-rail')).toBeHidden();
+});
+
+test('the products dropdown opens on hover and lists every machine', async ({ page }) => {
+  await page.goto('/index.html');
+  const menu = page.locator('.has-menu .nav-menu');
+  await expect(menu).toBeHidden();
+
+  await page.locator('.has-menu > a, .has-menu .nav-top').first().hover();
+  await expect(menu).toBeVisible();
+  expect(await menu.locator('a').count()).toBeGreaterThanOrEqual(7);
+});
+
+test('a product card lifts and lights under the pointer', async ({ page }) => {
+  await page.goto('/products.html');
+  const card = page.locator('.card').first();
+  await card.scrollIntoViewIfNeeded();
+
+  const glow = () => card.evaluate((el) => getComputedStyle(el, '::after').opacity);
+  expect(await glow(), 'unlit until the pointer arrives').toBe('0');
+
+  await card.hover();
+  await expect.poll(glow, { message: 'the card should light up' }).toBe('1');
+  const lifted = await card.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f);
+  expect(lifted, 'and lift off the page').toBeLessThan(-2);
+
+  // the light follows the pointer rather than sitting in the middle
+  const box = await card.boundingBox();
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
+  const a = await card.evaluate((el) => el.style.getPropertyValue('--mx'));
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.8);
+  const b = await card.evaluate((el) => el.style.getPropertyValue('--mx'));
+  expect(a).not.toBe(b);
+});
+
+test('the enquiry form addresses the branch that was chosen', async ({ page }) => {
+  await page.goto('/contact.html');
+
+  // every branch must carry a number, or the enquiry goes nowhere
+  const numbers = await page.locator('#f-branch option').evaluateAll((els) =>
+    els.map((e) => e.getAttribute('data-wa')));
+  expect(numbers).toHaveLength(6);
+  expect(numbers.every((n) => /^\+91\d{10}$/.test(n || '')), `got ${numbers}`).toBe(true);
+
+  await page.fill('#f-name', 'Murugan');
+  await page.fill('#f-phone', '9876543210');
+  await page.selectOption('#f-branch', { index: 1 });
+
+  // submitting opens WhatsApp; catch the new tab rather than following it
+  const [popup] = await Promise.all([
+    page.waitForEvent('popup'),
+    page.click('#enquiry button[type="submit"]'),
+  ]);
+  // wa.me redirects to api.whatsapp.com, so match on what both carry: the
+  // number and the message, wherever each one puts them
+  const url = new URL(popup.url());
+  expect(url.host, url.href).toMatch(/^(wa\.me|api\.whatsapp\.com)$/);
+  const wanted = numbers[1].replace('+', '');
+  expect(url.pathname + ' ' + url.search, 'addressed to the chosen branch').toContain(wanted);
+  const text = url.searchParams.get('text');
+  expect(text).toContain('Murugan');
+  expect(text).toContain('9876543210');
+  await popup.close();
+});
+
+test('every page states its own address and a share image', async ({ page }) => {
+  for (const path of ['/index.html', '/products.html', '/products/rotavator.html']) {
+    await page.goto(path);
+    const meta = await page.evaluate(() => ({
+      canonical: document.querySelector('link[rel=canonical]')?.href,
+      ogUrl: document.querySelector('meta[property="og:url"]')?.content,
+      ogImage: document.querySelector('meta[property="og:image"]')?.content,
+      icon: document.querySelector('link[rel=icon]')?.href,
+    }));
+    expect(meta.canonical, `${path} canonical`).toBeTruthy();
+    expect(meta.ogUrl, `${path} og:url must match canonical`).toBe(meta.canonical);
+    expect(meta.ogImage, `${path} og:image`).toMatch(/share-card\.jpg$/);
+    expect(meta.icon, `${path} icon`).toMatch(/icon\.svg$/);
+  }
+
+  // the two files those tags promise have to exist
+  for (const asset of ['/assets/share-card.jpg', '/assets/icon.svg', '/assets/apple-touch-icon.png']) {
+    const res = await page.request.get(asset);
+    expect(res.status(), asset).toBe(200);
+  }
+});
+
+test('the business and all six shops are in the structured data', async ({ page }) => {
+  await page.goto('/index.html');
+  const data = await page.evaluate(() =>
+    JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent));
+
+  expect(data['@type']).toBe('AutoPartsStore');
+  expect(data.subOrganization, 'five branches beside the head office').toHaveLength(5);
+
+  const addresses = [data.address, ...data.subOrganization.map((b) => b.address)];
+  for (const a of addresses) {
+    // a street is not known for every branch; a town always is, and an empty
+    // string in either field is worse than leaving it out
+    expect(a.addressLocality, JSON.stringify(a)).toBeTruthy();
+    expect(a.streetAddress ?? 'absent', JSON.stringify(a)).not.toBe('');
+    expect(a.addressCountry).toBe('IN');
+  }
+  // a postcode that kept its dash would be read as part of the town
+  for (const a of addresses) {
+    if (a.postalCode) expect(a.postalCode).toMatch(/^\d{6}$/);
+    expect(a.addressLocality).not.toContain('—');
+  }
+});
