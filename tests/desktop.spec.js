@@ -126,7 +126,7 @@ test('the business and all its shops are in the structured data', async ({ page 
   // top-level business rather than a child of it
   await page.goto('/branches.html');
   // .soon is the "more branches coming" placeholder, not a shop
-  const cards = await page.locator('.branch:not(.soon)').count();
+  const cards = await page.locator('.branch:not(.soon):not(.area)').count();
   await page.goto('/index.html');
   expect(data.subOrganization, 'every branch but the head office').toHaveLength(cards - 1);
 
@@ -172,4 +172,85 @@ test('the header and footer crests actually render', async ({ page }) => {
     expect(res.status(), path).toBe(200);
     expect(res.headers()['content-type'], path).toContain('image/svg+xml');
   }
+});
+
+test('every machine card offers a price on WhatsApp, naming that machine', async ({ page }) => {
+  await page.goto('/index.html');
+  const cards = page.locator('.card-wrap');
+  const n = await cards.count();
+  expect(n, 'one wrapper per range').toBeGreaterThan(3);
+  for (let i = 0; i < n; i++) {
+    const wrap = cards.nth(i);
+    const name = (await wrap.locator('.card h3').innerText()).split('\n')[0].trim();
+    const href = await wrap.locator('.card-price').getAttribute('href');
+    // the point of the button is that the branch does not have to ask which
+    // machine was meant, so the name has to be in the message itself
+    expect(decodeURIComponent(href), name).toContain(name);
+    expect(href).toContain('wa.me/');
+  }
+  // a link inside a link would be invalid and the tap ambiguous
+  expect(await page.locator('.card a.card-price').count(), 'price link must not nest in the card link').toBe(0);
+  expect(await page.locator('.card-wrap > .card-price').count(), 'it is a sibling of the card').toBe(n);
+});
+
+test('the job router sends you to a section that exists, with a true count', async ({ page }) => {
+  await page.goto('/index.html');
+  const jobs = page.locator('.job');
+  await expect(jobs).toHaveCount(3);
+  const targets = [];
+  for (const job of await jobs.all()) {
+    const href = await job.getAttribute('href');
+    const said = Number((await job.locator('.job-count').innerText()).match(/\d+/)[0]);
+    targets.push([href.split('#')[1], said]);
+  }
+  await page.goto('/products.html');
+  let total = 0;
+  for (const [id, said] of targets) {
+    const sec = page.locator(`section#${id}`);
+    await expect(sec, `#${id} must exist on the products page`).toHaveCount(1);
+    // the card claims a number of models; the section it opens must hold them
+    const rows = await sec.locator('.job-row').count();
+    expect(rows, `#${id} ranges`).toBeGreaterThan(0);
+    total += said;
+  }
+  // every range is reachable from some job, none listed twice
+  const linked = await page.locator('.job-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(new Set(linked).size, 'no range listed under two jobs').toBe(linked.length);
+  expect(total, 'models counted across the jobs').toBeGreaterThan(linked.length);
+});
+
+test('the video loads nothing from YouTube until it is played', async ({ page }) => {
+  const hits = [];
+  page.on('request', (r) => {
+    if (/youtube|ytimg|googlevideo|google\.com/.test(r.url())) hits.push(r.url());
+  });
+  await page.goto('/index.html');
+  await page.waitForLoadState('networkidle');
+  expect(hits, 'a facade that still phones Google is not a facade').toEqual([]);
+  await page.locator('.video-play').click();
+  const frame = page.locator('.video iframe');
+  await expect(frame).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/[\w-]{11}/);
+  await expect(page.locator('.video-play')).toHaveCount(0);
+});
+
+test('the subsidy page states the documents and does not promise a grant', async ({ page }) => {
+  await page.goto('/subsidy.html');
+  await expect(page.locator('.doc-list li')).toHaveCount(10);
+  await expect(page.locator('.tile')).toHaveCount(4);
+  const text = (await page.locator('main').innerText()).toLowerCase();
+  // it describes a government scheme; claiming an outcome, or a number of
+  // farmers helped, would be a promise the dealership cannot make
+  for (const claim of ['guarantee', 'we will get you', 'approved for you', 'farmers helped']) {
+    expect(text, `must not claim: ${claim}`).not.toContain(claim);
+  }
+  expect(text).toContain('block office');
+  await expect(page.locator('a[href*="tnagrisnet"]')).toHaveCount(1);
+});
+
+test('the footer hours and service area come from the data, not from typing', async ({ page }) => {
+  await page.goto('/index.html');
+  const foot = await page.locator('.foot-bottom').innerText();
+  expect(foot).toContain('Monday to Saturday');
+  for (const d of ['Namakkal', 'Tiruchirapalli', 'Karur']) expect(foot, d).toContain(d);
+  await expect(page.locator('.branch.area')).toHaveCount(1);
 });

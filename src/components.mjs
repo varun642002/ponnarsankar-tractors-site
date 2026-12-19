@@ -1,5 +1,8 @@
 /** Fragments shared by more than one page. */
-import { business, badges, support, partners, testimonials, products, branches, branchWord, productOfferings } from './data.mjs';
+import {
+  business, badges, support, partners, testimonials, products, branches, branchWord,
+  productOfferings, useCases, useCaseCount, brandGroups, videos, waAbout,
+} from './data.mjs';
 import { esc, img, SIZES, ORIGIN } from './layout.mjs';
 
 // A branch's address is written as two lines for the page; schema.org wants
@@ -90,23 +93,101 @@ export const badgeStrip = `<div class="badges">${badges
   )
   .join('\n')}</div>`;
 
+// The three figures a buyer compares first — engine, width, tractor size —
+// taken from the model's own spec list. Printed on the card so two machines
+// can be weighed against each other without opening both pages.
+export const specChips = (model, limit = 3) =>
+  model.specs && model.specs.length
+    ? `<ul class="chips">${model.specs
+        .slice(0, limit)
+        .map(([k, v]) => `<li><span>${esc(k)}</span>${esc(v)}</li>`)
+        .join('')}</ul>`
+    : '';
+
+// A card is a link, so the enquiry button cannot sit inside it: a button
+// within an anchor is invalid and a tap would open whichever the browser
+// guessed. Card and button are siblings in a wrapper instead.
 export const productCards = (depth = 0) =>
   `<div class="grid">${products
     .map(
-      (p) => `<a class="card glass" href="${depth ? '' : ''}products/${p.slug}.html">
+      (p) => `<div class="card-wrap">
+<a class="card glass" href="products/${p.slug}.html">
   <span class="card-media">${img(p.image, { cls: 'card-img', alt: esc(p.name), sizes: SIZES.card })}</span>
   <div class="card-body">
     <h3>${esc(p.name)}<span class="ta">${p.ta}</span></h3>
     <p class="tagline">${esc(p.summary)}</p>
+    ${specChips(p.models[0])}
     <ul class="tags">${p.models
       .slice(0, 4)
       .map((m) => `<li>${esc(m.name.replace(/^(VST Shakti |Gomadhi |Tractor )/, ''))}</li>`)
       .join('\n')}</ul>
     <div class="card-foot"><span class="pill-link">View details &rarr;</span></div>
   </div>
+</a>
+<a class="btn btn-amber card-price" href="${waAbout(p.name)}" target="_blank" rel="noopener">Get price on WhatsApp</a>
+</div>`,
+    )
+    .join('\n')}</div>`;
+
+// What job do you need a machine for? The counts come from the ranges each
+// card lists, so they cannot go stale.
+export const useCaseCards = (depth = 0) =>
+  `<div class="jobs">${useCases
+    .map(
+      (u) => `<a class="job glass" href="${depth ? '../' : ''}products.html#${u.slug}">
+  <span class="job-count">${useCaseCount(u)} models</span>
+  <h3>${esc(u.title)}<span class="ta">${u.ta}</span></h3>
+  <p>${esc(u.body)}</p>
+  <ul class="tags">${u.ranges
+    .map((slug) => `<li>${esc(products.find((p) => p.slug === slug).name)}</li>`)
+    .join('')}</ul>
+  <span class="pill-link">See the machines &rarr;</span>
 </a>`,
     )
     .join('\n')}</div>`;
+
+// Grouped by who built the machine. Three names, and one of them is ours.
+export const brandBlocks = (depth = 0) =>
+  `<div class="brands">${brandGroups
+    .map(
+      (b) => `<article class="brand glass">
+  <div class="brand-head">
+    <h3>${esc(b.maker)}</h3>
+    <span class="seal">${esc(b.standing)}</span>
+  </div>
+  <p class="tagline">${esc(b.note)}</p>
+  <ul class="brand-ranges">${b.ranges
+    .map(
+      (p) => `<li><a href="${depth ? '' : ''}products/${p.slug}.html">${esc(p.name)}<span>${
+        p.models.length
+      } model${p.models.length > 1 ? 's' : ''}</span></a></li>`,
+    )
+    .join('')}</ul>
+  ${b.site ? `<a class="pill-link" href="${b.site}" target="_blank" rel="noopener">About ${esc(b.maker)} &rarr;</a>` : ''}
+</article>`,
+    )
+    .join('\n')}</div>`;
+
+// The player is not loaded until it is wanted. A YouTube iframe costs about
+// half a megabyte and sets cookies; almost nobody presses play, so the page
+// ships a thumbnail and a button and builds the iframe on the click.
+export const videoBlock = videos
+  .map(
+    (v) => `<div class="video glass" data-video="${v.id}" data-title="${esc(v.title)}">
+  <button type="button" class="video-play" aria-label="Play: ${esc(v.title)} (${v.length})">
+    ${img(v.poster, { alt: '', sizes: SIZES.card })}
+    <span class="video-icon" aria-hidden="true"></span>
+  </button>
+  <div class="video-info">
+    <p class="eyebrow">From our channel</p>
+    <h3>${esc(v.title)}</h3>
+    <p>${esc(v.note)}</p>
+    <p class="note">${v.length} on our channel</p>
+    <a class="pill-link video-link" href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener">Watch on YouTube &rarr;</a>
+  </div>
+</div>`,
+  )
+  .join('\n');
 
 export const supportTiles = `<div class="tiles">${support
   .map(

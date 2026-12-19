@@ -853,3 +853,148 @@ main:focus{outline:none}
   .on-request,.hours,.lightbox-count{font-size:12px}
   .form-note{font-size:12.5px}
 }
+
+/* ============================================================ spec chips */
+/* The two or three figures a buyer compares first. Set in the mono face so
+   numbers line up down a column of cards, and kept visually lighter than the
+   model names underneath so the eye still reads the name first. */
+.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{
+  display:inline-flex;align-items:baseline;gap:6px;min-width:0;
+  font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--ink);
+  padding:5px 11px;border-radius:var(--r-pill);
+  background:rgba(250,204,21,.16);border:1px solid rgba(234,179,8,.45);
+}
+.chips li span{font-weight:400;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
+
+/* ====================================================== card + get price */
+/* A card is one big link, so the enquiry button cannot live inside it. The
+   two are siblings in a wrapper that stretches to the grid row height. */
+.card-wrap{display:flex;flex-direction:column;gap:10px;min-width:0}
+.card-wrap>.card{flex:1}
+.card-price{justify-content:center;width:100%}
+
+/* ========================================================= job router */
+.jobs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.job{
+  position:relative;border-radius:var(--r-lg);padding:26px 24px;text-decoration:none;
+  display:grid;gap:11px;align-content:start;min-width:0;
+  transition:transform .4s var(--spring),box-shadow .4s var(--settle),border-color .22s ease;
+}
+.job:hover{transform:translateY(-6px);box-shadow:var(--shadow-lift);border-color:var(--amber)}
+.job h3{font-size:25px}
+.job .ta{display:block;font-family:var(--tamil);font-size:14.5px;font-weight:500;color:var(--ink-soft);margin-top:5px;line-height:1.4}
+.job p{font-size:15.5px;color:var(--ink-soft)}
+.job-count{
+  justify-self:start;font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--ink);padding:5px 12px;border-radius:var(--r-pill);
+  background:rgba(250,204,21,.22);border:1px solid rgba(234,179,8,.5);
+}
+.job .pill-link{margin-top:4px}
+
+/* a job's ranges, listed one per row with the photograph beside the text */
+.job-rows{display:grid;gap:12px}
+.job-row{
+  display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:center;
+  border-radius:var(--r-lg);padding:14px 20px 14px 14px;text-decoration:none;min-width:0;
+  transition:transform .34s var(--spring),border-color .22s ease,box-shadow .34s var(--settle);
+}
+.job-row:hover{transform:translateX(6px);border-color:var(--amber);box-shadow:var(--shadow-lift)}
+.job-row-img{
+  /* height is pinned, not left to aspect-ratio: the global img rule sets
+     height:auto, which lets the grid row stretch the picture into a tall
+     strip when the text beside it runs long */
+  width:120px;height:90px;object-fit:cover;border-radius:var(--r-md);
+  background:var(--paper-2);display:block;align-self:start;
+}
+.job-row h3{font-size:21px}
+.job-row .ta{display:inline-block;font-family:var(--tamil);font-size:14px;font-weight:500;color:var(--ink-soft);margin-left:10px}
+.job-row p{font-size:14.5px;color:var(--ink-soft);margin:5px 0 9px}
+.job-row>div{min-width:0}
+@media (max-width:719px){
+  .job-row{grid-template-columns:84px 1fr;gap:13px;padding:12px}
+  .job-row-img{width:84px;height:63px}
+  .job-row .pill-link{grid-column:1/-1}
+  .job-row .ta{display:block;margin:5px 0 0}
+}
+
+/* ============================================================== brands */
+.brands{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.brand{border-radius:var(--r-lg);padding:26px 24px;display:grid;gap:13px;align-content:start;min-width:0;transition:transform .36s var(--spring),border-color .2s ease}
+.brand:hover{transform:translateY(-5px);border-color:var(--amber)}
+.brand-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
+.brand-head h3{font-size:24px}
+.brand-ranges{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.brand-ranges a{
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding:10px 0;text-decoration:none;color:var(--ink);font-weight:600;
+  border-bottom:1px solid var(--line);transition:color .18s ease,padding-left .28s var(--spring);
+}
+.brand-ranges li:last-child a{border-bottom:0}
+.brand-ranges a:hover{color:var(--amber);padding-left:7px}
+.brand-ranges a span{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--ink-soft);white-space:nowrap}
+
+/* =============================================================== video */
+/* A facade: a photograph and a button. app.js swaps in the iframe on click,
+   so a visitor who never presses play never talks to YouTube at all. */
+.video{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0;border-radius:var(--r-lg);overflow:hidden;min-width:0}
+.video-play{
+  position:relative;display:block;padding:0;border:0;cursor:pointer;background:var(--field-deep);
+  min-width:0;line-height:0;
+}
+.video-play img{width:100%;height:100%;aspect-ratio:16/9;object-fit:cover;display:block;transition:transform .5s var(--settle),filter .3s ease;filter:brightness(.82)}
+.video-play:hover img{transform:scale(1.05);filter:brightness(.72)}
+.video-icon{
+  position:absolute;inset:0;margin:auto;width:76px;height:76px;border-radius:50%;
+  background:var(--fill);box-shadow:0 10px 30px -8px rgba(0,0,0,.6);
+  transition:transform .36s var(--spring);
+}
+/* the triangle, drawn with a border so it needs no second element */
+.video-icon::after{
+  content:"";position:absolute;inset:0;margin:auto;width:0;height:0;
+  border-style:solid;border-width:15px 0 15px 25px;
+  border-color:transparent transparent transparent var(--fill-ink);
+  transform:translateX(4px);
+}
+.video-play:hover .video-icon{transform:scale(1.11)}
+.video-play:focus-visible{outline:3px solid var(--fill);outline-offset:-3px}
+.video iframe{width:100%;height:100%;min-height:260px;border:0;display:block;background:#000}
+.video-info{padding:28px 26px;display:grid;gap:9px;align-content:center;min-width:0}
+.video-info h3{font-size:25px}
+/* a full-size tap target: an inline link here measured 20px tall, which is
+   under half a thumb */
+.video-link{margin-top:4px;padding:12px 18px}
+.video-info p{font-size:15.5px}
+@media (max-width:759px){
+  .video{grid-template-columns:1fr}
+  .video-icon{width:62px;height:62px}
+  .video-icon::after{border-width:12px 0 12px 20px}
+  .video-info{padding:22px 20px}
+}
+
+/* ======================================================= service area */
+/* The card that sits after the branches: the districts reached from them. */
+.branch.area{border-style:dashed}
+.branch.area .kicker{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--amber);
+}
+.branch.area .cta-row{margin-top:4px}
+
+/* ===================================================== subsidy documents */
+.doc-list{
+  list-style:none;margin:0;padding:0;
+  display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));
+}
+.doc-list li{
+  display:flex;align-items:flex-start;gap:11px;min-width:0;
+  padding:14px 18px;border-radius:var(--r-md);
+  background:var(--glass-dark);border:1px solid var(--glass-dark-edge);
+  color:var(--on-field);font-size:15px;
+}
+/* a drawn tick rather than a character, so it keeps its weight at any size */
+.doc-list li::before{
+  content:"";flex:none;width:9px;height:16px;margin-top:3px;
+  border:solid var(--fill);border-width:0 3px 3px 0;transform:rotate(42deg);
+}
+.doc-caveat{margin-top:20px;max-width:72ch;color:var(--on-field-soft)}

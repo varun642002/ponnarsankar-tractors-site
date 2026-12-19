@@ -1,6 +1,9 @@
 import { carousel, branchCount, branchWord } from '../data.mjs';
 import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
-import { localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock } from '../components.mjs';
+import {
+  localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
+  useCaseCards, brandBlocks, videoBlock,
+} from '../components.mjs';
 
 export function home(mode) {
   const slides = carousel
@@ -48,6 +51,19 @@ export function home(mode) {
 
 <section class="band-tight"><div class="wrap">${badgeStrip}</div></section>
 
+<section class="band" id="jobs">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">By the job</p>
+        <h2 class="ta-swap" data-ta="என்ன வேலைக்கு இயந்திரம் வேண்டும்?">What job do you need a machine for?</h2>
+      </div>
+      <p class="lede">Tell us the work and we will take you to the machines that do it. If you already know the range you want, the full list is below.</p>
+    </div>
+    ${useCaseCards()}
+  </div>
+</section>
+
 <section class="band" id="equipment">
   <div class="wrap">
     <div class="sec-head">
@@ -84,6 +100,32 @@ export function home(mode) {
       <p class="lede">Both dealership certificates are held at the head office and shown in full on the about page.</p>
     </div>
     ${partnerCards}
+  </div>
+</section>
+
+<section class="band" id="brands">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Who builds them</p>
+        <h2 class="ta-swap" data-ta="பிராண்டுகள்">Two makers we are appointed by, and one workshop that is ours</h2>
+      </div>
+      <p class="lede">Who built a machine tells you where its spares come from and who stands behind the warranty.</p>
+    </div>
+    ${brandBlocks()}
+  </div>
+</section>
+
+<section class="band band-dark" id="watch">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">See it working</p>
+        <h2 class="ta-swap" data-ta="வயலில் பார்க்க">The machines in the field, not on a brochure</h2>
+      </div>
+      <p class="lede">From our own channel. Nothing loads until you press play.</p>
+    </div>
+    ${videoBlock}
   </div>
 </section>
 

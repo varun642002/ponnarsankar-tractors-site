@@ -320,3 +320,25 @@
     });
   }
 })();
+
+/* The video facade. The page ships a photograph and a button; the YouTube
+   iframe — about half a megabyte, and cookies with it — is built only when
+   somebody actually presses play. autoplay=1 is set because the click that
+   builds the frame was itself the request to watch. */
+(function () {
+  for (const box of document.querySelectorAll('.video[data-video]')) {
+    const btn = box.querySelector('.video-play');
+    if (!btn) continue;
+    btn.addEventListener('click', function () {
+      const frame = document.createElement('iframe');
+      frame.src =
+        'https://www.youtube-nocookie.com/embed/' + box.dataset.video + '?autoplay=1&rel=0';
+      // the button says "Play: <name>"; the frame is the video itself
+      frame.title = box.dataset.title || 'Video';
+      frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.loading = 'lazy';
+      btn.replaceWith(frame);
+    }, { once: true });
+  }
+})();

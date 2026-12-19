@@ -83,7 +83,9 @@ for (const page of pages) {
 
   // 4. images and every srcset candidate resolve
   for (const src of attrs(html, /<img[^>]+src="([^"]+)"/g)) {
-    if (!src || src.startsWith('data:')) continue;
+    // an absolute URL belongs to another host: this checker only knows what is
+    // in dist, and reporting every off-site image as missing would be noise
+    if (!src || /^(https?:|data:)/.test(src)) continue;
     if (!present.has(resolveRef(page, src))) fail(label, `missing image -> ${src}`);
   }
   for (const set of attrs(html, /srcset="([^"]+)"/g)) {

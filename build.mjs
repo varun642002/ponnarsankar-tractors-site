@@ -11,6 +11,7 @@ import { home } from './src/pages/home.mjs';
 import { productsIndex, productPage } from './src/pages/products.mjs';
 import { about } from './src/pages/about.mjs';
 import { branchesPage, contact } from './src/pages/branches.mjs';
+import { subsidyPage } from './src/pages/subsidy.mjs';
 import { notFound } from './src/pages/not-found.mjs';
 import { ORIGIN } from './src/layout.mjs';
 
@@ -26,6 +27,7 @@ const pages = [
   ['products.html', productsIndex(), '0.9'],
   ['about.html', about(), '0.8'],
   ['branches.html', branchesPage(), '0.8'],
+  ['subsidy.html', subsidyPage(), '0.8'],
   ['contact.html', contact(), '0.8'],
   ...products.map((p) => [`products/${p.slug}.html`, productPage(p), '0.9']),
 ];

@@ -1,7 +1,9 @@
 import { readdirSync, openSync, readSync, closeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { business, nav, products, branches, branchCount, productOfferings, searchTerms } from './data.mjs';
+import {
+  business, nav, products, branches, branchCount, productOfferings, searchTerms, districts,
+} from './data.mjs';
 import { icon } from './icons.mjs';
 
 const assetsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
@@ -88,6 +90,8 @@ export const SIZES = {
   // it will draw
   card: '(min-width:1200px) 350px, (min-width:700px) calc(50vw - 48px), calc(100vw - 56px)',
   model: '(min-width:840px) 292px, calc(100vw - 92px)',
+  // the job rows draw a small square beside the text, never more than 150px
+  thumb: '150px',
   // Thumbnails are deliberately under-served: tapping one opens the lightbox,
   // which loads the largest variant, so the grid does not need full density.
   gallery: '(min-width:700px) 33vw, 60vw',
@@ -260,7 +264,8 @@ function footer(depth, current) {
       </details>` : ''}
       <div class="foot-bottom">
         <span>${esc(business.name)} &middot; Established ${business.since}</span>
-        <span>Mon&ndash;Sat 9:00&ndash;18:00 &middot; Closed Sunday</span>
+        <span>Serving ${districts.slice(0, -1).join(', ')} and ${districts[districts.length - 1]}</span>
+        <span>${esc(business.hours)}</span>
       </div>
     </div>
   </div>
@@ -273,11 +278,23 @@ function mobileRail(depth) {
   <a href="${business.whatsapp}" target="_blank" rel="noopener"><b>WhatsApp</b>Chat now</a>
   <a href="${p}contact.html"><b>Enquire</b>Send details</a>
   <a href="${p}branches.html"><b>Branches</b>${branchCount} shops</a>
-  <a href="${p}index.html#equipment"><b>Range</b>7 ranges</a>
+  <a href="${p}index.html#equipment"><b>Range</b>${products.length} ranges</a>
 </nav>`;
 }
 
 /** Shared block: every branch as a glass card. */
+// Delivery and service reach beyond the towns with a shop in them. The
+// districts are counted off the branch list, never typed.
+const serviceArea = `<article class="branch area glass">
+  <p class="kicker">Delivery &amp; service</p>
+  <h3>${districts.slice(0, -1).join(', ')} and ${districts[districts.length - 1]}</h3>
+  <p class="tagline">Machines, spares and service go out from whichever branch is nearest to you. Tell us where the land is and we will say which one that is.</p>
+  <div class="cta-row">
+    <a class="btn btn-amber" href="tel:${business.phones[0].raw}">${esc(business.phones[0].display)}</a>
+    <a class="btn btn-glass" href="${business.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+</article>`;
+
 export function branchGrid() {
   const cards = branches
     .map(
@@ -292,7 +309,9 @@ export function branchGrid() {
     )
     .join('\n');
 
-  return `<div class="branch-grid">${cards}</div>
+  // Delivery and service reach past the towns that have a shop, so the grid
+  // ends with the area card rather than leaving the map looking like five dots.
+  return `<div class="branch-grid">${cards}\n${serviceArea}</div>
 <p class="hours">${esc(business.hours)}</p>`;
 }
 

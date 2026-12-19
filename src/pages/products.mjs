@@ -1,6 +1,6 @@
-import { business, products } from '../data.mjs';
+import { business, products, waAbout, useCases, useCaseCount } from '../data.mjs';
 import { esc, enquiryPanel, pageHead, shell, img, SIZES } from '../layout.mjs';
-import { badgeStrip, productCards, supportTiles } from '../components.mjs';
+import { badgeStrip, productCards, supportTiles, brandBlocks, specChips } from '../components.mjs';
 
 /* -------------------------------------------------------- products index */
 
@@ -22,6 +22,49 @@ export function productsIndex() {
       <p class="lede">We are authorised dealers for VST Tillers Tractors and Gomadhi Engineering, and we build the cultivators, tippers and tankers ourselves.</p>
     </div>
     ${productCards()}
+  </div>
+</section>
+
+${useCases
+  .map(
+    (u) => `<section class="band band-tight" id="${u.slug}">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">${useCaseCount(u)} models</p>
+        <h2 class="ta-swap" data-ta="${u.ta}">${esc(u.title)}</h2>
+      </div>
+      <p class="lede">${esc(u.body)}</p>
+    </div>
+    <div class="job-rows">${u.ranges
+      .map((slug) => products.find((p) => p.slug === slug))
+      .map(
+        (p) => `<a class="job-row glass" href="products/${p.slug}.html">
+  ${img(p.image, { cls: 'job-row-img', alt: esc(p.name), sizes: SIZES.thumb })}
+  <div>
+    <h3>${esc(p.name)}<span class="ta">${p.ta}</span></h3>
+    <p>${esc(p.summary)}</p>
+    ${specChips(p.models[0])}
+  </div>
+  <span class="pill-link">${p.models.length} model${p.models.length > 1 ? 's' : ''} &rarr;</span>
+</a>`,
+      )
+      .join('\n')}</div>
+  </div>
+</section>`,
+  )
+  .join('\n')}
+
+<section class="band" id="brands">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Who builds them</p>
+        <h2 class="ta-swap" data-ta="பிராண்டுகள்">Two makers we are appointed by, and one workshop that is ours</h2>
+      </div>
+      <p class="lede">Knowing who built a machine tells you where its spares come from and who stands behind the warranty.</p>
+    </div>
+    ${brandBlocks()}
   </div>
 </section>
 
@@ -117,8 +160,8 @@ export function productPage(product) {
     ${features}
     ${table}
     <div class="cta-row" style="margin-top:4px">
-      <a class="btn btn-amber" href="../contact.html">Request a price</a>
-      <a class="btn btn-glass" href="${business.whatsapp}" target="_blank" rel="noopener">Ask on WhatsApp</a>
+      <a class="btn btn-amber" href="${waAbout(m.name)}" target="_blank" rel="noopener">Get price on WhatsApp</a>
+      <a class="btn btn-glass" href="../contact.html">Send an enquiry</a>
     </div>
   </div>
 </article>`;

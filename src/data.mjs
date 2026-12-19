@@ -80,6 +80,7 @@ export const nav = [
   { label: 'Products', ta: 'தயாரிப்புகள்', href: 'products.html', children: true },
   { label: 'Gallery', ta: 'படத்தொகுப்பு', href: 'about.html#gallery' },
   { label: 'Branches', ta: 'கிளைகள்', href: 'branches.html' },
+  { label: 'Subsidy', ta: 'மானியம்', href: 'subsidy.html' },
   { label: 'Contact', ta: 'தொடர்பு', href: 'contact.html' },
 ];
 
@@ -557,3 +558,144 @@ export const searchTerms = [
   'Tractor Accessories Namakkal | டிராக்டர் துணைப் பொருட்கள் நாமக்கல்',
   'Agriculture Machinery Tamil Nadu | விவசாய இயந்திரங்கள் தமிழ்நாடு',
 ].map(pair);
+
+// ---------------------------------------------------------------------------
+// Derived groupings and enquiry helpers
+// ---------------------------------------------------------------------------
+
+// A WhatsApp link that already names the machine. A farmer who taps "Get price"
+// on a rotavator should not then have to type which rotavator they meant, and
+// the branch should not have to ask.
+const WA_NUMBER = '919042350451';
+export const waAbout = (what) =>
+  `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(
+    `Hello! I would like the price of the ${what}.`,
+  )}`;
+
+// The jobs a farmer actually has, each pointing at the ranges that do it.
+// Farmers arrive thinking about the work, not about our product categories, so
+// this is the way in for anyone who does not already know what a mulcher is.
+export const useCases = [
+  {
+    slug: 'soil',
+    title: 'Preparing the soil',
+    ta: 'நிலம் தயாரித்தல்',
+    body: 'Tillage, puddling and seedbed work, from a walk-behind tiller to a tractor rotavator.',
+    ranges: ['power-tiller', 'rotavator', 'cultivator'],
+  },
+  {
+    slug: 'harvest',
+    title: 'After the harvest',
+    ta: 'அறுவடைக்குப் பின்',
+    body: 'Straw baled instead of burnt, and residue shredded back into the field.',
+    ranges: ['round-baler', 'mulcher'],
+  },
+  {
+    slug: 'haulage',
+    title: 'Carrying and watering',
+    ta: 'இழுவை மற்றும் நீர்',
+    body: 'Moving the crop, the manure and the water the field needs.',
+    ranges: ['tipper', 'water-tanker'],
+  },
+];
+
+// Counted from the ranges each one lists, so a new product cannot leave a
+// stale number on the page.
+export const useCaseCount = (uc) =>
+  uc.ranges.reduce((n, slug) => n + (products.find((p) => p.slug === slug)?.models.length ?? 0), 0);
+
+// Who made what. Built from the products' own maker field rather than typed
+// again, so a range can never appear under the wrong name.
+const MAKER_NOTES = {
+  'VST Shakti': {
+    standing: 'Authorised dealer',
+    note: 'Power tillers from VST Tillers Tractors, held in stock with genuine spares and factory-trained service.',
+  },
+  'Gomadhi Engineering': {
+    standing: 'Certified partner',
+    note: 'Balers, rotavators and mulchers from Gomadhi, installed and demonstrated on your own land.',
+  },
+  'Ponnar Sankar Manufacturing': {
+    standing: 'Built by us',
+    note: 'Cultivators, tippers and tankers built in our own workshop, so a repair or a modification is done here and not sent away.',
+  },
+};
+
+export const brandGroups = [...new Set(products.map((p) => p.maker))].map((maker) => ({
+  maker,
+  ...(MAKER_NOTES[maker] ?? { standing: '', note: '' }),
+  ranges: products.filter((p) => p.maker === maker),
+  site: partners.find((p) => p.name.startsWith(maker.split(' ')[0]))?.site ?? null,
+}));
+
+// The districts the branches sit in, counted from the addresses rather than
+// listed by hand. Delivery and service run out of the nearest of them.
+export const districts = [
+  ...new Set(
+    branches.map((b) =>
+      (b.kicker.includes('·') ? b.kicker.split('·')[1] : b.name.split(',').pop()).trim(),
+    ),
+  ),
+];
+
+// The one video the dealership has published. Not embedded directly: the
+// iframe is only built when someone clicks, so the page does not load a
+// YouTube player for every visitor who never watches it.
+export const videos = [
+  {
+    id: 'CLaHm-hu4ow',
+    title: 'Gomadhi product videos',
+    note: 'The Gomadhi range working in the field — rotavator, baler and mulcher.',
+    length: '12:04',
+    // our own photograph of the machine the video opens on, rather than the
+    // thumbnail from YouTube's servers: the page then asks Google for nothing
+    // at all until somebody presses play
+    poster: 'assets/rotavator.webp',
+  },
+];
+
+// The state farm machinery subsidy. Everything here describes the government
+// scheme, not a promise about what any application will be granted: the block
+// office decides that, and the list it asks for varies by scheme and year.
+export const subsidy = {
+  title: 'Subsidy on your machine',
+  ta: 'மானியம்',
+  lede: 'The Tamil Nadu Agriculture and Agricultural Engineering Departments give farmers a share of the cost of approved farm machinery. Here is what the application asks for, and the part we can do.',
+  portal: { label: 'TNAGRISNET — the state farm scheme portal', href: 'https://tnagrisnet.tn.gov.in/' },
+  steps: [
+    {
+      n: '01',
+      title: 'Check your land records first',
+      body: 'Your name and survey number must read the same on the chitta, the adangal and your Aadhaar. A mismatch is the most common reason an application stalls, and the village administrative office corrects it.',
+    },
+    {
+      n: '02',
+      title: 'Apply at the block office or on TNAGRISNET',
+      body: 'Applications go to the Assistant Agricultural Officer at your block office, or through the state portal. They confirm which machines are covered this year and at what rate.',
+    },
+    {
+      n: '03',
+      title: 'Bring us the quotation',
+      body: 'The application needs a quotation for the machine from a dealer. Tell us the model and we will write it the same day. The machine also has to come from a maker on the approved list.',
+    },
+    {
+      n: '04',
+      title: 'Collect it once sanctioned',
+      body: 'When the sanction comes through, pick the machine up from the nearest branch or we will deliver it, set it up and demonstrate it.',
+    },
+  ],
+  documents: [
+    'Chitta',
+    'Adangal',
+    'FMB sketch',
+    'Aadhaar card',
+    'Family or ration card',
+    'Bank passbook',
+    'Passport-size photograph',
+    'Dealer quotation for the machine',
+    'Community certificate (SC / ST applicants)',
+    'Small or marginal farmer certificate, where the scheme asks for it',
+  ],
+  caveat:
+    'The exact list and the rate of assistance change with the scheme and the year, and the decision rests with the Agriculture Department. Your block office confirms both. We can tell you which of the machines we sell are on the approved list.',
+};
