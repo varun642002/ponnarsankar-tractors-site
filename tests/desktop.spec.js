@@ -535,3 +535,30 @@ test('a range card opens its page wherever you click, except on the price', asyn
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.75);
   await page.waitForURL(/products\/.+\.html/);
 });
+
+test('the header stays on one row, crest and all, at every width', async ({ page }) => {
+  for (const w of [280, 320, 360, 390, 430, 768, 1024, 1280]) {
+    await page.setViewportSize({ width: w, height: 800 });
+    await page.goto('/index.html');
+    const r = await page.evaluate(() => {
+      const row = document.querySelector('.head-row');
+      const kids = [...row.children].filter((c) => c.getBoundingClientRect().width > 0);
+      // Children on one row share a centre line; a wrapped one does not.
+      // Comparing tops instead would flag the nav, which is simply shorter
+      // than the crest and centred against it.
+      const centres = kids.map((c) => {
+        const b = c.getBoundingClientRect();
+        return Math.round(b.top + b.height / 2);
+      });
+      const logo = document.querySelector('.site-head .mark-logo').getBoundingClientRect();
+      return {
+        spread: Math.max(...centres) - Math.min(...centres),
+        logoW: Math.round(logo.width),
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      };
+    });
+    expect(r.spread, `the header wrapped at ${w}px`).toBeLessThanOrEqual(2);
+    expect(r.over, `the page overflows sideways at ${w}px`).toBeLessThanOrEqual(1);
+    expect(r.logoW, `the crest collapsed at ${w}px`).toBeGreaterThan(80);
+  }
+});
