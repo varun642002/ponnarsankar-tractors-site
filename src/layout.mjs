@@ -1,12 +1,52 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, openSync, readSync, closeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { business, nav, products, branches, branchCount, productOfferings, searchTerms } from './data.mjs';
 import { icon } from './icons.mjs';
 
-const assetFiles = new Set(
-  readdirSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'assets')),
-);
+const assetsDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets');
+const assetFiles = new Set(readdirSync(assetsDir));
+
+/** Intrinsic size of an image, read straight from the file's header.
+ *  Written onto every <img> so the browser can reserve the right box before
+ *  the bytes arrive, instead of reflowing the page around it as it loads.
+ *  WebP, PNG and JPEG all keep their dimensions within the first few hundred
+ *  bytes, so this reads the head of the file rather than decoding it. */
+const sizeCache = new Map();
+function intrinsic(name) {
+  if (sizeCache.has(name)) return sizeCache.get(name);
+  let out = null;
+  try {
+    const fd = openSync(join(assetsDir, name), 'r');
+    const b = Buffer.alloc(32768);
+    const read = readSync(fd, b, 0, b.length, 0);
+    closeSync(fd);
+    if (b.slice(0, 4).toString('ascii') === 'RIFF' && b.slice(8, 12).toString('ascii') === 'WEBP') {
+      const kind = b.slice(12, 16).toString('ascii');
+      if (kind === 'VP8X') out = { w: (b.readUIntLE(24, 3) & 0xffffff) + 1, h: (b.readUIntLE(27, 3) & 0xffffff) + 1 };
+      else if (kind === 'VP8L') {
+        const n = b.readUInt32LE(21);
+        out = { w: (n & 0x3fff) + 1, h: ((n >> 14) & 0x3fff) + 1 };
+      } else if (kind === 'VP8 ') out = { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    } else if (b.readUInt32BE(0) === 0x89504e47) {
+      out = { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+    } else if (b[0] === 0xff && b[1] === 0xd8) {
+      for (let i = 2; i < read - 9; ) {
+        if (b[i] !== 0xff) { i++; continue; }
+        const marker = b[i + 1];
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+          out = { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+          break;
+        }
+        i += 2 + b.readUInt16BE(i + 2);
+      }
+    }
+  } catch {
+    out = null;
+  }
+  sizeCache.set(name, out);
+  return out;
+}
 const VARIANT_WIDTHS = [320, 480, 720, 960, 1440];
 
 /**
@@ -20,10 +60,14 @@ export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eag
   const url = (w) => `${prefix}assets/${m[1]}-${w}.webp`;
   const fallback = widths.includes(960) ? url(960) : widths.length ? url(widths[widths.length - 1]) : prefix + src;
 
+  // the file actually served, so the box matches what arrives
+  const measured = intrinsic(fallback.replace(/^.*assets\//, '')) ;
+
   return [
     '<img',
     cls ? `class="${cls}"` : '',
     `src="${fallback}"`,
+    measured ? `width="${measured.w}" height="${measured.h}"` : '',
     widths.length ? `srcset="${widths.map((w) => `${url(w)} ${w}w`).join(', ')}"` : '',
     widths.length ? `sizes="${sizes}"` : '',
     `alt="${alt}"`,
@@ -80,11 +124,8 @@ export const up = (depth) => (depth ? '../' : '');
 
 export function mark(depth) {
   return `<a class="mark" href="${up(depth)}index.html">
-  <span class="mark-badge">PS</span>
-  <span>
-    <span class="mark-name">${business.name.replace(' Tractors', '')}</span>
-    <span class="mark-sub">Tractors &middot; ${business.tagline}</span>
-  </span>
+  <img class="mark-logo" src="${up(depth)}assets/logo-on-dark.svg" alt="${esc(business.name)}" width="156" height="44">
+  <span class="mark-since">${esc(business.tagline)}</span>
 </a>`;
 }
 
@@ -251,12 +292,7 @@ export function branchGrid() {
     )
     .join('\n');
 
-  return `<div class="branch-grid">${cards}
-  <article class="branch soon">
-    <span>New branch opening soon</span>
-    <p class="tagline">Call the head office to find out where we are heading next.</p>
-  </article>
-</div>
+  return `<div class="branch-grid">${cards}</div>
 <p class="hours">${esc(business.hours)}</p>`;
 }
 
@@ -354,7 +390,8 @@ export function shell({ depth = 0, current = '', title, description, body, jsonL
 <meta name="theme-color" content="#024E38">`;
 
   const page = `${header(depth, current)}
-<main>
+<a class="skip" href="#main">Skip to the page</a>
+<main id="main" tabindex="-1">
 ${body}
 </main>
 ${footer(depth, current)}

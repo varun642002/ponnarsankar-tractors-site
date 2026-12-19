@@ -144,3 +144,32 @@ test('the business and all its shops are in the structured data', async ({ page 
     expect(a.addressLocality).not.toContain('—');
   }
 });
+
+test('the header and footer crests actually render', async ({ page }) => {
+  await page.goto('/index.html');
+  const marks = page.locator('.mark-logo');
+  await expect(marks, 'one in the header, one in the footer').toHaveCount(2);
+
+  // a 200 is not enough: served under the wrong content type the browser
+  // fetches the file happily and then refuses to decode it, so the badge is
+  // a blank gap. decode() is the only check that catches that.
+  for (const img of await marks.all()) {
+    const src = await img.getAttribute('src');
+    const verdict = await img.evaluate(async (el) => {
+      try {
+        await el.decode();
+        return 'ok';
+      } catch (e) {
+        return String(e.message);
+      }
+    });
+    expect(verdict, `${src} should decode as an image`).toBe('ok');
+    expect(await img.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(20);
+  }
+
+  for (const path of ['/assets/logo-on-dark.svg', '/assets/icon.svg']) {
+    const res = await page.request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()['content-type'], path).toContain('image/svg+xml');
+  }
+});

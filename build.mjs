@@ -30,12 +30,21 @@ const pages = [
   ...products.map((p) => [`products/${p.slug}.html`, productPage(p), '0.9']),
 ];
 
+// One date for the whole build: the pages all come out of the same sources,
+// so a per-page date would claim a precision this generator does not have.
+// SOURCE_DATE_EPOCH keeps a rebuild of an unchanged tree byte-identical.
+const built = new Date(
+  process.env.SOURCE_DATE_EPOCH ? Number(process.env.SOURCE_DATE_EPOCH) * 1000 : Date.now(),
+)
+  .toISOString()
+  .slice(0, 10);
+
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages
   .map(
     ([path, , priority]) =>
-      `  <url><loc>${ORIGIN}/${path === 'index.html' ? '' : path}</loc><priority>${priority}</priority></url>`,
+      `  <url><loc>${ORIGIN}/${path === 'index.html' ? '' : path}</loc><lastmod>${built}</lastmod><priority>${priority}</priority></url>`,
   )
   .join('\n')}
 </urlset>

@@ -16,6 +16,9 @@ const types = {
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
+  // without this an <img src="*.svg"> is served as a download and the browser
+  // refuses to decode it, which is exactly how the header emblem broke
+  '.svg': 'image/svg+xml',
 };
 
 createServer(async (req, res) => {

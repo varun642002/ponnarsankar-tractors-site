@@ -88,11 +88,17 @@ test('the menu covers the page and hides the bottom bar', async ({ page }) => {
 test('Enquire stays out of the phone header', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('.head-call')).toBeHidden();
-  const clipped = await page.evaluate(() => {
-    const n = document.querySelector('.mark-name');
-    return n.scrollWidth > Math.ceil(n.getBoundingClientRect().width) + 1;
+  // the wordmark is the crest image now, so "not truncated" means it fits
+  // inside the header pill rather than running off the side of it
+  const fits = await page.evaluate(() => {
+    const logo = document.querySelector('.mark-logo');
+    const bar = logo.closest('header') || document.querySelector('.nav-top');
+    const l = logo.getBoundingClientRect();
+    const b = bar.getBoundingClientRect();
+    return { over: Math.round(l.right - b.right), w: Math.round(l.width) };
   });
-  expect(clipped, 'wordmark must not be truncated').toBe(false);
+  expect(fits.w, 'the crest should actually be drawn').toBeGreaterThan(60);
+  expect(fits.over, 'the crest must not overflow the header').toBeLessThanOrEqual(0);
 });
 
 test('the carousel advances and its dot follows', async ({ page }) => {

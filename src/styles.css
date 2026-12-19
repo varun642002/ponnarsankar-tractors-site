@@ -203,14 +203,16 @@ img{display:block;max-width:100%}
 }
 .mark{display:flex;align-items:center;gap:11px;text-decoration:none;margin-right:auto;min-width:0}
 .mark > span{min-width:0}
-.mark-badge{
-  width:40px;height:40px;flex:none;border-radius:var(--r-pill);
-  background:linear-gradient(180deg,var(--fill),var(--fill-deep));
-  display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:17px;
-  color:var(--fill-ink);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+/* the crest row carries the business name itself, so the header no longer
+   sets it as text beside the mark — it is sized by height and lets its width
+   follow. Header and footer are both dark fields, hence the on-dark drawing
+   in both places. */
+.mark-logo{height:44px;width:auto;flex:none;display:block}
+.mark-since{
+  font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--on-field-soft);padding-left:12px;margin-left:2px;
+  border-left:1px solid rgba(255,255,255,.22);white-space:nowrap;
 }
-.mark-name{display:block;font-family:var(--display);font-weight:800;font-size:20px;line-height:1;white-space:nowrap}
-.mark-sub{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;color:var(--on-field-soft);text-transform:uppercase;margin-top:4px;white-space:nowrap}
 .nav{display:none;gap:3px;align-items:center}
 @media (min-width:1080px){.nav{display:flex}}
 .nav > a,.nav-top{
@@ -622,7 +624,25 @@ tr:last-child td{border-bottom:0}
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
 }
 .field textarea{resize:vertical;min-height:92px;border-radius:var(--r-md)}
-.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--amber-bright);outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--amber-bright)}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{
+  outline:2.5px solid var(--amber-bright);outline-offset:2px;border-radius:var(--r-md);
+}
+/* a pointer click should not draw the ring, but it must still tint */
+.field input:focus:not(:focus-visible),.field select:focus:not(:focus-visible),
+.field textarea:focus:not(:focus-visible){outline:none}
+
+/* ---------- skip link ----------
+   Off screen until focused, then the first thing a keyboard reaches. */
+.skip{
+  position:fixed;z-index:60;top:8px;left:50%;transform:translate(-50%,-180%);
+  background:var(--amber-bright);color:#111827;text-decoration:none;
+  font-family:var(--display);font-size:15px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:12px 22px;border-radius:var(--r-pill);
+  box-shadow:var(--shadow-lift);transition:transform .22s var(--settle);
+}
+.skip:focus-visible{transform:translate(-50%,0)}
+main:focus{outline:none}
 .field select option{color:#111827;background:#F0F9F4}
 .form-note{font-family:var(--mono);font-size:12.5px;color:var(--on-field-soft);line-height:1.7;padding-left:16px}
 .form-ok{
@@ -796,8 +816,6 @@ tr:last-child td{border-bottom:0}
 @media (max-width:560px){
   .head-row{gap:10px;padding:11px 12px}
   .mark{overflow:hidden}
-  .mark-name{font-size:17px;overflow:hidden;text-overflow:ellipsis}
-  .mark-sub{display:none}
   .chip{padding:9px 11px}
 }
 @media (max-width:400px){
@@ -811,7 +829,8 @@ tr:last-child td{border-bottom:0}
   .arrow{width:44px}
   /* keep the whole header bar on one height here too */
   .head-row .chip,.head-row .head-call{height:44px}
-  .mark-badge{width:44px;height:44px}
+  .mark-logo{height:34px}
+  .mark-since{display:none}
   .copy,.chip{display:inline-flex;align-items:center;font-size:12px}
   .copy{padding:0 14px}
   .side h2,th{font-size:12px}
@@ -828,7 +847,6 @@ tr:last-child td{border-bottom:0}
   .dot[aria-selected="true"]{width:52px;background:transparent}
   .dot[aria-selected="true"]::before{background:var(--fill);border-color:var(--fill)}
   /* the smallest labels sit at the legibility floor on a phone */
-  .mark-sub{font-size:11px}
   .soon span,.foot-bottom{font-size:12px}
   .num,.maker,.seal,.spec-pills dt,.field label,.foot h4,.seo-block > summary,
   .terms span,.terms span i,.plate dd,.badge span,.stat span,.crumbs,.note,

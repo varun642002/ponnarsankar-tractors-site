@@ -60,6 +60,14 @@ export const localBusiness = {
     itemOffered: { '@type': 'Product', name: o.en },
   })),
   sameAs: business.social.map((s) => s.href),
+  // The single testimonial the dealership gave us, marked up as what it is.
+  // No aggregateRating until there are real ratings to aggregate — a made-up
+  // star count is exactly what gets structured data distrusted.
+  review: testimonials.map((t) => ({
+    '@type': 'Review',
+    reviewBody: t.quote,
+    author: { '@type': 'Person', name: t.name },
+  })),
   subOrganization: branches
     .filter((b) => !b.head)
     .map((b) => ({
