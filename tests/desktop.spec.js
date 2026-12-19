@@ -590,3 +590,67 @@ test('every page has a sound heading outline', async ({ page }) => {
     expect(r.h1s, `${path}: exactly one H1`).toBe(1);
   }
 });
+
+test('the blades page gives real sizes, grouped by what they fit', async ({ page }) => {
+  await page.goto('/products/blades.html');
+
+  // every blade carries a size table, because the size is the whole question
+  const models = page.locator('.model');
+  const n = await models.count();
+  expect(n, 'fourteen blades').toBeGreaterThan(10);
+
+  const tables = await page.evaluate(() =>
+    [...document.querySelectorAll('.model')].map((m) => {
+      const t = m.querySelector('table');
+      return {
+        name: m.querySelector('h3')?.textContent.trim(),
+        rows: t ? t.querySelectorAll('tbody tr').length : 0,
+        head: t ? [...t.querySelectorAll('th')].map((h) => h.textContent.trim()) : [],
+        blanks: t
+          ? [...t.querySelectorAll('tbody td')].filter((d) => !d.textContent.trim()).length
+          : 0,
+      };
+    }),
+  );
+  const withSizes = await page.evaluate(() =>
+    [...document.querySelectorAll('.model')].map((m) => ({
+      name: m.querySelector('h3')?.textContent.trim(),
+      body: m.querySelector('.model-info > p')?.textContent.toLowerCase() || '',
+    })),
+  );
+  for (const [i, t] of tables.entries()) {
+    if (t.rows === 0) {
+      // A maker who publishes no size table is allowed, but the page then has
+      // to tell the farmer what to do instead rather than go quiet on it.
+      expect(withSizes[i].body, `${t.name}: no sizes and no instruction either`).toMatch(
+        /bring|counter|tell us|on request/,
+      );
+      continue;
+    }
+    expect(t.blanks, `${t.name}: an empty cell`).toBe(0);
+    // hole size and centre distance are what decide whether it bolts on
+    expect(t.head.join(' ').toLowerCase(), `${t.name}: missing the fitting figures`).toContain('hole');
+    expect(t.head.join(' ').toLowerCase()).toContain('centre');
+  }
+  expect(tables.filter((t) => t.rows > 0).length, 'the Bull Agro blades all list sizes').toBe(13);
+
+  // grouped by fitment, and the counts are real
+  const groups = await page.evaluate(() =>
+    [...document.querySelectorAll('.model-group')].map((g) => ({
+      head: g.querySelector('.group-head')?.firstChild.textContent.trim(),
+      said: Number(/\d+/.exec(g.querySelector('.group-head span')?.textContent || '0')[0]),
+      actual: g.querySelectorAll('.model').length,
+    })),
+  );
+  expect(groups.length, 'blades fit three different machines').toBeGreaterThan(1);
+  for (const g of groups) {
+    expect(g.said, `${g.head}: counted wrong`).toBe(g.actual);
+  }
+  expect(groups.reduce((n, g) => n + g.actual, 0), 'every blade is in a group').toBe(n);
+
+  // and nothing is claimed that the maker did not publish
+  const text = (await page.locator('main, body').first().innerText()).toLowerCase();
+  for (const claim of ['guaranteed', 'best blade', 'lowest price', 'unbreakable', 'lifetime']) {
+    expect(text, `unbacked claim: ${claim}`).not.toContain(claim);
+  }
+});

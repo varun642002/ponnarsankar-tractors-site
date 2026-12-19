@@ -1180,3 +1180,17 @@ main:focus{outline:none}
 .dist-text{display:grid;gap:3px;min-width:0}
 .dist-text b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.01em}
 .dist-text span{font-size:13px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis}
+
+/* ===================================================== model groups */
+/* A range whose models fit different machines is split under headings, so
+   you can find your own machine without reading past everyone else's. */
+.model-group{display:grid;gap:16px;margin-bottom:34px}
+.model-group:last-child{margin-bottom:0}
+.group-head{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  font-size:20px;margin:0;padding-bottom:10px;border-bottom:2px solid var(--amber);
+}
+.group-head span{
+  font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--ink-soft);font-weight:500;
+}

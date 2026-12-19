@@ -119,7 +119,7 @@ export function productPage(product) {
     .join('\n')}
 </nav>`;
 
-  const models = product.models
+  const rendered = product.models
     .map((m) => {
       const specs = m.specs && m.specs.length
         ? `<dl class="spec-pills">${m.specs
@@ -131,19 +131,39 @@ export function productPage(product) {
         ? `<ul class="checks">${m.features.map((f) => `<li>${esc(f)}</li>`).join('\n')}</ul>`
         : '';
 
-      const table = m.table
-        ? `<div>
-  <p class="num" style="margin-bottom:12px">${esc(m.table.caption)}</p>
+      // A blade comes in sizes, and the size is the whole question: hole and
+      // centre distance decide whether it bolts to your machine. The variants
+      // go through the same table the other ranges use rather than a second
+      // one of their own. Figures as Bull Agro publish them.
+      const variants = m.variants
+        ? {
+            caption: `${m.name} \u2014 sizes we can supply`,
+            head: ['Size', 'Type', 'Thickness', 'Hole', 'Centre distance', 'Weight'],
+            rows: m.variants.map((v) => [
+              v.name,
+              v.type,
+              v.thickness || '\u2014',
+              v.hole || '\u2014',
+              v.centre || '\u2014',
+              v.weight || '\u2014',
+            ]),
+            note: 'Figures as published by Bull Agro Implements. Bring the old blade or the machine model to the counter and we will check the fit against it.',
+          }
+        : null;
+
+      const table = (m.table || variants)
+        ? ((t) => `<div>
+  <p class="num" style="margin-bottom:12px">${esc(t.caption)}</p>
   <div class="table-scroll">
     <table>
-      <thead><tr>${m.table.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-      <tbody>${m.table.rows
+      <thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${t.rows
         .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
         .join('\n')}</tbody>
     </table>
   </div>
-  ${m.table.note ? `<p class="note" style="margin-top:10px">${esc(m.table.note)}</p>` : ''}
-</div>`
+  ${t.note ? `<p class="note" style="margin-top:10px">${esc(t.note)}</p>` : ''}
+</div>`)(m.table || variants)
         : '';
 
       return `<article class="model glass">
@@ -165,8 +185,29 @@ export function productPage(product) {
     </div>
   </div>
 </article>`;
-    })
-    .join('\n');
+    });
+  // keyed by the model object so a group can pull its own cards back out
+  const cards = new Map(product.models.map((m, i) => [m, rendered[i]]));
+  const models = rendered.join('\n');
+
+  // A range whose models fit different machines is worth splitting up: with
+  // fourteen blades in one column, a farmer with a power tiller has to read
+  // past nine rotavator blades to reach his. Ranges whose models all fit the
+  // same thing are left as one list, with no heading to read past.
+  const fitOf = (m) => (m.specs || []).find(([k]) => k === 'Fits')?.[1] || '';
+  const order = [...new Set(product.models.map(fitOf))];
+  const groups =
+    order.length > 1 && order.every(Boolean)
+      ? order
+          .map((fit) => {
+            const inGroup = product.models.filter((m) => fitOf(m) === fit);
+            return `<section class="model-group">
+  <h2 class="group-head">${esc(fit)}<span>${inGroup.length} ${inGroup.length > 1 ? 'blades' : 'blade'}</span></h2>
+  ${inGroup.map((m) => cards.get(m)).join('\n')}
+</section>`;
+          })
+          .join('\n')
+      : models;
 
   const body = `${pageHead(1, {
     title: esc(product.name),
@@ -184,7 +225,7 @@ export function productPage(product) {
     ${side}
     <div>
       <p class="eyebrow">${esc(product.maker)} &middot; ${product.models.length} model${product.models.length > 1 ? 's' : ''}</p>
-      ${models}
+      ${groups}
     </div>
   </div>
 </section>
