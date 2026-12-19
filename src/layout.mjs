@@ -47,7 +47,7 @@ function intrinsic(name) {
   sizeCache.set(name, out);
   return out;
 }
-const VARIANT_WIDTHS = [320, 480, 720, 960, 1440];
+const VARIANT_WIDTHS = [480, 720, 960, 1440];
 
 /**
  * An <img> offering the narrow variants optimize.py wrote, so a phone fetches a

@@ -90,7 +90,7 @@ await cp(join(here, 'src', 'app.js'), join(dist, 'app.js'));
 // A source with no variant is already small enough to serve as it is.
 const assetsDir = join(here, 'assets');
 const assetNames = new Set(await readdir(assetsDir));
-const VARIANTS = [320, 480, 720, 960, 1440];
+const VARIANTS = [480, 720, 960, 1440];
 const supersededBySmallerCopies = (name) => {
   const m = /^(.+)\.(?:webp|jpe?g|png)$/i.exec(name);
   return m ? VARIANTS.some((w) => assetNames.has(`${m[1]}-${w}.webp`)) : false;

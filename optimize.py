@@ -16,21 +16,12 @@ Needs Pillow; nothing else does.
 from pathlib import Path
 from PIL import Image
 
-WIDTHS = (320, 480, 720, 960, 1440)
+WIDTHS = (480, 720, 960, 1440)
 QUALITY = 72
 
-# The gallery is a grid of thumbnails behind a lightbox: the small variants are
-# drawn at about a third of a phone's width and never looked at closely, so
-# they are worth fewer bytes than a product photograph. The large ones feed the
-# lightbox and keep the full quality.
-THUMB_QUALITY = 58
-THUMB_PREFIXES = ("gallery-",)
-
-
-def quality_for(name: str, width: int) -> int:
-    if width <= 720 and name.startswith(THUMB_PREFIXES):
-        return THUMB_QUALITY
-    return QUALITY
+# One quality for everything. A lower setting for the gallery thumbnails did
+# save bytes, but the difference was visible on the machines people are
+# actually deciding whether to buy, which is the wrong trade on this site.
 SOURCE_SUFFIXES = {".webp", ".jpg", ".jpeg", ".png"}
 
 # Fixed-size assets that are referenced by their exact filename from <head> or
@@ -69,14 +60,20 @@ def main() -> None:
             original_width = im.width
 
             for width in WIDTHS:
-                if width >= original_width:
+                # Skip a variant that is barely smaller than the source. A
+                # 320 copy of a 343px photograph saves nothing, re-compresses
+                # an already-lossy file, and — because build.mjs drops any
+                # original that has a smaller copy — throws the best version
+                # away. That is what made the small tiller photographs look
+                # worse than the originals they came from.
+                if width > original_width * 0.85:
                     skipped += 1
                     continue
 
                 out = src.with_name(f"{src.stem}-{width}.webp")
                 height = round(im.height * width / original_width)
                 im.resize((width, height), Image.LANCZOS).save(
-                    out, "WEBP", quality=quality_for(src.stem, width), method=6
+                    out, "WEBP", quality=QUALITY, method=6
                 )
                 made += 1
                 if width == 960 or (width == 480 and original_width <= 960):
