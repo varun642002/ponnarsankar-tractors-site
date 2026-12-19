@@ -119,15 +119,14 @@ export const productCards = (depth = 0) =>
       (p) => `<div class="card glass">
   <span class="card-media">${img(p.image, { cls: 'card-img', alt: esc(p.name), sizes: SIZES.card })}</span>
   <div class="card-body">
-    <h3>${esc(p.name)}<span class="ta">${p.ta}</span></h3>
+    <h3><a class="card-open" href="products/${p.slug}.html">${esc(p.name)}</a><span class="ta">${p.ta}</span></h3>
     <p class="tagline">${esc(p.summary)}</p>
-    ${specChips(p.models[0])}
+    ${specChips(p.models[0], 2)}
     <ul class="tags">${p.models
-      .slice(0, 4)
+      .slice(0, 2)
       .map((m) => `<li>${esc(m.name.replace(/^(VST Shakti |Gomadhi |Tractor )/, ''))}</li>`)
       .join('\n')}</ul>
     <div class="card-foot">
-      <a class="pill-link card-open" href="products/${p.slug}.html">View details &rarr;</a>
       <a class="btn btn-amber card-price" href="${waAbout(p.name)}" target="_blank" rel="noopener">${icon('whatsapp')}Get quotation</a>
     </div>
   </div>
@@ -154,7 +153,7 @@ export const useCaseCards = (depth = 0) =>
 
 // Grouped by who built the machine. Three names, and one of them is ours.
 export const brandBlocks = (depth = 0) =>
-  `<div class="brands">${brandGroups
+  `<div class="brands" role="region" aria-label="The makers we deal with, scroll sideways for more" tabindex="0">${brandGroups
     .map(
       (b) => `<article class="brand glass">
   <div class="brand-head">
@@ -253,7 +252,6 @@ export const distributorList = `<ul class="dists">${brandGroups
 // file is set in our own display face rather than given a picture of someone
 // else's mark taken off the web.
 export const brandStrip = `<div class="strip">
-  <p class="strip-label">Brands we deal in</p>
   <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[...brandGroups.map((b) => ({ name: b.maker, logo: b.logo })), ...tradeBrands]
     .map(
       (b) => `<li>${

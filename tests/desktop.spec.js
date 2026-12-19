@@ -187,7 +187,7 @@ test('every machine card offers a price on WhatsApp, naming that machine', async
     // machine was meant, so the name has to be in the message itself
     expect(decodeURIComponent(href), name).toContain(name);
     expect(href).toContain('wa.me/');
-    // and it belongs in the card, beside View details
+    // and it belongs in the card
     await expect(card.locator('.card-foot .card-price')).toHaveCount(1);
   }
   // an anchor inside an anchor is invalid and its tap ambiguous, which is why
@@ -441,7 +441,8 @@ test('the two rails scroll sideways and the crest is never squeezed', async ({ p
 
   for (const [sel, what] of [
     ['.grid', 'the range rail'],
-    ['.strip-items', 'the brand rail'],
+    ['.strip-items', 'the logo rail'],
+    ['.brands', 'the distributor rail'],
   ]) {
     const rail = await page.locator(sel).evaluate((el) => ({
       overflowX: getComputedStyle(el).overflowX,
@@ -481,4 +482,56 @@ test('the two rails scroll sideways and the crest is never squeezed', async ({ p
     );
     expect(over, `page overflows sideways at ${w}px`).toBeLessThanOrEqual(1);
   }
+});
+
+test('no badge is ever drawn empty', async ({ page }) => {
+  for (const path of ['/index.html', '/products.html', '/about.html']) {
+    await page.goto(path);
+    // A maker with no standing to claim gets no badge at all. The pill has a
+    // border and padding, so an empty one still draws as a little blank
+    // lozenge, which looks like a bug and says nothing.
+    const blanks = await page.evaluate(() =>
+      ['.seal', '.chip', '.strip-type', '.job-count', '.card-price', '.pill-link']
+        .flatMap((sel) => [...document.querySelectorAll(sel)])
+        .filter((el) => !el.textContent.trim() && !el.querySelector('img,svg'))
+        .map((el) => `${el.tagName}.${el.className}`),
+    );
+    expect(blanks, `${path}: a pill with nothing in it`).toEqual([]);
+  }
+});
+
+test('a range card opens its page wherever you click, except on the price', async ({ page }) => {
+  await page.goto('/index.html');
+  const card = page.locator('.grid > .card').first();
+  await card.scrollIntoViewIfNeeded();
+
+  // the name is the link, and it stretches over the whole card
+  const href = await card.locator('h3 a.card-open').getAttribute('href');
+  expect(href, 'the card must lead somewhere').toMatch(/^products\/.+\.html$/);
+  await expect(card.locator('.pill-link'), 'the View details pill is gone').toHaveCount(0);
+
+  const box = await card.boundingBox();
+  const hit = async (x, y) =>
+    page.evaluate(
+      ([px, py]) => {
+        const el = document.elementFromPoint(px, py);
+        if (!el) return 'nothing';
+        if (el.closest('a.card-price')) return 'price';
+        if (el.closest('a.card-open')) return 'card';
+        return `${el.tagName}.${typeof el.className === 'string' ? el.className : ''}`;
+      },
+      [x, y],
+    );
+
+  // empty space low in the card, and the photograph, both open the range
+  expect(await hit(box.x + box.width / 2, box.y + box.height * 0.75)).toBe('card');
+  expect(await hit(box.x + box.width / 2, box.y + 40)).toBe('card');
+
+  // but the price button keeps its own tap
+  const btn = await card.locator('.card-price').boundingBox();
+  expect(await hit(btn.x + btn.width / 2, btn.y + btn.height / 2)).toBe('price');
+
+  // and clicking the card really navigates
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.75);
+  await page.waitForURL(/products\/.+\.html/);
 });

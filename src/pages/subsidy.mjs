@@ -29,7 +29,7 @@ export function subsidyPage() {
     <div class="sec-head">
       <div>
         <p class="eyebrow">How it goes</p>
-        <h2 class="ta-swap" data-ta="எப்படி விண்ணப்பிப்பது">Four steps, and the order matters</h2>
+        <h2>Four steps, and the order matters</h2>
       </div>
       <p class="lede">Most applications that stall do so at the first step, not the last.</p>
     </div>
@@ -42,7 +42,7 @@ export function subsidyPage() {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Papers</p>
-        <h2 class="ta-swap" data-ta="தேவையான ஆவணங்கள்">What to have ready</h2>
+        <h2>What to have ready</h2>
       </div>
       <p class="lede">Gather these before you go. Keep the originals with you and a photocopy of each to leave behind.</p>
     </div>

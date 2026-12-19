@@ -17,7 +17,7 @@ export function productsIndex() {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Equipment range</p>
-        <h2 class="ta-swap" data-ta="விவசாய உபகரணங்கள்">Choose a range to see every model and its specifications</h2>
+        <h2>Choose a range to see every model and its specifications</h2>
       </div>
       <p class="lede">We are authorised dealers for VST Tillers Tractors and Gomadhi Engineering, and we build the cultivators, tippers and tankers ourselves.</p>
     </div>
@@ -32,7 +32,7 @@ ${useCases
     <div class="sec-head">
       <div>
         <p class="eyebrow">${useCaseCount(u)} models</p>
-        <h2 class="ta-swap" data-ta="${u.ta}">${esc(u.title)}</h2>
+        <h2>${esc(u.title)}</h2>
       </div>
       <p class="lede">${esc(u.body)}</p>
     </div>
@@ -60,7 +60,7 @@ ${useCases
     <div class="sec-head">
       <div>
         <p class="eyebrow">Who builds them</p>
-        <h2 class="ta-swap" data-ta="பிராண்டுகள்">Two makers we are appointed by, and one workshop that is ours</h2>
+        <h2>Two makers we are appointed by, and one workshop that is ours</h2>
       </div>
       <p class="lede">Knowing who built a machine tells you where its spares come from and who stands behind the warranty.</p>
     </div>

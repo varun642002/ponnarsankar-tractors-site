@@ -29,30 +29,6 @@
     counters.forEach(function (el) { watcher.observe(el); });
   }
 
-  /* ---------- Tamil / English ---------- */
-  var langBtn = document.getElementById('lang-toggle');
-  if (langBtn) {
-    var swaps = Array.prototype.slice.call(document.querySelectorAll('.ta-swap'));
-    swaps.forEach(function (el) { el.setAttribute('data-en', el.textContent); });
-    var tamil = false;
-    try { tamil = localStorage.getItem('pst-lang') === 'ta'; } catch (e) {}
-    var applyLang = function () {
-      swaps.forEach(function (el) {
-        var next = tamil ? el.getAttribute('data-ta') : el.getAttribute('data-en');
-        if (next) el.textContent = next;
-      });
-      root.setAttribute('lang', tamil ? 'ta' : 'en');
-      langBtn.textContent = tamil ? 'English' : 'தமிழ்';
-      langBtn.setAttribute('aria-pressed', String(tamil));
-    };
-    if (tamil) applyLang();
-    langBtn.addEventListener('click', function () {
-      tamil = !tamil;
-      applyLang();
-      try { localStorage.setItem('pst-lang', tamil ? 'ta' : 'en'); } catch (e) {}
-    });
-  }
-
   /* ---------- navigation ---------- */
   var burger = document.getElementById('burger');
   var drawer = document.getElementById('drawer');

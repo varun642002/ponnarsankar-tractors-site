@@ -39,10 +39,19 @@ for (const path of PAGES) {
       for (const el of document.querySelectorAll('a,button,input,select,textarea')) {
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-        const r = el.getBoundingClientRect();
+        let r = el.getBoundingClientRect();
         if (!r.width || !r.height) continue;
         // the wordmark is a wide secondary target and is allowed to be shorter
         if (el.classList.contains('mark')) continue;
+        // A link that stretches a layer over its card is as big as the card,
+        // whatever its own text box measures, so that is what a thumb hits.
+        const stretched =
+          getComputedStyle(el, '::after').position === 'absolute' &&
+          getComputedStyle(el, '::after').inset === '0px';
+        if (stretched) {
+          const box = el.closest('.card, .brand, .job, .dist');
+          if (box) r = box.getBoundingClientRect();
+        }
         if (r.height < 44) out.push(`${el.className || el.tagName} ${Math.round(r.height)}px`);
       }
       return [...new Set(out)];
@@ -185,23 +194,6 @@ test('the gallery lightbox opens and pages', async ({ page }) => {
 
   await page.locator('#lightbox-next').click();
   await expect(page.locator('#lightbox-count')).toHaveText('2 / 12');
-});
-
-test('Tamil can be switched on and stays on across pages', async ({ page }) => {
-  await page.goto('/index.html');
-  const heading = page.locator('.ta-swap').first();
-  const english = await heading.textContent();
-
-  await page.locator('#lang-toggle').click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
-  await expect(heading).not.toHaveText(english);
-  // Tamil block, so the swap really happened rather than blanking the text
-  await expect(heading).toHaveText(/[஀-௿]/);
-
-  await page.goto('/branches.html');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ta');
-  await expect(page.locator('#lang-toggle')).toHaveText('English');
-  await expect(page.locator('.ta-swap').first()).toHaveText(/[஀-௿]/);
 });
 
 test('fonts are self-hosted and each weight is its own shape', async ({ page }) => {

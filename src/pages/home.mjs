@@ -59,7 +59,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">By the job</p>
-        <h2 class="ta-swap" data-ta="என்ன வேலைக்கு இயந்திரம் வேண்டும்?">What job do you need a machine for?</h2>
+        <h2>What job do you need a machine for?</h2>
       </div>
       <p class="lede">Tell us the work and we will take you to the machines that do it. If you already know the range you want, the full list is below.</p>
     </div>
@@ -72,7 +72,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Equipment range</p>
-        <h2 class="ta-swap" data-ta="விவசாய உபகரணங்கள்">Everything from first tillage to the last bale</h2>
+        <h2>Everything from first tillage to the last bale</h2>
       </div>
       <p class="lede">Each range is stocked with genuine VST and Gomadhi models, demonstrated on your own land before you buy, and backed by spares held at every branch.</p>
     </div>
@@ -85,7 +85,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">After-sales support</p>
-        <h2 class="ta-swap" data-ta="விற்பனைக்குப் பின் சேவை">A machine is only as good as the service behind it</h2>
+        <h2>A machine is only as good as the service behind it</h2>
       </div>
       <p class="lede">Downtime in the middle of a season costs more than the repair. Every branch keeps trained mechanics and the parts they need on the shelf.</p>
     </div>
@@ -98,7 +98,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Authorised dealerships</p>
-        <h2 class="ta-swap" data-ta="அங்கீகரிக்கப்பட்ட பங்காளிகள்">Certificates on the wall, not just claims on a page</h2>
+        <h2>Certificates on the wall, not just claims on a page</h2>
       </div>
       <p class="lede">Both dealership certificates are held at the head office and shown in full on the about page.</p>
     </div>
@@ -111,7 +111,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Who builds them</p>
-        <h2 class="ta-swap" data-ta="பிராண்டுகள்">Two makers we are appointed by, and one workshop that is ours</h2>
+        <h2>Two makers we are appointed by, and one workshop that is ours</h2>
       </div>
       <p class="lede">Who built a machine tells you where its spares come from and who stands behind the warranty.</p>
     </div>
@@ -125,7 +125,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">See it working</p>
-        <h2 class="ta-swap" data-ta="வயலில் பார்க்க">The machines in the field, not on a brochure</h2>
+        <h2>The machines in the field, not on a brochure</h2>
       </div>
       <p class="lede">From our own channel. Nothing loads until you press play.</p>
     </div>
@@ -140,7 +140,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Branch network</p>
-        <h2 class="ta-swap" data-ta="எங்கள் கிளைகள்">${branchWord[0].toUpperCase() + branchWord.slice(1)} branches, one phone call away</h2>
+        <h2>${branchWord[0].toUpperCase() + branchWord.slice(1)} branches, one phone call away</h2>
       </div>
       <p class="lede">Sales, spares and service at every location. Call ahead and we will keep the machine you want ready to look at.</p>
     </div>

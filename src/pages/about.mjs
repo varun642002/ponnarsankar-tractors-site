@@ -94,7 +94,7 @@ export function about() {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Recent handovers</p>
-        <h2 class="ta-swap" data-ta="படத்தொகுப்பு">Machines going out to farmers across the districts</h2>
+        <h2>Machines going out to farmers across the districts</h2>
       </div>
       <p class="lede">Every photograph here is a customer collecting a machine from one of our branches. Select any photo to see it full size.</p>
     </div>

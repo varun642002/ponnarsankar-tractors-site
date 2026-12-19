@@ -158,7 +158,7 @@ function header(depth, current) {
 </div>`;
       }
       const aria = current === item.label.toLowerCase() ? ' aria-current="page"' : '';
-      return `<a href="${href}"${aria} class="ta-swap" data-ta="${item.ta}">${item.label}</a>`;
+      return `<a href="${href}"${aria}>${item.label}</a>`;
     })
     .join('\n');
 
@@ -183,7 +183,6 @@ function header(depth, current) {
       ${mark(depth)}
       <nav class="nav" aria-label="Main">${navItems}</nav>
       <div class="head-tools">
-        <button class="chip" id="lang-toggle" type="button" aria-pressed="false">தமிழ்</button>
         <button class="chip burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
         <a class="btn btn-amber head-call" href="${p}contact.html">Enquire</a>
       </div>
@@ -326,7 +325,7 @@ export function enquiryPanel(depth, heading) {
   <div class="two-col">
     <div>
       <p class="eyebrow">Enquiries</p>
-      <h2 class="ta-swap" data-ta="எங்களை தொடர்பு கொள்ள">${heading}</h2>
+      <h2>${heading}</h2>
       <p class="lede">Send an enquiry or simply call the head office. We answer in Tamil and English, Monday to Saturday.</p>
       <div class="tel" style="margin-top:26px">${business.phones.map(telRow).join('\n')}</div>
       <p class="form-note" style="margin-top:18px;padding-left:0">${business.address.lines.join(', ')}</p>
