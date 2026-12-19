@@ -1,4 +1,4 @@
-import { business, stats, whyUs, partners, gallery } from '../data.mjs';
+import { business, stats, whyUs, partners, gallery, branchWord } from '../data.mjs';
 import { esc, pageHead, shell, img, SIZES } from '../layout.mjs';
 
 export function about() {
@@ -17,7 +17,7 @@ export function about() {
         <h2>Thirty-five years of the same advice: buy what suits your land</h2>
       </div>
       <div>
-        <p class="lede">Since 1988 we have sold premium power tillers, rotary tillers, round balers and a complete range of farm implements. With six branches we serve farmers of every scale — and our commitment runs past the sale, into spares, servicing and technical help that keeps the machine working.</p>
+        <p class="lede">Since 1988 we have sold premium power tillers, rotary tillers, round balers and a complete range of farm implements. With ${branchWord} branches we serve farmers of every scale — and our commitment runs past the sale, into spares, servicing and technical help that keeps the machine working.</p>
       </div>
     </div>
     <div class="stat-grid">${stats
@@ -130,7 +130,7 @@ export function about() {
     current: 'about',
     title: 'About Ponnar Sankar Tractors',
     description:
-      'Ponnar Sankar Tractors has served farmers across Tamil Nadu since 1988 as authorised dealers for VST Tillers Tractors and Gomadhi Engineering, with six branches and full after-sales support.',
+      `Ponnar Sankar Tractors has served farmers across Tamil Nadu since 1988 as authorised dealers for VST Tillers Tractors and Gomadhi Engineering, with ${branchWord} branches and full after-sales support.`,
     body,
   });
 }

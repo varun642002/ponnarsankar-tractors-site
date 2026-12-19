@@ -1,4 +1,4 @@
-import { business } from '../data.mjs';
+import { business, branches, branchWord } from '../data.mjs';
 import { esc, branchGrid, enquiryPanel, pageHead, shell } from '../layout.mjs';
 import { localBusiness } from '../components.mjs';
 
@@ -26,7 +26,7 @@ export function branchesPage() {
     current: 'branches',
     title: 'Branches — Ponnar Sankar Tractors',
     description:
-      'Six Ponnar Sankar Tractors branches across Tamil Nadu: Paramathi Velur head office, Myalampatti, Manapaarai, Thuraiyur, Kulithalai and Rasipuram.',
+      `${branchWord[0].toUpperCase() + branchWord.slice(1)} Ponnar Sankar Tractors branches across Tamil Nadu: Paramathi Velur head office, ${branches.slice(1).map((b) => b.name).join(', ')}.`,
     jsonLd: localBusiness,
     body,
   });

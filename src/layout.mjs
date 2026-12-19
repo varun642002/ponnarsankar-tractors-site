@@ -1,7 +1,7 @@
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { business, nav, products, branches, productOfferings, searchTerms } from './data.mjs';
+import { business, nav, products, branches, branchCount, productOfferings, searchTerms } from './data.mjs';
 import { icon } from './icons.mjs';
 
 const assetFiles = new Set(
@@ -231,7 +231,7 @@ function mobileRail(depth) {
   return `<nav class="rail glass" aria-label="Quick actions">
   <a href="${business.whatsapp}" target="_blank" rel="noopener"><b>WhatsApp</b>Chat now</a>
   <a href="${p}contact.html"><b>Enquire</b>Send details</a>
-  <a href="${p}branches.html"><b>Branches</b>6 shops</a>
+  <a href="${p}branches.html"><b>Branches</b>${branchCount} shops</a>
   <a href="${p}index.html#equipment"><b>Range</b>7 ranges</a>
 </nav>`;
 }

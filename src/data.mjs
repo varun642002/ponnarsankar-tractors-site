@@ -27,6 +27,53 @@ export const business = {
   ],
 };
 
+export const branches = [
+  {
+    name: 'Paramathi Velur, Namakkal',
+    kicker: 'Head office',
+    head: true,
+    address: business.address.lines,
+    phones: business.phones,
+    maps: business.maps,
+  },
+  {
+    name: 'Myalampatti',
+    kicker: 'Branch · Tiruchirapalli',
+    address: ['Thaneerpandhalmedu, Thokaimalai Road', 'Myalampatti, Tiruchirapalli — 621 301'],
+    phones: [{ display: '+91 88076 50277', raw: '+918807650277' }],
+    maps: 'https://maps.app.goo.gl/fVoiEG25PaV2Ludk6',
+  },
+  {
+    name: 'Manapaarai',
+    kicker: 'Branch · Tiruchirapalli',
+    address: ['Senthil Kamlakas, Manapaarai', 'Tiruchirapalli — 621 306'],
+    phones: [{ display: '+91 70102 60002', raw: '+917010260002' }],
+    maps: 'https://maps.app.goo.gl/EK9qmFKWAQrHp6s39',
+  },
+  {
+    name: 'Thuraiyur',
+    kicker: 'Branch · Tiruchirapalli',
+    address: ['Perambalur Bypass Road', 'Thuraiyur, Tiruchirapalli'],
+    phones: [{ display: '+91 81484 79346', raw: '+918148479346' }],
+    maps: 'https://maps.app.goo.gl/8nxar3conxMypS4k8',
+  },
+  {
+    name: 'Kulithalai',
+    kicker: 'Branch · Karur',
+    address: ['Koattaimedu, Manapaarai Road', 'Kulithalai, Karur — 639 104'],
+    phones: [{ display: '+91 88075 96277', raw: '+918807596277' }],
+    maps: 'https://maps.app.goo.gl/7ue6hmGhNGVBZBYz9',
+  },
+];
+
+// Counted, never typed: the branch list has changed once already, and the
+// pages that say how many there are should not have to be found by hand.
+export const branchCount = branches.length;
+export const branchWord =
+  ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][
+    branchCount
+  ] ?? String(branchCount);
+
 export const nav = [
   { label: 'Home', ta: 'முகப்பு', href: 'index.html' },
   { label: 'About', ta: 'எங்களைப் பற்றி', href: 'about.html' },
@@ -55,7 +102,7 @@ export const carousel = [
     image: 'assets/hero-tiller.webp',
     eyebrow: 'VST Shakti power tillers',
     title: 'The right machine <em>for the field</em>',
-    body: 'Four VST Shakti models, demonstrated on your own land before you buy and serviced from six branches across Tamil Nadu.',
+    body: `Four VST Shakti models, demonstrated on your own land before you buy and serviced from ${branchWord} branches across Tamil Nadu.`,
     cta: { label: 'See power tillers', href: 'products/power-tiller.html' },
   },
   {
@@ -69,7 +116,7 @@ export const carousel = [
 
 export const stats = [
   { value: '35+', label: 'Years in business' },
-  { value: '6', label: 'Branch locations' },
+  { value: String(branchCount), label: 'Branch locations' },
   { value: '8000+', label: 'Customers served' },
   { value: '50+', label: 'Product varieties' },
 ];
@@ -108,7 +155,7 @@ export const whyUs = [
   },
   {
     title: 'Comprehensive after-sales',
-    body: 'Installation, maintenance, repairs and spare parts available at all six branches.',
+    body: `Installation, maintenance, repairs and spare parts available at all ${branchWord} branches.`,
   },
   {
     title: 'Competitive pricing',
@@ -159,53 +206,6 @@ export const testimonials = [
       'They helped me choose the right power tiller and answered all my questions — even after I bought it.',
     name: 'Thiyagarajan',
     role: 'Tractor service provider',
-  },
-];
-
-export const branches = [
-  {
-    name: 'Paramathi Velur, Namakkal',
-    kicker: 'Head office',
-    head: true,
-    address: business.address.lines,
-    phones: business.phones,
-    maps: business.maps,
-  },
-  {
-    name: 'Myalampatti',
-    kicker: 'Branch · Tiruchirapalli',
-    address: ['Thaneerpandhalmedu, Thokaimalai Road', 'Myalampatti, Tiruchirapalli — 621 301'],
-    phones: [{ display: '+91 88076 50277', raw: '+918807650277' }],
-    maps: 'https://maps.app.goo.gl/fVoiEG25PaV2Ludk6',
-  },
-  {
-    name: 'Manapaarai',
-    kicker: 'Branch · Tiruchirapalli',
-    address: ['Senthil Kamlakas, Manapaarai', 'Tiruchirapalli — 621 306'],
-    phones: [{ display: '+91 70102 60002', raw: '+917010260002' }],
-    maps: 'https://maps.app.goo.gl/EK9qmFKWAQrHp6s39',
-  },
-  {
-    name: 'Thuraiyur',
-    kicker: 'Branch · Tiruchirapalli',
-    address: ['Perambalur Bypass Road', 'Thuraiyur, Tiruchirapalli'],
-    phones: [{ display: '+91 81484 79346', raw: '+918148479346' }],
-    maps: 'https://maps.app.goo.gl/8nxar3conxMypS4k8',
-  },
-  {
-    name: 'Kulithalai',
-    kicker: 'Branch · Karur',
-    address: ['Koattaimedu, Manapaarai Road', 'Kulithalai, Karur — 639 104'],
-    phones: [{ display: '+91 88075 96277', raw: '+918807596277' }],
-    maps: 'https://maps.app.goo.gl/7ue6hmGhNGVBZBYz9',
-  },
-  {
-    name: 'Rasipuram',
-    kicker: 'Branch · Namakkal',
-    address: ['Rasipuram, Tamil Nadu'],
-    phones: [{ display: '+91 90423 50451', raw: '+919042350451' }],
-    maps: 'https://www.google.com/maps/search/?api=1&query=Ponnar+Sankar+Tractors+Rasipuram',
-    note: 'Calls to this branch are answered by the head office.',
   },
 ];
 

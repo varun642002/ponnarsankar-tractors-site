@@ -1,4 +1,4 @@
-import { carousel } from '../data.mjs';
+import { carousel, branchCount, branchWord } from '../data.mjs';
 import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
 import { localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock } from '../components.mjs';
 
@@ -39,7 +39,7 @@ export function home(mode) {
   <div class="wrap plate-wrap">
     <div class="plate">
       <div class="glass-dark"><dt>1988</dt><dd>Serving farmers since</dd></div>
-      <div class="glass-dark"><dt>6 branches</dt><dd>Across Tamil Nadu</dd></div>
+      <div class="glass-dark"><dt>${branchCount} branches</dt><dd>Across Tamil Nadu</dd></div>
       <div class="glass-dark"><dt>7 ranges</dt><dd>Of farm machinery</dd></div>
       <div class="glass-dark"><dt>2 dealerships</dt><dd>VST and Gomadhi</dd></div>
     </div>
@@ -94,7 +94,7 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Branch network</p>
-        <h2 class="ta-swap" data-ta="எங்கள் கிளைகள்">Six branches, one phone call away</h2>
+        <h2 class="ta-swap" data-ta="எங்கள் கிளைகள்">${branchWord[0].toUpperCase() + branchWord.slice(1)} branches, one phone call away</h2>
       </div>
       <p class="lede">Sales, spares and service at every location. Call ahead and we will keep the machine you want ready to look at.</p>
     </div>
@@ -111,7 +111,7 @@ export function home(mode) {
     current: 'home',
     title: 'Ponnar Sankar Tractors',
     description:
-      'Authorised VST Tillers and Gomadhi Engineering dealer in Paramathi Velur, Namakkal. Power tillers, round balers, rotavators, cultivators, tippers, water tankers and mulchers, with spares and service from six branches across Tamil Nadu since 1988.',
+      `Authorised VST Tillers and Gomadhi Engineering dealer in Paramathi Velur, Namakkal. Power tillers, round balers, rotavators, cultivators, tippers, water tankers and mulchers, with spares and service from ${branchWord} branches across Tamil Nadu since 1988.`,
     jsonLd: localBusiness,
     body,
   });

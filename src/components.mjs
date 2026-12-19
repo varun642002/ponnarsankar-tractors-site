@@ -1,5 +1,5 @@
 /** Fragments shared by more than one page. */
-import { business, badges, support, partners, testimonials, products, branches, productOfferings } from './data.mjs';
+import { business, badges, support, partners, testimonials, products, branches, branchWord, productOfferings } from './data.mjs';
 import { esc, img, SIZES, ORIGIN } from './layout.mjs';
 
 // A branch's address is written as two lines for the page; schema.org wants
@@ -7,9 +7,9 @@ import { esc, img, SIZES, ORIGIN } from './layout.mjs';
 // line reads "<street>" then "<locality> — <postcode>", so the second line is
 // split on the dash where there is one.
 const postal = (lines) => {
-  // Rasipuram is a single line, with no street we have been given. An empty
-  // streetAddress or locality is worse than none at all, so a one-line address
-  // becomes the locality and no street is claimed.
+  // A branch may be given as one line, with no street. An empty streetAddress
+  // or locality is worse than none at all, so a one-line address becomes the
+  // locality and no street is claimed.
   const [first, tail = ''] = lines;
   const m = /^(.*?)\s*[—-]\s*([\d\s]+)$/.exec(tail);
   const locality = (m ? m[1] : tail).trim().replace(/,\s*Tamil Nadu$/i, '');
@@ -30,7 +30,7 @@ const HOURS = {
   closes: '18:00',
 };
 
-/** The dealership and its six shops, so a search engine can place each one.
+/** The dealership and its other shops, so a search engine can place each one.
     Every branch is its own node under the head office, since they are real
     separate addresses with their own phone numbers, not one store. */
 export const localBusiness = {
@@ -42,7 +42,7 @@ export const localBusiness = {
   image: `${ORIGIN}/assets/share-card.jpg`,
   logo: `${ORIGIN}/assets/apple-touch-icon.png`,
   description:
-    'Authorised VST Tillers Tractors and Gomadhi Engineering dealer in Namakkal, selling power tillers, round balers, rotavators, cultivators and farm implements with spares and service from six branches across Tamil Nadu.',
+    `Authorised VST Tillers Tractors and Gomadhi Engineering dealer in Namakkal, selling power tillers, round balers, rotavators, cultivators and farm implements with spares and service from ${branchWord} branches across Tamil Nadu.`,
   foundingDate: String(business.since),
   telephone: business.phones.map((p) => p.raw),
   priceRange: '$$',

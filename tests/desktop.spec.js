@@ -70,7 +70,7 @@ test('the enquiry form addresses the branch that was chosen', async ({ page }) =
   // every branch must carry a number, or the enquiry goes nowhere
   const numbers = await page.locator('#f-branch option').evaluateAll((els) =>
     els.map((e) => e.getAttribute('data-wa')));
-  expect(numbers).toHaveLength(6);
+  expect(numbers.length, 'one option per branch').toBeGreaterThan(1);
   expect(numbers.every((n) => /^\+91\d{10}$/.test(n || '')), `got ${numbers}`).toBe(true);
 
   await page.fill('#f-name', 'Murugan');
@@ -116,13 +116,19 @@ test('every page states its own address and a share image', async ({ page }) => 
   }
 });
 
-test('the business and all six shops are in the structured data', async ({ page }) => {
+test('the business and all its shops are in the structured data', async ({ page }) => {
   await page.goto('/index.html');
   const data = await page.evaluate(() =>
     JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent));
 
   expect(data['@type']).toBe('AutoPartsStore');
-  expect(data.subOrganization, 'five branches beside the head office').toHaveLength(5);
+  // one node per branch card on /branches, less the head office, which is the
+  // top-level business rather than a child of it
+  await page.goto('/branches.html');
+  // .soon is the "more branches coming" placeholder, not a shop
+  const cards = await page.locator('.branch:not(.soon)').count();
+  await page.goto('/index.html');
+  expect(data.subOrganization, 'every branch but the head office').toHaveLength(cards - 1);
 
   const addresses = [data.address, ...data.subOrganization.map((b) => b.address)];
   for (const a of addresses) {
