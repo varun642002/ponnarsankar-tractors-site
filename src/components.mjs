@@ -4,6 +4,7 @@ import {
   productOfferings, useCases, useCaseCount, brandGroups, videos, waAbout,
 } from './data.mjs';
 import { esc, img, SIZES, ORIGIN } from './layout.mjs';
+import { icon } from './icons.mjs';
 
 // A branch's address is written as two lines for the page; schema.org wants
 // the street on its own and the town and postcode apart from it. Each branch
@@ -222,4 +223,41 @@ export const quoteBlock = `<div class="quote-panel glass">
   <footer><b>${esc(t.name)}</b>${esc(t.role)}</footer>`,
     )
     .join('\n')}
+</div>`;
+
+// The makers, as a compact list: mark, name, standing and what they build.
+export const distributorList = `<ul class="dists">${brandGroups
+  .map(
+    (b) => `<li class="dist">
+  <span class="dist-mark">${
+    b.logo
+      ? b.logo.endsWith('.svg')
+        ? `<img src="${b.logo}" alt="" width="60" height="37" loading="lazy" decoding="async">`
+        : img(b.logo, { alt: '', sizes: SIZES.logo })
+      : `<span class="dist-type">${esc(b.maker.split(' ')[0])}</span>`
+  }</span>
+  <span class="dist-text">
+    <b>${esc(b.maker.replace(' Engineering', '').replace(' Manufacturing', ''))}</b>
+    <span>${esc(b.standing)} &middot; ${b.ranges.map((p) => esc(p.name)).join(', ')}</span>
+  </span>
+</li>`,
+  )
+  .join('\n')}</ul>`;
+
+// "Brands we deal in": the same three as a quiet strip. A maker with no logo
+// file is set in our own display face rather than given a picture of someone
+// else's mark taken off the web.
+export const brandStrip = `<div class="strip">
+  <p class="strip-label">Brands we deal in</p>
+  <ul class="strip-items">${brandGroups
+    .map(
+      (b) => `<li>${
+        b.logo
+          ? b.logo.endsWith('.svg')
+            ? `<img src="${b.logo}" alt="${esc(b.maker)}" width="78" height="48" loading="lazy" decoding="async">`
+            : img(b.logo, { alt: esc(b.maker), sizes: SIZES.logo })
+          : `<span class="strip-type">${esc(b.maker)}</span>`
+      }</li>`,
+    )
+    .join('')}</ul>
 </div>`;

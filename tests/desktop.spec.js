@@ -254,3 +254,107 @@ test('the footer hours and service area come from the data, not from typing', as
   for (const d of ['Namakkal', 'Tiruchirapalli', 'Karur']) expect(foot, d).toContain(d);
   await expect(page.locator('.branch.area')).toHaveCount(1);
 });
+
+test('a CSS aspect-ratio on an image is not overridden by its height attribute', async ({ page }) => {
+  // Every <img> carries width/height attributes so the browser can reserve its
+  // box. Those map to a real CSS height, and aspect-ratio is ignored unless one
+  // of the two is auto — so a missing `img{height:auto}` silently turns every
+  // ratio in the stylesheet off and each card grows as tall as its photograph.
+  // That shipped once. This is the guard.
+  for (const path of ['/index.html', '/products.html']) {
+    await page.goto(path);
+    const bad = await page.evaluate(() => {
+      const out = [];
+      for (const el of document.querySelectorAll('img')) {
+        const cs = getComputedStyle(el);
+        if (cs.aspectRatio === 'auto' || !el.getAttribute('height')) continue;
+        const r = el.getBoundingClientRect();
+        if (!r.width) continue;
+        const [w, h] = cs.aspectRatio.split('/').map(Number);
+        const want = (r.width * h) / w;
+        if (Math.abs(r.height - want) > 2) {
+          out.push(`${el.className}: ${Math.round(r.height)}px, ratio wants ${Math.round(want)}px`);
+        }
+      }
+      return out;
+    });
+    expect(bad, `images ignoring their aspect-ratio on ${path}`).toEqual([]);
+  }
+
+  // and the visible consequence: one row of cards, all the same height
+  await page.goto('/index.html');
+  const heights = await page.locator('.card-img').evaluateAll((els) =>
+    els.map((e) => Math.round(e.getBoundingClientRect().height)),
+  );
+  expect(new Set(heights).size, `card image heights: ${heights.join(', ')}`).toBe(1);
+});
+
+test('the carousel controls stay on the photograph, clear of the stat pills', async ({ page }) => {
+  await page.goto('/index.html');
+  for (const w of [360, 412, 768, 1280]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    const box = await page.evaluate(() => {
+      const b = (s) => document.querySelector(s).getBoundingClientRect();
+      return { nav: b('.slide-nav'), slides: b('.slides'), plate: b('.plate') };
+    });
+    // the nav used to be pinned to the bottom of the whole hero, which on a
+    // phone put it on top of four stacked stat pills
+    expect(box.nav.bottom, `nav must stay on the slide at ${w}px`).toBeLessThanOrEqual(
+      box.slides.bottom + 1,
+    );
+    expect(box.nav.bottom, `nav must clear the stat pills at ${w}px`).toBeLessThanOrEqual(
+      box.plate.top + 1,
+    );
+  }
+});
+
+test('the hero figures are counted, not typed', async ({ page }) => {
+  await page.goto('/index.html');
+  const said = await page.locator('.plate dt').allInnerTexts();
+  const ranges = await page.locator('.card-wrap').count();
+  const branches = await page.locator('.branch:not(.area)').count();
+  expect(said.find((t) => t.includes('ranges'))).toBe(`${ranges} ranges`);
+  expect(said.find((t) => t.includes('branches'))).toBe(`${branches} branches`);
+});
+
+test('the fact ticker loops without a seam and claims nothing it cannot back', async ({ page }) => {
+  await page.goto('/index.html');
+  const t = await page.evaluate(() => {
+    const track = document.querySelector('.tick-track');
+    const runs = [...document.querySelectorAll('.tick-run')];
+    return {
+      runs: runs.length,
+      trackW: track.getBoundingClientRect().width,
+      runW: runs[0].getBoundingClientRect().width,
+      hidden: runs.filter((r) => r.getAttribute('aria-hidden') === 'true').length,
+      texts: [...runs[0].querySelectorAll('.tick')].map((e) => e.textContent.trim()),
+    };
+  });
+  // the keyframe moves the track by 50%, so one copy must be exactly half of it
+  expect(Math.abs(t.trackW / 2 - t.runW), 'a mismatch here shows as a jump each loop').toBeLessThan(1);
+  expect(t.runs).toBe(2);
+  expect(t.hidden, 'the duplicate must not be read out twice').toBe(1);
+
+  // every line has to be something the shop can stand behind
+  const joined = t.texts.join(' | ').toLowerCase();
+  for (const bad of ['farmers helped', 'customers served', '100+', 'best ', 'cheapest', 'no.1', 'no. 1']) {
+    expect(joined, `unverifiable claim in the ticker: ${bad}`).not.toContain(bad);
+  }
+  expect(joined).toContain('since 1988');
+
+  // the towns named must be the branch districts, not a wish list
+  const line = t.texts.find((x) => x.includes('branches'));
+  for (const d of ['Namakkal', 'Tiruchirapalli', 'Karur']) expect(line).toContain(d);
+});
+
+test('the brand strip and distributor list cover every maker, once each', async ({ page }) => {
+  await page.goto('/index.html');
+  const makers = await page.locator('.dist-text b').allInnerTexts();
+  expect(new Set(makers).size, 'no maker listed twice').toBe(makers.length);
+  expect(makers.length).toBe(3);
+  await expect(page.locator('.strip-items li')).toHaveCount(makers.length);
+  // a maker with no logo file is set as type, never as a borrowed image
+  const imgs = await page.locator('.strip-items img').count();
+  const types = await page.locator('.strip-type').count();
+  expect(imgs + types, 'every strip slot shows either a logo or a wordmark').toBe(makers.length);
+});

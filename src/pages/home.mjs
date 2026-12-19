@@ -1,8 +1,8 @@
-import { carousel, branchCount, branchWord } from '../data.mjs';
-import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
+import { carousel, branchCount, branchWord, products, partners } from '../data.mjs';
+import { esc, branchGrid, enquiryPanel, shell, img, SIZES, tickerBar } from '../layout.mjs';
 import {
   localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
-  useCaseCards, brandBlocks, videoBlock,
+  useCaseCards, brandBlocks, videoBlock, distributorList, brandStrip,
 } from '../components.mjs';
 
 export function home(mode) {
@@ -31,23 +31,28 @@ export function home(mode) {
     .join('\n');
 
   const body = `<section class="hero on-dark">
-  <div class="slides">${slides}</div>
+  <div class="slides">${slides}
   <div class="slide-nav" role="tablist" aria-label="Featured equipment">
     <button class="arrow" id="slide-prev" type="button" aria-label="Previous slide">&larr;</button>
     ${dots}
     <button class="arrow" id="slide-next" type="button" aria-label="Next slide">&rarr;</button>
     <button class="arrow" id="slide-pause" type="button" aria-label="Pause the slideshow"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg></button>
   </div>
+  </div>
   <p class="sr-only" id="slide-status" role="status" aria-live="polite"></p>
   <div class="wrap plate-wrap">
     <div class="plate">
       <div class="glass-dark"><dt>1988</dt><dd>Serving farmers since</dd></div>
       <div class="glass-dark"><dt>${branchCount} branches</dt><dd>Across Tamil Nadu</dd></div>
-      <div class="glass-dark"><dt>7 ranges</dt><dd>Of farm machinery</dd></div>
-      <div class="glass-dark"><dt>2 dealerships</dt><dd>VST and Gomadhi</dd></div>
+      <div class="glass-dark"><dt>${products.length} ranges</dt><dd>Of farm machinery</dd></div>
+      <div class="glass-dark"><dt>${partners.length} dealerships</dt><dd>${partners.map((x) => x.name.split(' ')[0]).join(' and ')}</dd></div>
     </div>
   </div>
 </section>
+
+${tickerBar}
+
+<section class="band-tight"><div class="wrap">${brandStrip}</div></section>
 
 <section class="band-tight"><div class="wrap">${badgeStrip}</div></section>
 
@@ -112,6 +117,7 @@ export function home(mode) {
       </div>
       <p class="lede">Who built a machine tells you where its spares come from and who stands behind the warranty.</p>
     </div>
+    ${distributorList}
     ${brandBlocks()}
   </div>
 </section>

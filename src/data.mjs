@@ -610,14 +610,19 @@ const MAKER_NOTES = {
   'VST Shakti': {
     standing: 'Authorised dealer',
     note: 'Power tillers from VST Tillers Tractors, held in stock with genuine spares and factory-trained service.',
+    // no logo file for VST, so the name is set in our own display face rather
+    // than a picture of someone else's mark pulled off the web
+    logo: null,
   },
   'Gomadhi Engineering': {
     standing: 'Certified partner',
     note: 'Balers, rotavators and mulchers from Gomadhi, installed and demonstrated on your own land.',
+    logo: 'assets/gomadhi-logo.png',
   },
   'Ponnar Sankar Manufacturing': {
     standing: 'Built by us',
     note: 'Cultivators, tippers and tankers built in our own workshop, so a repair or a modification is done here and not sent away.',
+    logo: 'assets/logo-badge.svg',
   },
 };
 
@@ -699,3 +704,17 @@ export const subsidy = {
   caveat:
     'The exact list and the rate of assistance change with the scheme and the year, and the decision rests with the Agriculture Department. Your block office confirms both. We can tell you which of the machines we sell are on the approved list.',
 };
+
+// The running strip under the header. Every line is checkable: the standings
+// come from the maker list, the branch count off the branch list, the towns
+// off their addresses. Nothing here is a figure we cannot stand behind — no
+// count of customers served or subsidies won, because no such record exists.
+export const ticker = [
+  { icon: 'phone', text: business.phones[0].display },
+  { icon: 'seal', text: 'Authorised VST Shakti dealer' },
+  { icon: 'gear', text: 'Certified Gomadhi partner' },
+  { icon: 'spark', text: 'Cultivators, tippers and tankers built in our own workshop' },
+  { icon: 'gear', text: 'Genuine spares held at every branch' },
+  { icon: 'map', text: `${branchCount} branches · ${districts.join(' · ')}` },
+  { icon: 'seal', text: `Serving farmers since ${business.since}` },
+];

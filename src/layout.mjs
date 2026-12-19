@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   business, nav, products, branches, branchCount, productOfferings, searchTerms, districts,
+  ticker,
 } from './data.mjs';
 import { icon } from './icons.mjs';
 
@@ -370,6 +371,20 @@ export function enquiryPanel(depth, heading) {
 </div>`;
 }
 
+/* The running strip of facts, directly under the dark band at the top of
+   every page. The list is printed twice into one track and the animation
+   moves the track by exactly half its width, so the second copy lands where
+   the first was and the loop has no visible seam. The copy is aria-hidden so
+   a screen reader does not read every line out twice. */
+const tickRun = (hidden) =>
+  `<div class="tick-run"${hidden ? ' aria-hidden="true"' : ''}>${ticker
+    .map((t) => `<span class="tick">${icon(t.icon)}${esc(t.text)}</span>`)
+    .join('')}</div>`;
+
+export const tickerBar = `<div class="ticker on-dark" role="complementary" aria-label="At a glance">
+  <div class="tick-track">${tickRun(false)}${tickRun(true)}</div>
+</div>`;
+
 /** Shared block: the inner-page header with breadcrumbs. */
 export function pageHead(depth, { title, lede, image, crumbs }) {
   const p = up(depth);
@@ -387,7 +402,8 @@ export function pageHead(depth, { title, lede, image, crumbs }) {
     <h1>${title}</h1>
     ${lede ? `<p class="lede">${lede}</p>` : ''}
   </div>
-</section>`;
+</section>
+${tickerBar}`;
 }
 
 /**

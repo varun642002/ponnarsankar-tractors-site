@@ -125,7 +125,17 @@ html{scroll-behavior:smooth}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.005em;line-height:1.03;text-wrap:balance;margin:0}
 p{margin:0}
 a{color:inherit}
-img{display:block;max-width:100%}
+img{
+  display:block;max-width:100%;
+  /* height:auto is load-bearing. Every <img> carries width and height
+     attributes so the browser can reserve the right box before the file
+     arrives, but those attributes map to a real CSS height, and
+     aspect-ratio is ignored unless one of width/height is auto. Without
+     this line every aspect-ratio in the stylesheet silently does nothing
+     and each card is as tall as its photograph happens to be. Rules that
+     want a fixed height set it on a class, which outranks this. */
+  height:auto;
+}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- glass primitives ---------- */
@@ -289,7 +299,7 @@ img{display:block;max-width:100%}
 
 /* ---------- carousel hero ---------- */
 .hero{position:relative;margin-top:-80px;padding-top:80px;color:var(--on-field);overflow:hidden;border-radius:0 0 var(--r-lg) var(--r-lg)}
-.slides{display:grid}
+.slides{display:grid;position:relative}
 .slide{grid-area:1/1;position:relative;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .slide.is-active{opacity:1;pointer-events:auto}
 .slide:only-child{opacity:1}
@@ -330,9 +340,14 @@ img{display:block;max-width:100%}
 /* the photograph behind these runs light in places, so they carry a shadow */
 .slide h1,.slide h2,.page-head h1{text-shadow:0 2px 18px rgba(0,0,0,.55)}
 .slide .lede,.page-head .lede{text-shadow:0 1px 10px rgba(0,0,0,.5)}
+/* The nav lives in the slide stack and shares its single grid cell, so it is
+   pinned to the bottom of the photograph itself. It used to be absolutely
+   placed against the whole hero with a bottom offset tuned for one row of
+   stat pills; on a phone those pills stack four deep and the arrows landed
+   on top of them. */
 .slide-nav{
-  position:absolute;z-index:3;bottom:clamp(96px,13vw,140px);
-  left:max(18px,env(safe-area-inset-left,0px));
+  grid-area:1/1;z-index:3;align-self:end;justify-self:start;
+  margin:0 0 18px max(18px,env(safe-area-inset-left,0px));
   display:flex;gap:8px;align-items:center;
 }
 .dot{
@@ -998,3 +1013,66 @@ main:focus{outline:none}
   border:solid var(--fill);border-width:0 3px 3px 0;transform:rotate(42deg);
 }
 .doc-caveat{margin-top:20px;max-width:72ch;color:var(--on-field-soft)}
+
+/* ========================================================== fact ticker */
+/* A strip of checkable facts that runs under the dark band at the top of
+   every page. Two identical copies share one track; the track travels
+   exactly half its own width, so the second copy arrives where the first
+   began and the loop never shows a join. */
+.ticker{
+  background:var(--field-deep);color:var(--on-field);
+  overflow:hidden;position:relative;
+  border-block:1px solid rgba(255,255,255,.1);
+  /* the edges fade rather than cut, so a line never looks chopped */
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);
+}
+.tick-track{display:flex;width:max-content;animation:tick 48s linear infinite}
+.ticker:hover .tick-track,.ticker:focus-within .tick-track{animation-play-state:paused}
+.tick-run{display:flex;flex:none}
+.tick{
+  display:inline-flex;align-items:center;gap:10px;flex:none;
+  padding:13px 26px;font-family:var(--display);font-size:15px;font-weight:600;
+  letter-spacing:.05em;color:var(--on-field);white-space:nowrap;
+}
+.tick .icon{color:var(--fill);flex:none}
+@keyframes tick{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  /* no travel for anyone who has asked for less motion: the strip becomes a
+     row they can push along themselves, and the duplicate is dropped */
+  .tick-track{animation:none;width:auto;overflow-x:auto;scrollbar-width:none}
+  .tick-track::-webkit-scrollbar{display:none}
+  .tick-run[aria-hidden="true"]{display:none}
+}
+
+/* ====================================================== brands we deal in */
+.strip{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
+.strip-label{
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-soft);flex:none;
+}
+.strip-items{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px;flex:1;min-width:0}
+.strip-items li{
+  display:grid;place-items:center;min-width:128px;height:66px;padding:0 20px;
+  border-radius:var(--r-md);background:var(--glass-strong);border:1px solid var(--line);
+  transition:border-color .2s ease,transform .34s var(--spring);
+}
+.strip-items li:hover{border-color:var(--amber);transform:translateY(-3px)}
+.strip-items img{max-height:38px;width:auto;object-fit:contain}
+/* a maker with no logo file is set in our own face rather than given a
+   picture of someone else's mark pulled off the web */
+.strip-type{font-family:var(--display);font-size:18px;font-weight:800;letter-spacing:.03em;color:var(--field-deep);text-align:center;line-height:1.1}
+
+/* ======================================================= distributor list */
+.dists{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.dist{
+  display:flex;align-items:center;gap:15px;min-width:0;
+  padding:13px 18px;border-radius:var(--r-md);
+  background:var(--glass-strong);border:1px solid var(--line);
+}
+.dist-mark{display:grid;place-items:center;flex:none;width:62px;height:44px}
+.dist-mark img{max-width:100%;max-height:44px;width:auto;object-fit:contain}
+.dist-type{font-family:var(--display);font-size:15px;font-weight:800;color:var(--field-deep);text-align:center;line-height:1.05}
+.dist-text{display:grid;gap:3px;min-width:0}
+.dist-text b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.01em}
+.dist-text span{font-size:13px;color:var(--ink-soft);overflow:hidden;text-overflow:ellipsis}
