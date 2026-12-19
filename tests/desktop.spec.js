@@ -562,3 +562,31 @@ test('the header stays on one row, crest and all, at every width', async ({ page
     expect(r.logoW, `the crest collapsed at ${w}px`).toBeGreaterThan(80);
   }
 });
+
+test('every page has a sound heading outline', async ({ page }) => {
+  for (const path of [
+    '/index.html',
+    '/about.html',
+    '/products.html',
+    '/products/blades.html',
+    '/branches.html',
+    '/subsidy.html',
+    '/contact.html',
+  ]) {
+    await page.goto(path);
+    const r = await page.evaluate(() => {
+      const hs = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')];
+      const skips = [];
+      let prev = 0;
+      for (const h of hs) {
+        const lvl = Number(h.tagName[1]);
+        // jumping a level leaves a hole in the outline a screen reader reads
+        if (prev && lvl > prev + 1) skips.push(`${h.tagName} after H${prev}: ${h.textContent.trim().slice(0, 30)}`);
+        prev = lvl;
+      }
+      return { skips, h1s: hs.filter((h) => h.tagName === 'H1').length };
+    });
+    expect(r.skips, `${path}: heading level skipped`).toEqual([]);
+    expect(r.h1s, `${path}: exactly one H1`).toBe(1);
+  }
+});

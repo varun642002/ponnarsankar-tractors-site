@@ -240,15 +240,15 @@ function footer(depth, current) {
           <div class="tel" style="margin-top:16px">${business.phones.map(telRow).join('\n')}</div>
         </div>
         <div>
-          <h4>Products</h4>
+          <h3>Products</h3>
           <ul>${productLinks}</ul>
         </div>
         <div>
-          <h4>Quick links</h4>
+          <h3>Quick links</h3>
           <ul>${quickLinks}<li><a href="${p}sitemap.xml">Sitemap</a></li></ul>
         </div>
         <div>
-          <h4>Connect with us</h4>
+          <h3>Connect with us</h3>
           <ul>${socialLinks}
             <li><a href="${business.whatsapp}" target="_blank" rel="noopener">${icon('whatsapp')}WhatsApp</a></li>
             <li><a href="${business.maps}" target="_blank" rel="noopener">${icon('map')}Find the shop</a></li>

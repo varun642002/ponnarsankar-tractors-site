@@ -1,4 +1,4 @@
-import { business, branches, branchWord } from '../data.mjs';
+import { business, branches, branchWord, branchCount } from '../data.mjs';
 import { esc, branchGrid, enquiryPanel, pageHead, shell } from '../layout.mjs';
 import { localBusiness } from '../components.mjs';
 
@@ -14,6 +14,16 @@ export function branchesPage() {
 
 <section class="band">
   <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">${branchCount} shops</p>
+        <!-- The cards below are h3. Without an h2 here they followed the
+             page's h1 directly, which leaves a hole in the heading outline
+             a screen reader reads out. -->
+        <h2>Every branch, with its address and its phone number</h2>
+      </div>
+      <p class="lede">${esc(business.hours)}</p>
+    </div>
     ${branchGrid()}
   </div>
 </section>
