@@ -450,7 +450,10 @@ ${head}
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
+${(Array.isArray(jsonLd) ? jsonLd : [jsonLd])
+  .filter(Boolean)
+  .map((d) => `<script type="application/ld+json">${JSON.stringify(d)}</script>`)
+  .join('\n')}
 </head>
 <body>
 ${page}

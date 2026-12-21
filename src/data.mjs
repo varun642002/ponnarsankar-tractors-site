@@ -954,6 +954,49 @@ export const videos = [
 // The state farm machinery subsidy. Everything here describes the government
 // scheme, not a promise about what any application will be granted: the block
 // office decides that, and the list it asks for varies by scheme and year.
+/* ---------------------------------------------------------------- FAQ
+
+   Questions farmers actually type, and that an answer engine can lift whole.
+   Every answer is drawn from what this site already knows — the branches, the
+   makers, the hours, the ranges — and nothing here states a price, a delivery
+   promise or a standing the shop has not claimed elsewhere on the site. An
+   answer that cannot be backed is better left unwritten: a wrong one gets
+   quoted back to a customer at the counter. */
+export const faqs = [
+  {
+    q: 'Where can I buy a VST Shakti power tiller in Namakkal?',
+    a: 'Ponnar Sankar Tractors is an authorised VST Shakti dealer with five branches across Namakkal, Tiruchirapalli and Karur districts. The head office is on the bypass road at Padamudipaalayam, Paramathi Velur, Namakkal 638 182. All four VST power tiller models are stocked, demonstrated on your own land and serviced from every branch.',
+  },
+  {
+    q: 'Which VST power tiller is right for a small farm?',
+    a: 'The VST 95 DI Ignito is the smallest in the range at 9 HP and 418 cc, with a 540 mm rotary and 16 tynes, and is meant for light tillage, horticulture and inter-cultivation. The 12 HP Kisan and 13 HP 130 DI Ultra step up from there, and the 16 HP 165 DI ES Power Plus is the heavy-duty machine for large fields and contract work.',
+  },
+  {
+    q: 'What does a power tiller or rotavator cost?',
+    a: 'Prices move with the model, the attachments and whatever subsidy you qualify for, so they are quoted rather than listed. Send the machine you are after on WhatsApp to +91 93445 35277, or call +91 90423 50451, and you will get the current price for your district.',
+  },
+  {
+    q: 'Is there a government subsidy on farm machinery in Tamil Nadu?',
+    a: 'Yes. Tamil Nadu runs subsidy schemes on tractors, power tillers, rotavators and other equipment through the Agriculture Department, applied for on the state agriculture portal. The paperwork is the same whichever dealer you buy from, and the counter will help you assemble it.',
+  },
+  {
+    q: 'Which rotavator blades will fit my machine?',
+    a: 'The fit is decided by the hole size and the centre distance between the holes, not by the brand of the rotavator. Bull Agro blades are stocked in 6 to 10 mm thicknesses with 11.5, 12.5 and 14.5 mm holes and 44, 46.5 or 56.5 mm centres. Bring one old blade to any branch and it will be matched against it.',
+  },
+  {
+    q: 'Do you sell spares and service machines you have sold?',
+    a: 'Yes. Genuine spares are held at every branch and service is carried out from all five, for the VST power tillers, Gomadhi balers, rotavators and mulchers, and the implements built in our own workshop.',
+  },
+  {
+    q: 'Which areas do you cover?',
+    a: 'Namakkal, Tiruchirapalli and Karur districts, from branches at Paramathi Velur, Myalampatti, Manapaarai, Thuraiyur and Kulithalai.',
+  },
+  {
+    q: 'What are your opening hours?',
+    a: 'All five branches open Monday to Saturday, 9:00 AM to 6:00 PM, and close on Sundays. Call the branch before you travel for a demonstration or a particular machine, so it is ready when you arrive.',
+  },
+];
+
 export const subsidy = {
   title: 'Subsidy on your machine',
   ta: 'மானியம்',

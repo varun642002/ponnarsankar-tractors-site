@@ -1,6 +1,6 @@
-import { business, products, waAbout, useCases, useCaseCount } from '../data.mjs';
-import { esc, enquiryPanel, pageHead, shell, img, SIZES } from '../layout.mjs';
-import { badgeStrip, productCards, supportTiles, brandBlocks, specChips } from '../components.mjs';
+import { business, products, waAbout, useCases, useCaseCount, branchCount } from '../data.mjs';
+import { esc, enquiryPanel, pageHead, shell, img, SIZES, ORIGIN } from '../layout.mjs';
+import { badgeStrip, productCards, supportTiles, brandBlocks, specChips, breadcrumbSchema } from '../components.mjs';
 
 /* -------------------------------------------------------- products index */
 
@@ -89,10 +89,10 @@ ${useCases
 
   return shell({
     current: 'products',
-    title: 'Products — Ponnar Sankar Tractors',
+    title: 'Power Tillers, Rotavators, Balers & Tippers | Namakkal',
     description:
-      'Power tillers, round balers, rotavators, cultivators and ploughs, tippers, water tankers and mulchers from Ponnar Sankar Tractors, authorised VST and Gomadhi dealers in Namakkal.',
-    jsonLd: {
+      'Power tillers, rotavators, round balers, cultivators, tippers, tankers, mulchers and blades. Authorised VST and Gomadhi dealer in Namakkal.',
+    jsonLd: [breadcrumbSchema([{ label: 'Home', href: 'index.html' }, { label: 'Products' }]), {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       name: 'Farm machinery ranges',
@@ -100,9 +100,9 @@ ${useCases
         '@type': 'ListItem',
         position: i + 1,
         name: p.name,
-        url: `https://ponnarsankartractors.com/products/${p.slug}.html`,
+        url: `${ORIGIN}/products/${p.slug}.html`,
       })),
-    },
+    }],
     body,
   });
 }
@@ -250,9 +250,18 @@ export function productPage(product) {
   return shell({
     depth: 1,
     current: 'products',
-    title: `${product.name} — Ponnar Sankar Tractors`,
-    description: `${product.summary} ${product.name} from ${product.maker}, sold and serviced by Ponnar Sankar Tractors across Namakkal, Trichy and Karur districts.`,
-    jsonLd: {
+    title: `${product.name} in Namakkal & Trichy | Ponnar Sankar`,
+    description: `${product.name} from ${product.maker} in Namakkal, Trichy and Karur. ${product.models.length} model${product.models.length > 1 ? 's' : ''} stocked at all ${branchCount} branches, with spares and service.`,
+    jsonLd: [
+      breadcrumbSchema(
+        [
+          { label: 'Home', href: 'index.html' },
+          { label: 'Products', href: 'products.html' },
+          { label: product.name },
+        ],
+        1,
+      ),
+      {
       '@context': 'https://schema.org',
       '@type': 'ItemList',
       name: product.name,
@@ -261,7 +270,7 @@ export function productPage(product) {
         position: i + 1,
         item: { '@type': 'Product', name: m.name, brand: m.maker, description: m.body },
       })),
-    },
+      }],
     body,
   });
 }

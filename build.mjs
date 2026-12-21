@@ -52,9 +52,68 @@ ${pages
 </urlset>
 `;
 
+// The assistants are named rather than left to the wildcard on purpose: a
+// shop wants to be the answer when someone asks ChatGPT or Gemini where to
+// buy a power tiller in Namakkal, and several of these crawlers read their
+// own line before the wildcard. Nothing here is private.
+const ASSISTANTS = [
+  'GPTBot', 'OAI-SearchBot', 'ChatGPT-User',        // OpenAI
+  'ClaudeBot', 'Claude-User', 'Claude-SearchBot',   // Anthropic
+  'Google-Extended',                                // Gemini grounding
+  'PerplexityBot', 'Perplexity-User',
+  'Applebot', 'Applebot-Extended',
+  'Bingbot', 'CCBot', 'meta-externalagent', 'Amazonbot', 'DuckAssistBot',
+];
 const robots = `User-agent: *
 Allow: /
+
+${ASSISTANTS.map((a) => `User-agent: ${a}\nAllow: /`).join('\n\n')}
+
 Sitemap: ${ORIGIN}/sitemap.xml
+`;
+
+// A plain-text brief for the assistants that look for one. It repeats what
+// the pages already say; it is a front door, not a second set of facts.
+const llms = `# Ponnar Sankar Tractors
+
+> Authorised VST Shakti power tiller dealer and Gomadhi Engineering certified
+> partner in Paramathi Velur, Namakkal, Tamil Nadu, India. Selling, servicing
+> and stocking spares for farm machinery since 1988.
+
+Five branches serve Namakkal, Tiruchirapalli and Karur districts:
+Paramathi Velur (head office), Myalampatti, Manapaarai, Thuraiyur, Kulithalai.
+Open Monday to Saturday, 9:00 AM to 6:00 PM. Closed Sundays.
+Phone +91 90423 50451 and +91 94434 24552. WhatsApp +91 93445 35277.
+
+## What is sold
+- Power tillers - VST Shakti 95 DI Ignito (9 HP), Kisan (12 HP), 130/135 DI Ultra (13 HP), 165 DI ES Power Plus (16 HP)
+- Rotavator and tiller blades - Bull Agro Implements, Star Italy
+- Round balers, rotavators and mulchers - Gomadhi Engineering
+- Cultivators, ploughs, ridgers, tippers and water tankers - built in our own workshop
+- Engine and transmission oils - Castrol, Servo
+
+## Pages
+${[
+  ['Home and common questions', ''],
+  ['All equipment ranges', 'products.html'],
+  ['Power tillers', 'products/power-tiller.html'],
+  ['Rotavator and tiller blades', 'products/blades.html'],
+  ['Round balers', 'products/round-baler.html'],
+  ['Rotavators', 'products/rotavator.html'],
+  ['Cultivators and ploughs', 'products/cultivator.html'],
+  ['Tippers', 'products/tipper.html'],
+  ['Water tankers', 'products/water-tanker.html'],
+  ['Mulchers', 'products/mulcher.html'],
+  ['Tamil Nadu farm machinery subsidy', 'subsidy.html'],
+  ['Branch addresses and directions', 'branches.html'],
+  ['About the business', 'about.html'],
+  ['Contact', 'contact.html'],
+].map(([label, path]) => `- [${label}](${ORIGIN}/${path})`).join('\n')}
+
+## Notes
+- Prices are quoted, not published: they move with model, attachments and subsidy.
+- Blade fitment is decided by hole size and centre distance, not by rotavator brand.
+- No standing is claimed for Bull Agro beyond stocking their blades.
 `;
 
 await rm(dist, { recursive: true, force: true });
@@ -81,7 +140,8 @@ for (const [path, html] of pages) {
 await writeFile(join(dist, '404.html'), notFound(new URL(ORIGIN + '/').pathname));
 await writeFile(join(dist, 'index.artifact.html'), home('fragment'));
 await writeFile(join(dist, 'sitemap.xml'), sitemap);
-await writeFile(join(dist, 'robots.txt'), robots);
+await writeFile(join(dist, 'robots.txt'), robots),
+  writeFile(join(dist, 'llms.txt'), llms);
 // fonts.py writes the @font-face rules from the files it actually produced, so
 // the stylesheet cannot name a weight or filename that is not there
 const fontFaces = await readFile(join(here, 'src', 'fonts.css'), 'utf8');

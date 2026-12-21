@@ -1194,3 +1194,32 @@ main:focus{outline:none}
   font-family:var(--mono);font-size:12px;letter-spacing:.09em;text-transform:uppercase;
   color:var(--ink-soft);font-weight:500;
 }
+
+/* ========================================================= questions */
+/* A list you scan, not a wall you wade through. The answers are in the
+   markup whether or not they are open, which is what a crawler and an
+   answer engine read. */
+.faq{display:grid;gap:10px;max-width:860px}
+/* .glass carries the surface, as it does for every other panel here, so the
+   questions sit on the same material as the cards rather than a slab of
+   their own. */
+.faq-item{
+  border-radius:var(--r-md);padding:0;overflow:hidden;
+  transition:border-color .2s ease;
+}
+.faq-item[open]{border-color:var(--field)}
+.faq-item > summary{
+  list-style:none;cursor:pointer;padding:16px 18px;
+  display:flex;align-items:center;gap:12px;
+}
+.faq-item > summary::-webkit-details-marker{display:none}
+.faq-item > summary::after{
+  content:"";margin-left:auto;flex:none;width:10px;height:10px;
+  border-right:2px solid var(--field);border-bottom:2px solid var(--field);
+  transform:rotate(45deg) translate(-2px,-2px);transition:transform .22s var(--settle);
+}
+.faq-item[open] > summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.faq-item > summary h3{margin:0;font-size:17px;line-height:1.3}
+.faq-item > summary:focus-visible{outline:3px solid var(--amber);outline-offset:-3px}
+.faq-item > p{margin:0;padding:0 18px 17px;color:var(--ink-soft);font-size:15px;line-height:1.62;max-width:72ch}
+@media (prefers-reduced-motion:reduce){.faq-item,.faq-item > summary::after{transition:none}}

@@ -2,7 +2,7 @@ import { carousel, branchCount, branchWord, products, partners } from '../data.m
 import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
 import {
   localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
-  useCaseCards, brandBlocks, videoBlock, distributorList, brandStrip,
+  useCaseCards, brandBlocks, videoBlock, distributorList, brandStrip, faqSection, faqSchema,
 } from '../components.mjs';
 
 export function home(mode) {
@@ -148,6 +148,8 @@ export function home(mode) {
   </div>
 </section>
 
+${faqSection(0)}
+
 <section class="band" id="contact">
   <div class="wrap">${enquiryPanel(0, 'Tell us what you farm, we will tell you what fits')}</div>
 </section>`;
@@ -155,10 +157,10 @@ export function home(mode) {
   return shell({
     mode,
     current: 'home',
-    title: 'Ponnar Sankar Tractors',
+    title: 'Power Tillers & Tractor Implements in Namakkal | Ponnar Sankar',
     description:
-      `Authorised VST Tillers and Gomadhi Engineering dealer in Paramathi Velur, Namakkal. Power tillers, round balers, rotavators, cultivators, tippers, water tankers and mulchers, with spares and service from ${branchWord} branches across Tamil Nadu since 1988.`,
-    jsonLd: localBusiness,
+      `Authorised VST Shakti and Gomadhi dealer in Namakkal. Power tillers, rotavators, balers, tippers and tanker spares from ${branchWord} branches since 1988.`,
+    jsonLd: [localBusiness, faqSchema],
     body,
   });
 }

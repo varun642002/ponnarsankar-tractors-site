@@ -1,6 +1,6 @@
 import { business, subsidy, products } from '../data.mjs';
 import { esc, enquiryPanel, pageHead, shell } from '../layout.mjs';
-import { localBusiness } from '../components.mjs';
+import { localBusiness, breadcrumbSchema } from '../components.mjs';
 
 /* --------------------------------------------------------------- subsidy */
 
@@ -76,10 +76,10 @@ export function subsidyPage() {
 
   return shell({
     current: 'subsidy',
-    title: 'Farm machinery subsidy — Ponnar Sankar Tractors',
+    title: 'Tamil Nadu Farm Machinery Subsidy 2026 | How to Apply',
     description:
-      `What the Tamil Nadu farm machinery subsidy asks for: the documents, where to apply, and the dealer quotation. ${products.length} ranges quoted the same day at Ponnar Sankar Tractors.`,
-    jsonLd: localBusiness,
+      'What the Tamil Nadu farm machinery subsidy asks for: which documents, where to apply, and the dealer quotation you will need for the claim.',
+    jsonLd: [localBusiness, breadcrumbSchema([{ label: 'Home', href: 'index.html' }, { label: 'Subsidy' }])],
     body,
   });
 }

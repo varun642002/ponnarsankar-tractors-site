@@ -1,5 +1,6 @@
 import { business, stats, whyUs, partners, gallery, branchWord } from '../data.mjs';
 import { esc, pageHead, shell, img, SIZES } from '../layout.mjs';
+import { localBusiness, breadcrumbSchema } from '../components.mjs';
 
 export function about() {
   const body = `${pageHead(0, {
@@ -128,9 +129,10 @@ export function about() {
 
   return shell({
     current: 'about',
-    title: 'About Ponnar Sankar Tractors',
+    title: 'About Us | VST & Gomadhi Dealer in Namakkal Since 1988',
     description:
-      `Ponnar Sankar Tractors has served farmers across Tamil Nadu since 1988 as authorised dealers for VST Tillers Tractors and Gomadhi Engineering, with ${branchWord} branches and full after-sales support.`,
+      `Serving farmers in Namakkal, Trichy and Karur since 1988. Authorised VST Shakti and Gomadhi dealer with ${branchWord} branches, spares and service.`,
+    jsonLd: [localBusiness, breadcrumbSchema([{ label: 'Home', href: 'index.html' }, { label: 'About' }])],
     body,
   });
 }

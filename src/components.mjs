@@ -2,7 +2,7 @@
 import {
   business, badges, support, partners, testimonials, products, branches, branchWord,
   productOfferings, useCases, useCaseCount, brandGroups, videos, waAbout,
-  tradeBrands,
+  tradeBrands, faqs,
 } from './data.mjs';
 import { esc, img, SIZES, ORIGIN } from './layout.mjs';
 import { icon } from './icons.mjs';
@@ -264,3 +264,58 @@ export const brandStrip = `<div class="strip">
     )
     .join('')}</ul>
 </div>`;
+
+/* The questions people actually ask, laid out so both a reader and an answer
+   engine can take the whole answer. They are <details> so the section is a
+   short list the eye can scan, and open by default would be a wall of text —
+   but the text is in the markup either way, which is what a crawler reads. */
+export function faqSection(depth = 0) {
+  return `<section class="band" id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Common questions</p>
+        <h2>What farmers ask us before they buy</h2>
+      </div>
+      <p class="lede">Call any branch if yours is not here — we would rather answer it than have you guess.</p>
+    </div>
+    <div class="faq">${faqs
+      .map(
+        (f) => `<details class="faq-item glass">
+  <summary><h3>${esc(f.q)}</h3></summary>
+  <p>${esc(f.a)}</p>
+</details>`,
+      )
+      .join('\n')}</div>
+  </div>
+</section>`;
+}
+
+/* The FAQ in the form Google and the answer engines read it. */
+export const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+/* The crumb trail in the form a result page prints it: Google draws the path
+   under the title instead of a bare URL, and an answer engine gets told where
+   the page sits. Built from the same crumbs the page already shows, so the two
+   cannot drift. */
+export function breadcrumbSchema(crumbs, depth = 0) {
+  const p = depth ? '../'.repeat(depth) : '';
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.label,
+      ...(c.href ? { item: `${ORIGIN}/${(p + c.href).replace(/^(\.\.\/)+/, '').replace(/^index\.html$/, '')}` } : {}),
+    })),
+  };
+}

@@ -745,3 +745,65 @@ test('machine photos are big enough for a high-resolution phone', async ({ page 
   // only shrink — a new soft photo fails.
   expect(soft.map((i) => i.file).sort()).toEqual(['power-tiller.webp', 'tiller-kisan.webp']);
 });
+
+test('every page is findable: title, description and valid structured data', async ({ page }) => {
+  const pages = [
+    '/index.html', '/products.html', '/about.html', '/branches.html',
+    '/contact.html', '/subsidy.html',
+    '/products/power-tiller.html', '/products/blades.html', '/products/rotavator.html',
+  ];
+  for (const path of pages) {
+    await page.goto(path);
+    const r = await page.evaluate(() => ({
+      title: document.title,
+      desc: document.querySelector('meta[name=description]')?.content || '',
+      canonical: document.querySelector('link[rel=canonical]')?.href || '',
+      og: !!document.querySelector('meta[property="og:image"]'),
+      ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => s.textContent),
+    }));
+    // a title Google truncates is a title the searcher never finishes reading
+    expect(r.title.length, `${path}: title length`).toBeGreaterThan(20);
+    expect(r.title.length, `${path}: title too long for a result`).toBeLessThanOrEqual(65);
+    expect(r.desc.length, `${path}: description length`).toBeGreaterThan(70);
+    expect(r.desc.length, `${path}: description too long`).toBeLessThanOrEqual(160);
+    expect(r.canonical, `${path}: no canonical`).toBeTruthy();
+    expect(r.og, `${path}: no share image`).toBe(true);
+    expect(r.ld.length, `${path}: no structured data`).toBeGreaterThan(0);
+    for (const block of r.ld) {
+      expect(() => JSON.parse(block), `${path}: structured data does not parse`).not.toThrow();
+    }
+    // the trail a result page prints under the title
+    if (path !== '/index.html') {
+      const types = r.ld.map((b) => JSON.parse(b)['@type']);
+      expect(types, `${path}: no breadcrumb`).toContain('BreadcrumbList');
+    }
+  }
+});
+
+test('the questions are answered in the markup and in the schema', async ({ page }) => {
+  await page.goto('/index.html');
+  const r = await page.evaluate(() => {
+    const items = [...document.querySelectorAll('.faq-item')].map((d) => ({
+      q: d.querySelector('summary h3')?.textContent.trim() || '',
+      a: d.querySelector('p')?.textContent.trim() || '',
+    }));
+    const ld = [...document.querySelectorAll('script[type="application/ld+json"]')]
+      .map((s) => JSON.parse(s.textContent))
+      .find((d) => d['@type'] === 'FAQPage');
+    return { items, ld };
+  });
+  expect(r.items.length, 'questions on the page').toBeGreaterThanOrEqual(6);
+  expect(r.ld, 'no FAQPage schema').toBeTruthy();
+  expect(r.ld.mainEntity.length, 'schema covers every question').toBe(r.items.length);
+  for (const [i, it] of r.items.entries()) {
+    expect(it.q.endsWith('?'), `"${it.q}" is not a question`).toBe(true);
+    // an answer an assistant can lift whole, not a teaser
+    expect(it.a.length, `"${it.q}": answer too thin`).toBeGreaterThan(60);
+    expect(r.ld.mainEntity[i].name, 'schema question matches the page').toBe(it.q);
+    expect(r.ld.mainEntity[i].acceptedAnswer.text, 'schema answer matches the page').toBe(it.a);
+  }
+  // the answers are read whether or not the reader opens them
+  const hidden = await page.evaluate(() =>
+    [...document.querySelectorAll('.faq-item p')].filter((p) => !p.textContent.trim()).length);
+  expect(hidden, 'an answer with no text in the markup').toBe(0);
+});
