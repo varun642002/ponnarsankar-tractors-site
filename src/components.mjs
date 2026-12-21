@@ -260,7 +260,7 @@ export const distributorList = `<ul class="dists">${brandGroups
   <span class="dist-mark">${
     b.logo
       ? b.logo.endsWith('.svg')
-        ? svgLogo(b.logo, '', 37, b.logoOnDark)
+        ? svgLogo(b.logo, '', 48, b.logoOnDark)
         : img(b.logo, { alt: '', sizes: SIZES.logo })
       : `<span class="dist-type">${esc(b.maker.split(' ')[0])}</span>`
   }</span>

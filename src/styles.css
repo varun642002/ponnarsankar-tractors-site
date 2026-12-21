@@ -1164,16 +1164,21 @@ main:focus{outline:none}
 .strip-items::-webkit-scrollbar{height:6px}
 .strip-items::-webkit-scrollbar-thumb{background:rgba(3,97,70,.28);border-radius:99px}
 .strip-items:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+/* The tiles carry the makers' marks, which is the one place on the page where
+   a visitor checks we sell what they came for. At 66px tall with a 38px cap on
+   the mark inside, a logo read as a smudge on a phone. The tile is taller and
+   the mark inside it is given half again the height. The row scrolls sideways,
+   so the extra width costs nothing on a narrow screen. */
 .strip-items li{
-  display:grid;place-items:center;min-width:128px;height:66px;padding:0 20px;
+  display:grid;place-items:center;min-width:162px;height:92px;padding:0 24px;
   border-radius:var(--r-md);background:var(--glass-strong);border:1px solid var(--line);
   transition:border-color .2s ease,transform .34s var(--spring);
 }
 .strip-items li:hover{border-color:var(--amber);transform:translateY(-3px)}
-.strip-items img{max-height:38px;width:auto;object-fit:contain}
+.strip-items img{max-height:56px;max-width:100%;width:auto;object-fit:contain}
 /* a maker with no logo file is set in our own face rather than given a
    picture of someone else's mark pulled off the web */
-.strip-type{font-family:var(--display);font-size:18px;font-weight:800;letter-spacing:.03em;color:var(--field-deep);text-align:center;line-height:1.1}
+.strip-type{font-family:var(--display);font-size:21px;font-weight:800;letter-spacing:.03em;color:var(--field-deep);text-align:center;line-height:1.1}
 
 /* ======================================================= distributor list */
 .dists{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
@@ -1182,8 +1187,8 @@ main:focus{outline:none}
   padding:13px 18px;border-radius:var(--r-md);
   background:var(--glass-strong);border:1px solid var(--line);
 }
-.dist-mark{display:grid;place-items:center;flex:none;width:62px;height:44px}
-.dist-mark img{max-width:100%;max-height:44px;width:auto;object-fit:contain}
+.dist-mark{display:grid;place-items:center;flex:none;width:80px;height:56px}
+.dist-mark img{max-width:100%;max-height:56px;width:auto;object-fit:contain}
 .dist-type{font-family:var(--display);font-size:15px;font-weight:800;color:var(--field-deep);text-align:center;line-height:1.05}
 .dist-text{display:grid;gap:3px;min-width:0}
 .dist-text b{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:.01em}
@@ -1286,3 +1291,7 @@ main:focus{outline:none}
   background:#013B2A;border-radius:9px;padding:5px 9px;
   box-sizing:content-box;
 }
+/* In the distributor list the mark box is a fixed 80px, so the chip's padding
+   has to come out of that width rather than be added to it; otherwise the
+   chip runs 18px into the maker's name beside it. */
+.dist-mark .mark-chip{box-sizing:border-box;max-width:100%}

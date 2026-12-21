@@ -929,3 +929,52 @@ test('the fact ticker keeps moving on a touch screen', async ({ page }) => {
     expect(media, 'a hover pause applies on touch screens too').toContain('pointer: fine');
   }
 });
+
+/* The brand tiles. These are where a visitor checks we sell what they came
+   for, and the marks inside them were being drawn at 38px on a tile 66px
+   tall — a smudge on a phone. The tiles and the marks are both larger now.
+   This fixes the outcome so a later tidy-up cannot quietly shrink them, and
+   checks that no mark escapes its box in either place it is drawn. */
+test('the brand tiles are big enough to recognise, and nothing spills out', async ({ page }) => {
+  for (const width of [375, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/');
+    await page.evaluate(() => {
+      document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
+    });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll('.strip-items img, .dist-mark img')].every((i) => i.complete),
+      null,
+      { timeout: 10000 },
+    );
+    const seen = await page.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      return {
+        tiles: [...document.querySelectorAll('.strip-items li')].map((l) => box(l).height),
+        marks: [...document.querySelectorAll('.strip-items img')].map((i) => ({
+          src: i.getAttribute('src'),
+          h: box(i).height,
+          spills: box(i).width > box(i.closest('li')).width + 1,
+        })),
+        dists: [...document.querySelectorAll('.dist-mark img')].map((i) => ({
+          src: i.getAttribute('src'),
+          spills: box(i).width > box(i.closest('.dist-mark')).width + 1,
+        })),
+      };
+    });
+    for (const h of seen.tiles) {
+      expect(h, `${width}px: a brand tile is too short`).toBeGreaterThanOrEqual(88);
+    }
+    for (const m of seen.marks) {
+      expect(m.spills, `${width}px: ${m.src} spills out of its tile`).toBe(false);
+      // a raster mark is capped by its own source width, so only vectors,
+      // which can be drawn at any size, are held to the full height
+      if (m.src.endsWith('.svg')) {
+        expect(m.h, `${width}px: ${m.src} is drawn too small`).toBeGreaterThanOrEqual(40);
+      }
+    }
+    for (const d of seen.dists) {
+      expect(d.spills, `${width}px: ${d.src} spills out of the distributor mark box`).toBe(false);
+    }
+  }
+});
