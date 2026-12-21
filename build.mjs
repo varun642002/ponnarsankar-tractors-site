@@ -6,12 +6,13 @@
 import { writeFile, mkdir, cp, rm, readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { products } from './src/data.mjs';
+import { products, guides } from './src/data.mjs';
 import { home } from './src/pages/home.mjs';
 import { productsIndex, productPage } from './src/pages/products.mjs';
 import { about } from './src/pages/about.mjs';
 import { branchesPage, contact } from './src/pages/branches.mjs';
 import { subsidyPage } from './src/pages/subsidy.mjs';
+import { guidesIndex, guidePage } from './src/pages/guides.mjs';
 import { notFound } from './src/pages/not-found.mjs';
 import { ORIGIN } from './src/layout.mjs';
 
@@ -29,7 +30,9 @@ const pages = [
   ['branches.html', branchesPage(), '0.8'],
   ['subsidy.html', subsidyPage(), '0.8'],
   ['contact.html', contact(), '0.8'],
+  ['guides.html', guidesIndex(), '0.8'],
   ...products.map((p) => [`products/${p.slug}.html`, productPage(p), '0.9']),
+  ...guides.map((g) => [`guides/${g.slug}.html`, guidePage(g), '0.7']),
 ];
 
 // One date for the whole build: the pages all come out of the same sources,
@@ -104,6 +107,7 @@ ${[
   ['Tippers', 'products/tipper.html'],
   ['Water tankers', 'products/water-tanker.html'],
   ['Mulchers', 'products/mulcher.html'],
+  ['Buying guides and advice', 'guides.html'],
   ['Tamil Nadu farm machinery subsidy', 'subsidy.html'],
   ['Branch addresses and directions', 'branches.html'],
   ['About the business', 'about.html'],
@@ -118,6 +122,7 @@ ${[
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(join(dist, 'products'), { recursive: true });
+await mkdir(join(dist, 'guides'), { recursive: true });
 
 // Each page states its own address. The pages render before build.mjs pairs
 // them with a path, so the two tags that need one are added here rather than

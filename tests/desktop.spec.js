@@ -807,3 +807,70 @@ test('the questions are answered in the markup and in the schema', async ({ page
     [...document.querySelectorAll('.faq-item p')].filter((p) => !p.textContent.trim()).length);
   expect(hidden, 'an answer with no text in the markup').toBe(0);
 });
+
+test('every guide is a real page, with Article markup and a stated source', async ({ page }) => {
+  await page.goto('/guides.html');
+  const slugs = await page.evaluate(() =>
+    [...document.querySelectorAll('.guide-card h3 a')].map((a) => a.getAttribute('href')));
+  expect(slugs.length, 'guides listed on the index').toBeGreaterThanOrEqual(5);
+
+  for (const href of slugs) {
+    await page.goto('/' + href.replace(/^\/+/, ''));
+    const r = await page.evaluate(() => ({
+      h1: document.querySelectorAll('h1').length,
+      sections: [...document.querySelectorAll('.guide-section')].map((s) => ({
+        h: s.querySelector('h2')?.textContent.trim() || '',
+        words: (s.textContent.match(/\S+/g) || []).length,
+      })),
+      source: document.querySelector('.guide-source')?.textContent.trim() || '',
+      related: document.querySelectorAll('.guide-related .pill-link').length,
+      ld: [...document.querySelectorAll('script[type="application/ld+json"]')]
+        .map((s) => JSON.parse(s.textContent)),
+    }));
+    expect(r.h1, `${href}: not exactly one H1`).toBe(1);
+    expect(r.sections.length, `${href}: too few sections`).toBeGreaterThanOrEqual(4);
+    for (const s of r.sections) {
+      expect(s.h.length, `${href}: a section with no heading`).toBeGreaterThan(5);
+      // a "guide" of three sentences is a stub, and reads like one
+      expect(s.words, `${href}: section "${s.h}" is too thin`).toBeGreaterThan(35);
+    }
+    // the line that says what the guide was built from is the reason to trust it
+    expect(r.source.length, `${href}: no stated source`).toBeGreaterThan(25);
+    expect(r.related, `${href}: links to no range`).toBeGreaterThan(0);
+
+    const types = r.ld.map((d) => d['@type']);
+    expect(types, `${href}: no Article markup`).toContain('Article');
+    expect(types, `${href}: no breadcrumb`).toContain('BreadcrumbList');
+    const art = r.ld.find((d) => d['@type'] === 'Article');
+    expect(art.headline, `${href}: Article has no headline`).toBeTruthy();
+    expect(art.mainEntityOfPage, `${href}: Article has no canonical URL`).toContain(href.replace(/^\/+/, ''));
+  }
+});
+
+test('the guides quote only figures the product pages also carry', async ({ page }) => {
+  // A guide inventing a spec is the one failure that would cost a customer
+  // money, so the headline figures are checked against the range pages.
+  await page.goto('/products/power-tiller.html');
+  const onProduct = await page.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
+  await page.goto('/guides/choosing-a-power-tiller.html');
+  const table = await page.evaluate(() =>
+    [...document.querySelectorAll('table tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent.trim())));
+  expect(table.length, 'the comparison table lost its rows').toBe(4);
+  for (const [name, hp, cc, width, tynes] of table) {
+    for (const [label, v] of [['engine', hp], ['displacement', cc], ['width', width], ['tynes', tynes]]) {
+      expect(onProduct, `${name}: ${label} "${v}" is not on the power tiller page`).toContain(v);
+    }
+  }
+  await page.goto('/guides/matching-rotavator-blades.html');
+  const text = await page.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
+  await page.goto('/products/blades.html');
+  const blades = await page.evaluate(() => document.body.textContent.replace(/\s+/g, ' '));
+  for (const size of ['9, 10.5, 11.5, 12.5 and 14.5', '44, 46.5, 56.5 and 70']) {
+    expect(text, `the blade guide no longer states ${size}`).toContain(size);
+  }
+  // every hole size the guide lists must appear in a real blade table
+  for (const hole of ['9 mm', '10.5 mm', '11.5 mm', '12.5 mm', '14.5 mm']) {
+    expect(blades, `the guide offers ${hole} but no blade table has it`).toContain(hole);
+  }
+});
