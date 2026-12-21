@@ -721,3 +721,27 @@ test('every branch carries a postcode, in the page and in the schema', async ({ 
     expect(s.pc, `${s.name}: no postalCode in the schema`).toMatch(/^\d{6}$/);
   }
 });
+
+test('machine photos are big enough for a high-resolution phone', async ({ page }) => {
+  await page.goto('/products/power-tiller.html');
+  const imgs = await page.evaluate(() =>
+    [...document.querySelectorAll('.model img')].map((i) => ({
+      file: i.getAttribute('src').split('/').pop(),
+      w: Number(i.getAttribute('width')),
+      // the widest thing srcset offers, which is what a 3x phone would take
+      widest: Math.max(
+        Number(i.getAttribute('width')),
+        ...(i.getAttribute('srcset') || '')
+          .split(',')
+          .map((s) => Number((/(\d+)w/.exec(s) || [])[1]) || 0),
+      ),
+    })),
+  );
+  expect(imgs.length).toBeGreaterThan(0);
+  const soft = imgs.filter((i) => i.widest < 900);
+  // These two are the shop's own low-resolution copies and have no better
+  // source: VST's web photo of the 165 has their hotspot markers burned in,
+  // and the Kisan is off VST's current line-up. Named here so the list can
+  // only shrink — a new soft photo fails.
+  expect(soft.map((i) => i.file).sort()).toEqual(['power-tiller.webp', 'tiller-kisan.webp']);
+});
