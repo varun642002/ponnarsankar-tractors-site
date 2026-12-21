@@ -4,8 +4,32 @@ import {
   productOfferings, useCases, useCaseCount, brandGroups, videos, waAbout,
   tradeBrands, faqs,
 } from './data.mjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { esc, img, SIZES, ORIGIN } from './layout.mjs';
 import { icon } from './icons.mjs';
+
+/* A logo given as SVG is drawn by a plain <img>, not by img(), which exists to
+   emit a srcset of raster variants. The width and height attributes still have
+   to be right: a wrong pair reserves the wrong box and the strip jumps as each
+   mark loads. Rather than type a guess per logo, read the file's own viewBox
+   at build time and scale it to a common height. Vector art has no "natural"
+   pixel size, so the pair is only a ratio; 48 is the tallest any of these are
+   drawn, which keeps the numbers readable in the markup. */
+const svgBox = (file, h = 48) => {
+  const src = readFileSync(join('assets', file.replace(/^assets\//, '')), 'utf8');
+  const m = /viewBox="([\d.\s-]+)"/.exec(src);
+  if (!m) throw new Error(`${file}: no viewBox, so its shape cannot be reserved`);
+  const [, , w, vh] = m[1].trim().split(/\s+/).map(Number);
+  if (!w || !vh) throw new Error(`${file}: viewBox has no size`);
+  return { w: Math.round((w / vh) * h), h };
+};
+
+const svgLogo = (file, alt, h, onDark = false) => {
+  const { w, h: hh } = svgBox(file, h);
+  const cls = onDark ? ' class="mark-chip"' : '';
+  return `<img src="${file}"${cls} alt="${alt}" width="${w}" height="${hh}" loading="lazy" decoding="async">`;
+};
 
 // A branch's address is written as two lines for the page; schema.org wants
 // the street on its own and the town and postcode apart from it. Each branch
@@ -236,7 +260,7 @@ export const distributorList = `<ul class="dists">${brandGroups
   <span class="dist-mark">${
     b.logo
       ? b.logo.endsWith('.svg')
-        ? `<img src="${b.logo}" alt="" width="60" height="37" loading="lazy" decoding="async">`
+        ? svgLogo(b.logo, '', 37, b.logoOnDark)
         : img(b.logo, { alt: '', sizes: SIZES.logo })
       : `<span class="dist-type">${esc(b.maker.split(' ')[0])}</span>`
   }</span>
@@ -252,12 +276,12 @@ export const distributorList = `<ul class="dists">${brandGroups
 // file is set in our own display face rather than given a picture of someone
 // else's mark taken off the web.
 export const brandStrip = `<div class="strip">
-  <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[...brandGroups.map((b) => ({ name: b.maker, logo: b.logo })), ...tradeBrands]
+  <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[...brandGroups.map((b) => ({ name: b.maker, logo: b.logo, logoOnDark: b.logoOnDark })), ...tradeBrands]
     .map(
       (b) => `<li>${
         b.logo
           ? b.logo.endsWith('.svg')
-            ? `<img src="${b.logo}" alt="${esc(b.name)}" width="78" height="48" loading="lazy" decoding="async">`
+            ? svgLogo(b.logo, esc(b.name), 48, b.logoOnDark)
             : img(b.logo, { alt: esc(b.name), sizes: SIZES.logo })
           : `<span class="strip-type">${esc(b.name)}</span>`
       }</li>`,

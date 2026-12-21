@@ -882,9 +882,15 @@ const MAKER_NOTES = {
   'VST Shakti': {
     standing: 'Authorised dealer',
     note: 'Power tillers from VST Tillers Tractors, held in stock with genuine spares and factory-trained service.',
-    // the shop supplied this mark itself; it arrived on a black card, so the
-    // black is lifted out and the white of the wordmark set in our deep green
-    logo: 'assets/vst-logo.png',
+    // The maker's own mark, taken as vector from vsttractors.com, so it stays
+    // sharp at any size and on any screen. It replaces a 132px-wide cut-out
+    // that went soft the moment a phone drew it at two or three times scale.
+    // The swirl is green and the wordmark white, so it needs a dark ground.
+    logo: 'assets/vst-logo.svg',
+    // The maker knocks the wordmark and the swirl's blades out in white, in
+    // one compound path, so it cannot be recoloured for a pale tile without
+    // redrawing their mark. It gets the dark ground it is drawn for instead.
+    logoOnDark: true,
   },
   'Bull Agro Implements': {
     // No standing is claimed here. The shop stocks these blades; whether that

@@ -233,7 +233,7 @@ img{
 /* max-width:none matters: the global img rule caps images at their parent's
    width, and .mark is a shrinking flex item, so on a narrow header the crest
    was being squeezed to a few pixels wide instead of holding its size. */
-.mark-logo{height:56px;width:auto;max-width:none;flex:none;display:block}
+.mark-logo{height:64px;width:auto;max-width:none;flex:none;display:block}
 .mark-since{
   font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;
   color:var(--on-field-soft);padding-left:12px;margin-left:2px;
@@ -286,13 +286,11 @@ img{
    sit at full size, so the crest steps down and the controls tighten. The
    name is still the largest thing in the bar. */
 @media (max-width:460px){
-  .mark-logo{height:32px}
   .head-row{gap:7px;padding-block:9px;padding-inline:12px}
   .head-row .chip{padding:9px 10px;font-size:11px}
   .head-call{padding:0 11px;font-size:11.5px}
 }
 @media (max-width:340px){
-  .mark-logo{height:27px}
   .head-row{gap:5px;padding-inline:9px}
 }
 .burger{display:inline-flex}
@@ -892,7 +890,10 @@ main:focus{outline:none}
   .arrow{width:44px}
   /* keep the whole header bar on one height here too */
   .head-row .chip,.head-row .head-call{height:44px}
-  .mark-logo{height:44px}
+  /* The crest and the name are the one thing a visitor must be able to read
+     at arm's length, so they get the extra height and the controls beside
+     them keep their 44px thumb target rather than growing with it. */
+  .mark-logo{height:54px}
   .mark-since{display:none}
   .copy,.chip{display:inline-flex;align-items:center;font-size:12px}
   .copy{padding:0 14px}
@@ -1122,7 +1123,14 @@ main:focus{outline:none}
      into the strip. A clean edge is better than a dirty fade. */
 }
 .tick-track{display:flex;width:max-content;animation:tick 48s linear infinite}
-.ticker:hover .tick-track,.ticker:focus-within .tick-track{animation-play-state:paused}
+/* Pause on hover, but only where there is a real pointer. On a touch screen
+   :hover sticks after a tap and after a scroll that starts on the strip, so
+   the marquee froze on phones and stayed frozen. Mobile keeps moving; the
+   pause requirement is met there by the reduced-motion rule below, which
+   turns the strip into a rail the reader scrolls by hand. */
+@media (hover:hover) and (pointer:fine){
+  .ticker:hover .tick-track,.ticker:focus-within .tick-track{animation-play-state:paused}
+}
 .tick-run{display:flex;flex:none}
 .tick{
   display:inline-flex;align-items:center;gap:8px;flex:none;
@@ -1257,4 +1265,24 @@ main:focus{outline:none}
 @media (max-width:560px){
   .guide-section h2{font-size:20px}
   .guide-section p,.guide-list{font-size:16px}
+}
+
+/* --------------------------------------------- crest on a narrow phone */
+/* The crest is set at 54px for phones in the max-width:860 block above. The
+   older step-downs for 460px and 340px sat BEFORE that block and so never
+   applied — the name was being clipped by .mark{overflow:hidden} on a 320px
+   screen rather than sized to fit. These run last, so they are the ones that
+   win, and each is the largest height at which the whole name still fits
+   beside MENU and ENQUIRE at that width. */
+@media (max-width:430px){.mark-logo{height:48px}}
+@media (max-width:365px){.mark-logo{height:37px}}
+
+/* ------------------------------------------- a mark drawn for a dark ground */
+/* Some makers publish their mark knocked out in white. On this site's pale
+   logo tiles that mark is simply absent, and recolouring it would mean
+   redrawing someone else's trademark. It gets a small dark chip to sit on
+   instead, which is the ground the maker drew it for. */
+.mark-chip{
+  background:#013B2A;border-radius:9px;padding:5px 9px;
+  box-sizing:content-box;
 }

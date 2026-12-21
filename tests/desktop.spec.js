@@ -874,3 +874,58 @@ test('the guides quote only figures the product pages also carry', async ({ page
     expect(blades, `the guide offers ${hole} but no blade table has it`).toContain(hole);
   }
 });
+
+/* The header crest and name. Three heights were written for narrow phones and
+   none of them applied: all three sat earlier in the stylesheet than the
+   max-width:860 rule, so on a 320px screen the name was quietly clipped by
+   .mark{overflow:hidden}. This checks the outcome rather than the rule — the
+   whole wordmark has to fit inside its box at every width a phone comes in. */
+test('the shop name fits beside the controls at every phone width', async ({ page }) => {
+  for (const width of [320, 360, 375, 390, 414, 430, 560, 760]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('/');
+    const fit = await page.evaluate(() => {
+      const logo = document.querySelector('.mark-logo');
+      const mark = document.querySelector('.mark');
+      const row = document.querySelector('.head-row');
+      return {
+        logoW: logo.getBoundingClientRect().width,
+        markW: mark.getBoundingClientRect().width,
+        height: logo.getBoundingClientRect().height,
+        rowOverflow: row.scrollWidth - Math.ceil(row.getBoundingClientRect().width),
+      };
+    });
+    expect(fit.logoW, `${width}px: the name is clipped`).toBeLessThanOrEqual(fit.markW + 1);
+    expect(fit.rowOverflow, `${width}px: the header row overflows`).toBeLessThanOrEqual(1);
+    // and it must still be worth reading: the old sizes were 27 and 32px
+    expect(fit.height, `${width}px: the crest is too small to read`).toBeGreaterThanOrEqual(36);
+  }
+});
+
+/* The ticker froze on phones. The cause was the hover-pause rule: a touch
+   leaves :hover set on the strip, so the marquee paused on the first tap or
+   scroll and never started again. The pause is now scoped to a real pointer.
+   This checks that the rule is not in force where the pointer is coarse. */
+test('the fact ticker keeps moving on a touch screen', async ({ page }) => {
+  await page.goto('/');
+  const state = await page.evaluate(() => {
+    const track = document.querySelector('.tick-track');
+    const anim = track.getAnimations()[0];
+    if (!anim) return { ran: false };
+    anim.currentTime = 0;
+    const at0 = getComputedStyle(track).transform;
+    anim.currentTime = 12000;
+    const at12 = getComputedStyle(track).transform;
+    const pause = [...document.styleSheets]
+      .flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } })
+      .filter((r) => r.cssText && r.cssText.includes('animation-play-state'))
+      .map((r) => (r.media ? r.media.mediaText : 'always'));
+    return { ran: true, at0, at12, pause };
+  });
+  expect(state.ran, 'the ticker has no animation at all').toBe(true);
+  expect(state.at12, 'the ticker does not travel').not.toBe(state.at0);
+  // every pause rule must be gated behind a fine pointer, never unconditional
+  for (const media of state.pause) {
+    expect(media, 'a hover pause applies on touch screens too').toContain('pointer: fine');
+  }
+});
