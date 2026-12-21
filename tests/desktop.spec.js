@@ -694,3 +694,30 @@ test('every machine on every range page carries real specifications', async ({ p
   }
   expect(checked, 'every machine on the site was checked').toBe(28);
 });
+
+test('every branch carries a postcode, in the page and in the schema', async ({ page }) => {
+  await page.goto('/branches.html');
+  const r = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll('.branch')].map((b) => ({
+      name: b.querySelector('h3')?.textContent.trim(),
+      text: b.innerText,
+    }));
+    const schema = [...document.querySelectorAll('script[type="application/ld+json"]')]
+      .flatMap((s) => {
+        const d = JSON.parse(s.textContent);
+        return (d.subOrganization || d['@graph'] || [d]).flat();
+      })
+      .filter((o) => o && o.address)
+      .map((o) => ({ name: o.name, pc: o.address.postalCode }));
+    return { cards, schema };
+  });
+  for (const c of r.cards) {
+    // a shop without a postcode is harder to find, and weaker in local search
+    if (/district|service area|namakkal, tiruchirapalli/i.test(c.name || '')) continue;
+    expect(c.text, `${c.name}: no postcode on the card`).toMatch(/\b\d{3}\s?\d{3}\b/);
+  }
+  expect(r.schema.length, 'branches in the structured data').toBeGreaterThan(0);
+  for (const s of r.schema) {
+    expect(s.pc, `${s.name}: no postalCode in the schema`).toMatch(/^\d{6}$/);
+  }
+});

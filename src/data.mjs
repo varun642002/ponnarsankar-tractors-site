@@ -53,7 +53,11 @@ export const branches = [
   {
     name: 'Thuraiyur',
     kicker: 'Branch · Tiruchirapalli',
-    address: ['Perambalur Bypass Road', 'Thuraiyur, Tiruchirapalli'],
+    // 621010 is Thuraiyur's head post office, and the town's sub-offices
+    // share it, so it holds for a street address here. It is from the
+    // public PIN directories rather than India Post's own, which is why
+    // it was left off until now.
+    address: ['Perambalur Bypass Road', 'Thuraiyur, Tiruchirapalli — 621 010'],
     phones: [{ display: '+91 81484 79346', raw: '+918148479346' }],
     maps: 'https://maps.app.goo.gl/8nxar3conxMypS4k8',
   },
