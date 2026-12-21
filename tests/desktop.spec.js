@@ -654,3 +654,43 @@ test('the blades page gives real sizes, grouped by what they fit', async ({ page
     expect(text, `unbacked claim: ${claim}`).not.toContain(claim);
   }
 });
+
+test('every machine on every range page carries real specifications', async ({ page }) => {
+  const slugs = [
+    'blades', 'power-tiller', 'round-baler', 'rotavator',
+    'cultivator', 'tipper', 'water-tanker', 'mulcher',
+  ];
+  let checked = 0;
+  for (const slug of slugs) {
+    await page.goto(`/products/${slug}.html`);
+    const models = await page.evaluate(() =>
+      [...document.querySelectorAll('.model')].map((m) => ({
+        name: m.querySelector('h3')?.textContent.trim(),
+        pairs: [...m.querySelectorAll('.spec-pills div')].map((d) => [
+          d.querySelector('dt')?.textContent.trim(),
+          d.querySelector('dd')?.textContent.trim(),
+        ]),
+        onRequest: !!m.querySelector('.on-request'),
+        body: m.querySelector('.model-info > p')?.textContent.trim() || '',
+      })),
+    );
+    expect(models.length, `${slug}: no machines listed`).toBeGreaterThan(0);
+    for (const m of models) {
+      checked++;
+      // No escape hatch. The renderer swaps an empty spec list for an "on
+      // request" line, so skipping those would let any model go blank and
+      // still pass — which is exactly how this test first fooled me. Every
+      // machine on the site has published specs, so none may fall back.
+      expect(m.onRequest, `${slug} / ${m.name}: fell back to "specs on request"`).toBe(false);
+      expect(m.pairs.length, `${slug} / ${m.name}: fewer than three specs`).toBeGreaterThanOrEqual(3);
+      for (const [k, v] of m.pairs) {
+        expect(k, `${slug} / ${m.name}: a spec with no label`).toBeTruthy();
+        expect(v, `${slug} / ${m.name}: "${k}" has no value`).toBeTruthy();
+        expect(v, `${slug} / ${m.name}: "${k}" is a placeholder`).not.toMatch(/^(tbd|n\/a|-|—|\?)$/i);
+      }
+      // a description, not just a name
+      expect(m.body.length, `${slug} / ${m.name}: no description`).toBeGreaterThan(40);
+    }
+  }
+  expect(checked, 'every machine on the site was checked').toBe(28);
+});
