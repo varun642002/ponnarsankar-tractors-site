@@ -249,6 +249,7 @@ export const products = [
     models: [
       {
         name: 'Bull Power',
+        image: 'assets/blade-bull-power.png',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -264,6 +265,7 @@ export const products = [
       },
       {
         name: 'Bull Power HD',
+        image: 'assets/blade-bull-power-hd.png',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -278,6 +280,7 @@ export const products = [
       },
       {
         name: 'Bull Jumbo HD',
+        image: 'assets/blade-bull-jumbo-hd.png',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -292,6 +295,7 @@ export const products = [
       },
       {
         name: 'Bull MM 12 L Type',
+        image: 'assets/blade-bull-mm12-l.png',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -306,6 +310,7 @@ export const products = [
       },
       {
         name: 'Bull MM 12 C Type',
+        image: 'assets/blade-bull-mm12-c.png',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -320,6 +325,7 @@ export const products = [
       },
       {
         name: 'Bull Max',
+        image: 'assets/blade-bull-max.png',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -334,6 +340,7 @@ export const products = [
       },
       {
         name: 'Export Plus C Type',
+        image: 'assets/blade-export-plus-c.jpg',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -351,6 +358,7 @@ export const products = [
       },
       {
         name: 'Export Plus L Type',
+        image: 'assets/blade-export-plus-l.jpg',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -367,6 +375,7 @@ export const products = [
       },
       {
         name: 'Bull Prime',
+        image: 'assets/blade-bull-prime.jpg',
         maker: 'Bull Agro Implements',
         body: 'A rotary tiller blade. Check the hole size and the centre distance against your rotavator before you order — those two decide whether it bolts on.',
         specs: [
@@ -381,6 +390,7 @@ export const products = [
       },
       {
         name: 'Bull HD [S] 681',
+        image: 'assets/blade-bull-hd-681.png',
         maker: 'Bull Agro Implements',
         body: 'A power tiller blade. Bring the old one or tell us the machine, and we will match the tyne shape and the hole size.',
         specs: [
@@ -394,6 +404,7 @@ export const products = [
       },
       {
         name: 'Bull HD [S] 981',
+        image: 'assets/blade-bull-hd-981.png',
         maker: 'Bull Agro Implements',
         body: 'A power tiller blade. Bring the old one or tell us the machine, and we will match the tyne shape and the hole size.',
         specs: [
@@ -407,6 +418,7 @@ export const products = [
       },
       {
         name: 'Bull Sharp Edge',
+        image: 'assets/blade-bull-sharp-edge.png',
         maker: 'Bull Agro Implements',
         body: 'A power tiller blade. Bring the old one or tell us the machine, and we will match the tyne shape and the hole size.',
         specs: [
@@ -420,6 +432,7 @@ export const products = [
       },
       {
         name: 'Bull Weeder Blade',
+        image: 'assets/blade-bull-weeder.png',
         maker: 'Bull Agro Implements',
         body: 'The blade for the small inter-cultivation weeders, fitted between standing rows.',
         specs: [
