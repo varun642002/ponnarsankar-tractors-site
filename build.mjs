@@ -14,6 +14,7 @@ import { branchesPage, contact } from './src/pages/branches.mjs';
 import { subsidyPage } from './src/pages/subsidy.mjs';
 import { guidesIndex, guidePage } from './src/pages/guides.mjs';
 import { notFound } from './src/pages/not-found.mjs';
+import { brochure } from './src/pages/brochure.mjs';
 import { ORIGIN } from './src/layout.mjs';
 import { searchRecords } from './src/search.mjs';
 
@@ -32,6 +33,7 @@ const pages = [
   ['subsidy.html', subsidyPage(), '0.8'],
   ['contact.html', contact(), '0.8'],
   ['guides.html', guidesIndex(), '0.8'],
+  ['brochure.html', brochure(), '0.6'],
   ...products.map((p) => [`products/${p.slug}.html`, productPage(p), '0.9']),
   ...guides.map((g) => [`guides/${g.slug}.html`, guidePage(g), '0.7']),
 ];
@@ -153,6 +155,9 @@ await writeFile(join(dist, 'robots.txt'), robots),
 const fontFaces = await readFile(join(here, 'src', 'fonts.css'), 'utf8');
 const stylesheet = await readFile(join(here, 'src', 'styles.css'), 'utf8');
 await writeFile(join(dist, 'styles.css'), `${fontFaces}\n${stylesheet}`);
+// The brochure is a print layout with its own stylesheet, so it links the font
+// faces rather than carrying the whole site stylesheet in to get at them.
+await writeFile(join(dist, 'fonts.css'), fontFaces);
 // app.js and the search behaviour ship as one file, so adding search cost no
 // second request. They are separate sources because they share nothing.
 const appJs = await readFile(join(here, 'src', 'app.js'), 'utf8');

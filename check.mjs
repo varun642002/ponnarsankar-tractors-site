@@ -68,7 +68,12 @@ for (const page of pages) {
   // 2. structure every page must have
   const h1s = (html.match(/<h1[\s>]/g) || []).length;
   if (h1s !== 1) fail(label, `expected exactly one <h1>, found ${h1s}`);
-  if (!html.includes('class="head-row')) fail(label, 'missing the header');
+  // The brochure is a print layout, not a page of the site: it has no header,
+  // no menu and no footer by design, because none of them mean anything on a
+  // printed sheet. Everything else here still applies to it — its links, its
+  // images and its single <h1> are checked like any other page's.
+  const isPrintSheet = page === 'brochure.html';
+  if (!isPrintSheet && !html.includes('class="head-row')) fail(label, 'missing the header');
   if (!html.includes('class="foot')) fail(label, 'missing the footer');
   if (!/<title>[^<]{3,}<\/title>/.test(html)) fail(label, 'missing a real <title>');
   if (!/name="description" content="[^"]{30,}"/.test(html)) fail(label, 'missing a description');

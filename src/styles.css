@@ -1379,3 +1379,8 @@ main:focus{outline:none}
   .head-row .search-open{display:none}
   .drawer-search{display:block}
 }
+
+/* The brochure link in the footer says what it is before it is clicked: a
+   reader on a phone deserves to know a download is a four-page PDF. */
+.pdf-note{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.08em;text-transform:uppercase;opacity:.72}

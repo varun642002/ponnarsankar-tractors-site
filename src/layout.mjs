@@ -281,7 +281,9 @@ function footer(depth, current) {
         </div>
         <div>
           <h3>Quick links</h3>
-          <ul>${quickLinks}<li><a href="${p}sitemap.xml">Sitemap</a></li></ul>
+          <ul>${quickLinks}
+            <li><a href="${p}brochure.html">Brochure <span class="pdf-note">4 pages, PDF</span></a></li>
+            <li><a href="${p}sitemap.xml">Sitemap</a></li></ul>
         </div>
         <div>
           <h3>Connect with us</h3>

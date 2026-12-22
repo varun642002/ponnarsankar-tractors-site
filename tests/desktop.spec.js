@@ -1116,3 +1116,76 @@ test('search is reachable on a phone, through the menu', async ({ page }) => {
   expect(panel.width, 'the search panel is wider than the phone').toBeLessThanOrEqual(375);
   expect(panel.x, 'the search panel hangs off the left edge').toBeGreaterThanOrEqual(0);
 });
+
+/* The brochure is four A4 sheets. Its footers number them "Page n of 4", so a
+   sheet that grows past 297mm does not just look wrong — it splits across two
+   printed pages and every footer after it states a page number that is a lie.
+   That is exactly what eight ranges in one column did. */
+test('the brochure is four sheets and none of them overflows its page', async ({ page }) => {
+  await page.goto('/brochure.html');
+  await page.emulateMedia({ media: 'print' });
+  // a sheet with an undecoded photo measures short, so wait for all of them
+  await page.evaluate(() =>
+    Promise.all([...document.images].map((i) => (i.complete ? null : i.decode().catch(() => null)))),
+  );
+
+  const sheets = page.locator('.sheet');
+  await expect(sheets, 'the brochure footers all say "of 4"').toHaveCount(4);
+
+  // 297mm at the 96dpi CSS reference, which is what a print layout is measured in
+  const A4 = (297 / 25.4) * 96;
+  const heights = await sheets.evaluateAll((els) =>
+    els.map((el) => ({ h: el.getBoundingClientRect().height, label: el.getAttribute('aria-label') })),
+  );
+  for (const { h, label } of heights) {
+    expect(h, `${label} is ${Math.round(h)}px against an A4 page of ${Math.round(A4)}px`)
+      .toBeLessThanOrEqual(A4 + 1);
+  }
+
+  // Overflow is the end state; the defect shows earlier, when content reaches
+  // down into the footer rule. Check the real gap, not just the box height.
+  const clearances = await sheets.evaluateAll((els) =>
+    els.map((el) => {
+      const foot = el.querySelector('.foot').getBoundingClientRect().top;
+      const last = [...el.children]
+        .filter((c) => !c.classList.contains('foot'))
+        .map((c) => c.getBoundingClientRect().bottom);
+      return { gap: Math.round(foot - Math.max(...last)), label: el.getAttribute('aria-label') };
+    }),
+  );
+  for (const { gap, label } of clearances) {
+    expect(gap, `${label}: content runs to within ${gap}px of the footer rule`)
+      .toBeGreaterThanOrEqual(8);
+  }
+
+  // the footers must agree with how many sheets there really are
+  for (let i = 0; i < 4; i += 1) {
+    await expect(sheets.nth(i).locator('.foot')).toContainText(`Page ${i + 1} of 4`);
+  }
+
+  // and the sheet must carry the facts it exists to carry
+  await expect(page.locator('.ranges .range')).toHaveCount(8);
+  await expect(page.locator('.branches li')).toHaveCount(5);
+  const bladeRows = await page.locator('.chart tbody tr').count();
+  expect(bladeRows, 'the blade chart lost rows').toBeGreaterThanOrEqual(28);
+
+  // nothing in it may contradict the site: every phone number it prints has to
+  // be one the site publishes
+  const printed = await page.locator('.sheet').allInnerTexts();
+  const numbers = [...new Set(printed.join(' ').match(/\+91[\d ]{10,}/g) ?? [])];
+  expect(numbers.length, 'the brochure prints no phone number at all').toBeGreaterThan(0);
+  const onSite = await (await page.request.get('/contact.html')).text();
+  for (const n of numbers) {
+    expect(onSite.includes(n.trim()), `${n.trim()} is in the brochure but not on the site`).toBe(true);
+  }
+});
+
+test('the brochure offers a PDF that is really a PDF', async ({ request }) => {
+  const res = await request.get('/assets/ponnar-sankar-brochure.pdf');
+  expect(res.status(), 'the download the brochure page offers is missing').toBe(200);
+  const body = await res.body();
+  expect(body.subarray(0, 5).toString(), 'that file is not a PDF').toBe('%PDF-');
+  // four A4 sheets of photographs; a few hundred KB is right, 10MB is not
+  expect(body.length).toBeGreaterThan(50 * 1024);
+  expect(body.length, 'the brochure PDF is too heavy to email').toBeLessThan(6 * 1024 * 1024);
+});
