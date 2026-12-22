@@ -15,6 +15,7 @@ import { subsidyPage } from './src/pages/subsidy.mjs';
 import { guidesIndex, guidePage } from './src/pages/guides.mjs';
 import { notFound } from './src/pages/not-found.mjs';
 import { ORIGIN } from './src/layout.mjs';
+import { searchRecords } from './src/search.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, 'dist');
@@ -152,7 +153,16 @@ await writeFile(join(dist, 'robots.txt'), robots),
 const fontFaces = await readFile(join(here, 'src', 'fonts.css'), 'utf8');
 const stylesheet = await readFile(join(here, 'src', 'styles.css'), 'utf8');
 await writeFile(join(dist, 'styles.css'), `${fontFaces}\n${stylesheet}`);
-await cp(join(here, 'src', 'app.js'), join(dist, 'app.js'));
+// app.js and the search behaviour ship as one file, so adding search cost no
+// second request. They are separate sources because they share nothing.
+const appJs = await readFile(join(here, 'src', 'app.js'), 'utf8');
+const searchJs = await readFile(join(here, 'src', 'search-ui.js'), 'utf8');
+await writeFile(join(dist, 'app.js'), `${appJs}\n${searchJs}`);
+
+// The index the panel fetches the first time it opens. It is written from the
+// same data the pages are built from, so a result can never name a machine the
+// site no longer sells.
+await writeFile(join(dist, 'search.json'), JSON.stringify(searchRecords));
 // Ship the resized variants, not the multi-megabyte sources they came from.
 // A source with no variant is already small enough to serve as it is.
 const assetsDir = join(here, 'assets');

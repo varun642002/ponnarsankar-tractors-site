@@ -1301,3 +1301,81 @@ main:focus{outline:none}
    has to come out of that width rather than be added to it; otherwise the
    chip runs 18px into the maker's name beside it. */
 .dist-mark .mark-chip{box-sizing:border-box;max-width:100%}
+
+/* ============================================================== search */
+/* A panel over the page rather than a box in the header: the header bar is
+   already one row of crest, Menu and Enquire on a phone, with nothing left to
+   give. Both the trigger and this panel ship hidden and app.js reveals them,
+   so a visitor without JavaScript never sees a search box that cannot search.
+   The whole thing is built from the same data as the pages — see src/search.mjs. */
+.search-open{gap:8px}
+.search-open::before{
+  content:"";width:15px;height:15px;flex:none;
+  /* drawn, not a character: a glyph would change weight with the font */
+  border:2px solid currentColor;border-radius:50%;
+  box-shadow:4px 4px 0 -1px currentColor;
+  transform:translate(-1px,-1px) rotate(45deg);
+}
+@media (max-width:460px){
+  /* on a narrow phone the ring alone says it, and the row needs the width */
+  .search-open-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .search-open{padding-inline:12px}
+}
+
+.search-wrap{position:fixed;inset:0;z-index:60;display:grid;justify-items:center;align-content:start}
+.search-scrim{position:absolute;inset:0;background:rgba(1,37,27,.55);backdrop-filter:blur(3px)}
+.search-panel{
+  position:relative;width:min(640px,calc(100vw - 24px));
+  margin-top:max(12px,env(safe-area-inset-top,0px));
+  border-radius:var(--r-lg);padding:14px;
+  background:#FFFDF5;box-shadow:0 24px 60px rgba(1,37,27,.3);
+  max-height:calc(100dvh - 24px);display:grid;gap:10px;align-content:start;
+}
+.search-field{display:flex;gap:10px;align-items:center}
+.search-field input{
+  flex:1;min-width:0;height:48px;padding:0 16px;
+  border-radius:999px;border:1.5px solid var(--line);background:#fff;
+  font-family:inherit;font-size:16px;color:var(--ink);
+}
+.search-field input:focus-visible{outline:3px solid var(--field);outline-offset:1px}
+.search-close{
+  flex:none;height:48px;padding:0 16px;border-radius:999px;cursor:pointer;
+  border:1.5px solid var(--line);background:transparent;color:var(--ink-soft);
+  font-family:var(--display);font-size:14px;font-weight:700;letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.search-close:hover{border-color:var(--field);color:var(--field)}
+.search-hint{margin:0;padding:0 4px;font-size:13px;color:var(--ink-soft)}
+
+.search-results{list-style:none;margin:0;padding:0;display:grid;gap:6px;overflow-y:auto;min-height:0}
+.search-results a{
+  display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:baseline;
+  padding:10px 12px;border-radius:var(--r-md);text-decoration:none;color:var(--ink);
+  border:1px solid transparent;
+}
+.search-results i{
+  grid-row:1 / span 2;align-self:center;
+  font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--field);
+  border:1px solid var(--line);border-radius:999px;padding:4px 8px;white-space:nowrap;
+}
+.search-results b{font-family:var(--display);font-size:18px;font-weight:700;line-height:1.15}
+.search-results span{font-size:13px;color:var(--ink-soft);line-height:1.35}
+.search-results a:hover,
+.search-results [aria-selected="true"] a{background:rgba(3,97,70,.08);border-color:var(--line)}
+.search-results a:focus-visible{outline:3px solid var(--field);outline-offset:2px}
+
+/* On a phone the header row holds the crest, the name, Menu and Enquire, and
+   has nothing left to give: adding a third control clipped the name at 375px
+   and at 320px. So on a phone the search chip steps out of the bar and the
+   drawer carries it, which is where a phone visitor looks for navigation
+   anyway. One or the other is shown, never both. */
+.drawer-search{
+  display:none;width:100%;text-align:left;cursor:pointer;
+  background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.16);
+  color:inherit;font:inherit;padding:12px 2px;
+}
+@media (max-width:700px){
+  .head-row .search-open{display:none}
+  .drawer-search{display:block}
+}

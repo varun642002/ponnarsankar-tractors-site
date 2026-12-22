@@ -980,3 +980,139 @@ test('the brand tiles are big enough to recognise, and nothing spills out', asyn
     }
   }
 });
+
+/* Site search. Three things can go wrong with an index built from data: it can
+   point at a page that does not exist, it can point at an anchor that does not
+   exist (so the link lands at the top and the visitor never finds the machine
+   they clicked), or it can be shown to someone whose browser cannot run it. */
+test('every search result points at something that is really there', async ({ page, request }) => {
+  // fetched, not navigated to: a browser offers a .json file as a download
+  const indexRes = await request.get('/search.json');
+  expect(indexRes.status(), 'the search index is not being served').toBe(200);
+  const records = await indexRes.json();
+  expect(records.length, 'the index is suspiciously small').toBeGreaterThanOrEqual(50);
+
+  const kinds = new Set(records.map((r) => r.k));
+  for (const kind of ['Machine', 'Range', 'Guide', 'Question', 'Branch', 'Page']) {
+    expect(kinds.has(kind), `nothing in the index is a ${kind}`).toBe(true);
+  }
+
+  // group by page so each page is fetched once, however many records it holds
+  const byPage = new Map();
+  for (const r of records) {
+    expect(r.t, 'a record has no title').toBeTruthy();
+    expect(r.u, `${r.t}: no url`).toBeTruthy();
+    const [path, anchor] = r.u.split('#');
+    if (!byPage.has(path)) byPage.set(path, []);
+    if (anchor) byPage.get(path).push({ anchor, title: r.t });
+  }
+
+  for (const [path, anchors] of byPage) {
+    const res = await page.goto('/' + path);
+    expect(res.status(), `${path} is linked from search but does not exist`).toBe(200);
+    for (const { anchor, title } of anchors) {
+      // getElementById, not a CSS selector: these ids come from machine names
+      // and CSS.escape does not exist in the test runner
+      const count = await page.evaluate((id) => (document.getElementById(id) ? 1 : 0), anchor);
+      expect(count, `${path}#${anchor} (${title}) has no such anchor on the page`).toBe(1);
+    }
+  }
+});
+
+test('search is hidden until the script that runs it has loaded', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto('/');
+  // both ship hidden; with no JavaScript they stay that way
+  await expect(page.locator('#search-open')).toBeHidden();
+  await expect(page.locator('#search-wrap')).toBeHidden();
+  await context.close();
+});
+
+test('search finds a machine by its name, its size and its maker', async ({ page }) => {
+  // started from a page one level down, so a wrong base would break every link
+  await page.goto('/products/blades.html');
+  await expect(page.locator('#search-open')).toBeVisible();
+  await page.locator('#search-open').click();
+  await expect(page.locator('#search-input')).toBeFocused();
+
+  const ask = async (query) => {
+    await page.locator('#search-input').fill(query);
+    await expect
+      .poll(() => page.locator('#search-results li').count(), { timeout: 5000 })
+      .toBeGreaterThan(0);
+    return page.locator('#search-results li a').evaluateAll((rows) =>
+      rows.map((a) => ({
+        title: a.querySelector('b').textContent,
+        href: a.getAttribute('href'),
+      })),
+    );
+  };
+
+  // a model number
+  let hits = await ask('165');
+  expect(hits[0].title, 'the 165 is not the first answer for "165"').toContain('165');
+  expect(hits[0].href).toContain('products/power-tiller.html#');
+
+  // a fitment size, which only the variant tables carry
+  hits = await ask('14.5');
+  expect(hits.length, 'no blade found for a hole size we stock').toBeGreaterThan(2);
+  for (const h of hits) expect(h.href).toContain('products/blades.html#');
+
+  // a maker's name
+  hits = await ask('gomadhi');
+  expect(hits.length, 'the maker we are a partner for finds nothing').toBeGreaterThan(0);
+
+  // a town
+  hits = await ask('thuraiyur');
+  expect(hits.some((h) => h.href.includes('branches')), 'a branch town finds no branch').toBe(true);
+
+  // and something we do not sell is answered honestly, not with a wrong guess
+  await page.locator('#search-input').fill('helicopter');
+  await expect.poll(() => page.locator('#search-results li').count()).toBe(0);
+  await expect(page.locator('#search-hint')).toContainText('Nothing matches');
+
+  // Escape closes it and gives focus back to the button that opened it
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#search-wrap')).toBeHidden();
+  await expect(page.locator('#search-open')).toBeFocused();
+});
+
+test('search can be driven from the keyboard alone', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('#search-open').click();
+  await page.locator('#search-input').fill('rotavator');
+  await expect.poll(() => page.locator('#search-results li').count()).toBeGreaterThan(0);
+
+  await page.keyboard.press('ArrowDown');
+  const first = page.locator('#search-results li').first();
+  await expect(first).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#search-input')).toHaveAttribute('aria-activedescendant', await first.getAttribute('id'));
+
+  const href = await first.locator('a').getAttribute('href');
+  await page.keyboard.press('Enter');
+  await page.waitForURL(new RegExp(href.split('#')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+});
+
+/* Search leaves the header bar on a phone, because a third control there
+   clipped the shop's name. That only works if it is still reachable from the
+   drawer, so this walks the route a phone visitor actually takes. */
+test('search is reachable on a phone, through the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  await expect(page.locator('.head-row .search-open')).toBeHidden();
+
+  await page.locator('#burger').click();
+  const entry = page.locator('.drawer-search');
+  await expect(entry, 'no way into search from a phone').toBeVisible();
+
+  await entry.click();
+  await expect(page.locator('#search-wrap')).toBeVisible();
+  await page.locator('#search-input').fill('baler');
+  await expect.poll(() => page.locator('#search-results li').count()).toBeGreaterThan(0);
+
+  // the panel has to fit the phone it opened on
+  const panel = await page.locator('.search-panel').boundingBox();
+  expect(panel.width, 'the search panel is wider than the phone').toBeLessThanOrEqual(375);
+  expect(panel.x, 'the search panel hangs off the left edge').toBeGreaterThanOrEqual(0);
+});

@@ -127,6 +127,16 @@ export const esc = (s) =>
 // Pages in products/ sit one level down, so every shared link takes a prefix.
 export const up = (depth) => (depth ? '../' : '');
 
+/* A machine's own anchor on its range page. Search deep-links to it, so the
+   id has to come from one place: a second spelling of this rule somewhere
+   else would send half the results to the top of the page instead. */
+export const modelId = (name) =>
+  'm-' +
+  String(name)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
 export function mark(depth) {
   return `<a class="mark" href="${up(depth)}index.html">
   <img class="mark-logo" src="${up(depth)}assets/logo-on-dark.svg" alt="${esc(business.name)}" width="218" height="56">
@@ -183,14 +193,40 @@ function header(depth, current) {
       ${mark(depth)}
       <nav class="nav" aria-label="Main">${navItems}</nav>
       <div class="head-tools">
+        <button class="chip search-open" id="search-open" type="button" data-search-open
+          aria-haspopup="dialog" aria-controls="search-wrap" hidden>
+          <span class="search-open-label">Search</span>
+        </button>
         <button class="chip burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
         <a class="btn btn-amber head-call" href="${p}contact.html">Enquire</a>
       </div>
     </div>
-    <nav class="drawer glass-dark" id="drawer" aria-label="Mobile" hidden>${drawerItems}</nav>
+    <nav class="drawer glass-dark" id="drawer" aria-label="Mobile" hidden>
+      <button class="drawer-search" type="button" data-search-open
+        aria-haspopup="dialog" aria-controls="search-wrap" hidden>Search this site</button>
+      ${drawerItems}</nav>
   </div>
 </header>`;
 }
+
+/* The search panel. It ships hidden on every page, and app.js reveals both it
+   and the trigger in the header once it runs — a visitor without JavaScript is
+   never shown a box that cannot search. The index itself is a separate file
+   fetched the first time the panel opens, so nobody pays for it until they
+   use it. */
+const searchPanel = `<div class="search-wrap" id="search-wrap" hidden>
+  <div class="search-scrim" data-search-close></div>
+  <div class="search-panel glass" role="dialog" aria-modal="true" aria-label="Search this site">
+    <div class="search-field">
+      <input id="search-input" type="search" role="combobox" aria-expanded="false"
+        aria-controls="search-results" aria-autocomplete="list" autocomplete="off"
+        placeholder="Search machines, guides and branches" aria-label="Search this site">
+      <button class="search-close" type="button" data-search-close>Close</button>
+    </div>
+    <p class="search-hint" id="search-hint">A machine, a size, a town or a question.</p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="Search results"></ul>
+  </div>
+</div>`;
 
 function socialRail(depth) {
   const p = up(depth);
@@ -426,6 +462,7 @@ ${body}
 </main>
 ${footer(depth, current)}
 ${socialRail(depth)}
+${searchPanel}
 <script src="${p}app.js" defer></script>${ANALYTICS}`;
 
   if (mode === 'fragment') return `${head}\n${page}\n`;
@@ -455,7 +492,7 @@ ${(Array.isArray(jsonLd) ? jsonLd : [jsonLd])
   .map((d) => `<script type="application/ld+json">${JSON.stringify(d)}</script>`)
   .join('\n')}
 </head>
-<body>
+<body data-base="${p}">
 ${page}
 </body>
 </html>

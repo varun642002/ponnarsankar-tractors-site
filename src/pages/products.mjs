@@ -1,5 +1,5 @@
 import { business, products, waAbout, useCases, useCaseCount, branchCount } from '../data.mjs';
-import { esc, enquiryPanel, pageHead, shell, img, SIZES, ORIGIN } from '../layout.mjs';
+import { esc, enquiryPanel, pageHead, shell, img, SIZES, ORIGIN, modelId } from '../layout.mjs';
 import { badgeStrip, productCards, supportTiles, brandBlocks, specChips, breadcrumbSchema } from '../components.mjs';
 
 /* -------------------------------------------------------- products index */
@@ -166,7 +166,9 @@ export function productPage(product) {
 </div>`)(m.table || variants)
         : '';
 
-      return `<article class="model glass">
+      // The id is what site search deep-links to, so it comes from the shared
+      // modelId rule rather than being spelled out again here.
+      return `<article class="model glass" id="${modelId(m.name)}">
   ${m.image ? `<figure class="model-media">
     ${img(m.image, { alt: esc(m.name), sizes: SIZES.model, prefix: '../' })}
   </figure>` : ''}
