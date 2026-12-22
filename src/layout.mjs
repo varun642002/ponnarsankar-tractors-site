@@ -407,15 +407,19 @@ export function enquiryPanel(depth, heading) {
         <label for="f-fault">What is it doing?</label>
         <textarea id="f-fault" name="fault" placeholder="When it started, what you hear or see"></textarea>
       </div>
-      <!-- Asked, never promised. The site says we service at every branch; it
-           does not say we come out to a field, and this must not imply it. -->
+      <!-- Repairs happen at the branch workshop, not in the field. Saying so
+           here is kinder than letting someone describe a fault, press send and
+           find out afterwards; and the third option is there because a machine
+           that cannot be moved is still worth a conversation. -->
       <div class="field only-fix">
         <label for="f-bring">Can you bring it to the branch?</label>
         <select id="f-bring" name="bring">
           <option>Yes, I can bring it in</option>
-          <option>No, it cannot be moved</option>
-          <option>I want to ask first</option>
+          <option>Not easily — I need to ask what to do</option>
+          <option>I want to ask about parts only</option>
         </select>
+        <p class="field-note">Repairs are carried out at the branch workshop. If the machine
+        cannot be moved, say so and we will talk it through on the phone.</p>
       </div>
       <div class="field">
         <label for="f-branch">Nearest branch</label>

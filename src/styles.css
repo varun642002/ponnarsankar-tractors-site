@@ -1503,3 +1503,10 @@ main:focus{outline:none}
 .form:has(#mode-fix:checked) .only-buy{display:none}
 /* Without :has() both halves show rather than neither: a form with too many
    questions still works, one with none does not. */
+
+/* A note that belongs to one field, set under it rather than in the general
+   form note at the bottom, because it answers the question directly above. */
+.field-note{
+  margin:8px 0 0;font-family:var(--mono);font-size:12px;line-height:1.5;
+  color:var(--on-field-soft,#DBF2E5);opacity:.85;
+}

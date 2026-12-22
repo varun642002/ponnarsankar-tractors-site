@@ -1470,7 +1470,7 @@ test('a repair request asks about the machine, not about acreage', async ({ page
   await expect(note).toContainText('Repair or spares');
   await expect(note).toContainText('Machine: VST Shakti 130 DI');
   await expect(note).toContainText('Fault: Will not start since the rain');
-  await expect(note).toContainText('Can bring it in: No, it cannot be moved');
+  await expect(note).toContainText('Can bring it in: Not easily');
   await expect(note, 'the buying fields leaked into a repair message').not.toContainText('Details:');
 
   // back to buying, and the repair fields must not leak the other way
@@ -1482,13 +1482,19 @@ test('a repair request asks about the machine, not about acreage', async ({ page
   await expect(note, 'the repair fields leaked into a buying message').not.toContainText('Fault:');
 });
 
-test('the form never promises a visit it has not been given', async ({ page }) => {
+test('the form says repairs happen at the branch, and promises no visit', async ({ page }) => {
   await page.goto('/contact.html');
   await page.locator('label[for=mode-fix]').click();
   const text = await page.locator('#enquiry').innerText();
-  // We service at every branch; nothing on this site says we come out to a
-  // field. The question may ask whether it can be moved; it may not answer it.
-  for (const promise of [/we will come/i, /site visit/i, /doorstep/i, /on-site repair/i, /free pickup/i]) {
+
+  // Repairs are branch-only. Saying so beats letting someone describe a fault,
+  // press send, and find out afterwards.
+  expect(text, 'the form no longer says where repairs happen').toMatch(
+    /repairs are carried out at the branch/i,
+  );
+
+  // and it must not drift into offering something that is not offered
+  for (const promise of [/we will come/i, /site visit/i, /doorstep/i, /on-site repair/i, /free pickup/i, /we come to you/i]) {
     expect(text, `the form promises ${promise}`).not.toMatch(promise);
   }
 });
