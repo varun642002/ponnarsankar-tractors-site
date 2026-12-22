@@ -108,6 +108,101 @@ ${useCases
 }
 /* -------------------------------------------------------- product detail */
 
+/* ------------------------------------------------- side by side */
+
+/* A range page lists its machines one under another, which answers "what is
+ * this one?" but not "which of these do I want?" — for that a buyer has to
+ * scroll up and down holding four engine sizes in their head. This puts the
+ * published figures in one table instead.
+ *
+ * Two rules it follows, because a comparison table lies easily:
+ *
+ *  - Rows where every machine says the same thing are not what a buyer is
+ *    looking for, so the ones that actually separate the machines come first,
+ *    under their own heading. The shared ones follow, still shown, because
+ *    "they all have this" is an answer too.
+ *  - A blank cell in a table reads as "this machine does not have it". We do
+ *    not know that; we know we have not published a figure. Those cells say
+ *    "not listed", and the note under the table says what that means.
+ *
+ * Blades are left out by the upper bound: fourteen columns is not a table
+ * anyone can read, and each blade already carries its own size chart, which
+ * is the comparison.
+ */
+const COMPARABLE = { min: 2, max: 6 };
+
+const comparison = (product) => {
+  const models = product.models;
+  if (models.length < COMPARABLE.min || models.length > COMPARABLE.max) return '';
+
+  const valueOf = (m, key) => (m.specs || []).find(([k]) => k === key)?.[1] ?? null;
+  const keys = [...new Set(models.flatMap((m) => (m.specs || []).map(([k]) => k)))];
+  if (!keys.length) return '';
+
+  const rows = keys.map((key) => {
+    const values = models.map((m) => valueOf(m, key));
+    const given = values.filter(Boolean);
+    return { key, values, differs: new Set(given).size > 1 || given.length !== values.length };
+  });
+
+  const differing = rows.filter((r) => r.differs);
+  const shared = rows.filter((r) => !r.differs);
+  if (!differing.length) return '';
+
+  const anyMissing = rows.some((r) => r.values.some((v) => !v));
+
+  const group = (list, heading) =>
+    list.length
+      ? `<tr class="cmp-split"><th scope="rowgroup" colspan="${models.length + 1}">${heading}</th></tr>
+      ${list
+        .map(
+          (r) => `<tr>
+        <th scope="row">${esc(r.key)}</th>
+        ${r.values
+          .map((v) => (v ? `<td>${esc(v)}</td>` : '<td class="cmp-none">Not listed</td>'))
+          .join('')}
+      </tr>`,
+        )
+        .join('\n')}`
+      : '';
+
+  return `<section class="band band-soft" id="compare">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Side by side</p>
+        <h2>Which one do you want?</h2>
+      </div>
+      <p class="lede">The same figures as above, in one table, with the ones that actually
+      separate these machines first.</p>
+    </div>
+    <div class="table-scroll cmp-scroll" role="region"
+      aria-label="${esc(product.name)} compared, scroll sideways for more" tabindex="0">
+      <table class="cmp">
+        <caption class="sr-only">${esc(product.name)}: ${models.length} models compared on their published specifications</caption>
+        <thead>
+          <tr>
+            <th scope="col">Specification</th>
+            ${models
+              .map((m) => `<th scope="col"><a href="#${modelId(m.name)}">${esc(m.name)}</a></th>`)
+              .join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${group(differing, 'Where they differ')}
+          ${group(shared, 'The same across the range')}
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">${
+      anyMissing
+        ? '\u201cNot listed\u201d means we have not published that figure for that model, not that the machine lacks it \u2014 ask at the counter and we will check it against the maker\u2019s own sheet. '
+        : ''
+    }Figures as the makers publish them.</p>
+  </div>
+</section>`;
+};
+
 export function productPage(product) {
   const side = `<nav class="side glass" aria-label="Product ranges">
   <h2>All ranges</h2>
@@ -231,6 +326,8 @@ export function productPage(product) {
     </div>
   </div>
 </section>
+
+${comparison(product)}
 
 <section class="band">
   <div class="wrap">

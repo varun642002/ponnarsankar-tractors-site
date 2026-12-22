@@ -1327,3 +1327,102 @@ test('the customer reviews show the machine they are about', async ({ page }) =>
       .toHaveCount(0);
   }
 });
+
+/* The comparison table restates figures that are already on the page, which
+   is exactly how a comparison table goes wrong: it drifts from the cards it
+   summarises, or it sorts a row into "the same across the range" when the
+   values are not the same. Both are checked against the page itself. */
+for (const slug of ['power-tiller', 'cultivator', 'tipper']) {
+  test(`the ${slug} comparison agrees with the cards above it`, async ({ page }) => {
+    await page.goto(`/products/${slug}.html`);
+    const table = page.locator('.cmp');
+    await expect(table, 'this range lost its comparison').toHaveCount(1);
+
+    // what the cards themselves say: model name -> spec -> value
+    const fromCards = await page.locator('.model').evaluateAll((cards) =>
+      Object.fromEntries(
+        cards.map((c) => [
+          c.querySelector('h3').textContent.trim(),
+          Object.fromEntries(
+            [...c.querySelectorAll('.spec-pills > div')].map((d) => [
+              d.querySelector('dt').textContent.trim(),
+              d.querySelector('dd').textContent.trim(),
+            ]),
+          ),
+        ]),
+      ),
+    );
+
+    const read = await table.evaluate((t) => {
+      const cols = [...t.querySelectorAll('thead th')].slice(1).map((th) => th.textContent.trim());
+      const out = [];
+      let heading = null;
+      for (const tr of t.querySelectorAll('tbody tr')) {
+        if (tr.classList.contains('cmp-split')) {
+          heading = tr.textContent.trim();
+          continue;
+        }
+        out.push({
+          heading,
+          key: tr.querySelector('th').textContent.trim(),
+          cells: [...tr.querySelectorAll('td')].map((td) => ({
+            text: td.textContent.trim(),
+            missing: td.classList.contains('cmp-none'),
+          })),
+        });
+      }
+      return { cols, rows: out, anchors: [...t.querySelectorAll('thead th a')].map((a) => a.getAttribute('href')) };
+    });
+
+    expect(read.cols.length, 'the table lost a machine').toBe(Object.keys(fromCards).length);
+    for (const col of read.cols) expect(fromCards[col], `${col} is in the table but has no card`).toBeTruthy();
+
+    for (const row of read.rows) {
+      expect(row.cells.length).toBe(read.cols.length);
+      row.cells.forEach((cell, i) => {
+        const onCard = fromCards[read.cols[i]][row.key];
+        if (cell.missing) {
+          expect(onCard, `${read.cols[i]} says "${row.key}" on its card, but the table calls it not listed`)
+            .toBeUndefined();
+        } else {
+          expect(cell.text, `${read.cols[i]} / ${row.key} disagrees with its own card`).toBe(onCard);
+        }
+      });
+    }
+
+    // a row under "the same" must really be the same on every machine
+    for (const row of read.rows.filter((r) => /same across/i.test(r.heading ?? ''))) {
+      const values = row.cells.map((c) => c.text);
+      expect(new Set(values).size, `"${row.key}" is filed as shared but reads ${values.join(' / ')}`).toBe(1);
+      expect(row.cells.some((c) => c.missing), `"${row.key}" is filed as shared but is missing somewhere`)
+        .toBe(false);
+    }
+    // and the differing rows come first, where a buyer looks
+    const headings = [...new Set(read.rows.map((r) => r.heading))];
+    expect(headings[0]).toMatch(/differ/i);
+
+    // every column header jumps to that machine's own card
+    for (const href of read.anchors) {
+      expect(await page.locator(href).count(), `${href} points at nothing`).toBe(1);
+    }
+  });
+}
+
+test('only the ranges worth comparing get a comparison', async ({ page, request }) => {
+  const index = JSON.parse(await (await request.get('/search.json')).text());
+  const ranges = [...new Set(index.filter((r) => r.k === 'Range').map((r) => r.u))];
+  expect(ranges.length).toBeGreaterThanOrEqual(8);
+
+  for (const url of ranges) {
+    await page.goto('/' + url);
+    const models = await page.locator('.model').count();
+    const tables = await page.locator('.cmp').count();
+    if (models >= 2 && models <= 6) {
+      expect(tables, `${url} has ${models} models and should be comparable`).toBe(1);
+    } else {
+      // one machine has nothing to compare; fourteen blades is not a table
+      // anyone can read, and each blade carries its own size chart already
+      expect(tables, `${url} has ${models} models and should not have a comparison`).toBe(0);
+    }
+  }
+});
