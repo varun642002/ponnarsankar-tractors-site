@@ -1426,3 +1426,69 @@ test('only the ranges worth comparing get a comparison', async ({ page, request 
     }
   }
 });
+
+/* The enquiry form asks two different sets of questions. The failure that
+   matters is a field from the wrong half reaching the message — a repair
+   request arriving as "Machine: Spares or service" with the fault buried in
+   a box labelled "Acreage, crop", which is what it used to do. */
+test('a repair request asks about the machine, not about acreage', async ({ page }) => {
+  await page.goto('/contact.html');
+
+  const shown = () =>
+    page
+      .locator('#enquiry .field')
+      .evaluateAll((fs) =>
+        fs.filter((f) => f.offsetParent).map((f) => f.querySelector('label').textContent.trim()),
+      );
+
+  // it opens on buying, which is what most visitors are here for
+  await expect(page.locator('#mode-buy')).toBeChecked();
+  expect((await shown()).join(' | ')).toContain('Machine you are interested in');
+  expect((await shown()).join(' | ')).not.toContain('What is it doing');
+
+  await page.locator('label[for=mode-fix]').click();
+  const fix = await shown();
+  expect(fix.join(' | ')).toContain('Which machine do you have?');
+  expect(fix.join(' | ')).toContain('What is it doing?');
+  expect(fix.join(' | '), 'the buying questions followed it across').not.toContain('Acreage');
+  expect(fix.join(' | '), 'the buying machine list followed it across').not.toContain(
+    'interested in',
+  );
+
+  // and the message it writes says which it is, and carries the fault
+  await page.fill('#f-name', 'Murugan');
+  await page.fill('#f-phone', '9876543210');
+  await page.fill('#f-own', 'VST Shakti 130 DI');
+  await page.fill('#f-fault', 'Will not start since the rain');
+  await page.selectOption('#f-bring', { index: 1 });
+  await page.evaluate(() => {
+    window.open = () => null;
+  });
+  await page.click('#enquiry button[type="submit"]');
+
+  const note = page.locator('#form-note');
+  await expect(note).toContainText('Repair or spares');
+  await expect(note).toContainText('Machine: VST Shakti 130 DI');
+  await expect(note).toContainText('Fault: Will not start since the rain');
+  await expect(note).toContainText('Can bring it in: No, it cannot be moved');
+  await expect(note, 'the buying fields leaked into a repair message').not.toContainText('Details:');
+
+  // back to buying, and the repair fields must not leak the other way
+  await page.locator('label[for=mode-buy]').click();
+  await page.fill('#f-msg', 'Four acres of paddy');
+  await page.click('#enquiry button[type="submit"]');
+  await expect(note).toContainText('Enquiry for Ponnar Sankar Tractors');
+  await expect(note).toContainText('Details: Four acres of paddy');
+  await expect(note, 'the repair fields leaked into a buying message').not.toContainText('Fault:');
+});
+
+test('the form never promises a visit it has not been given', async ({ page }) => {
+  await page.goto('/contact.html');
+  await page.locator('label[for=mode-fix]').click();
+  const text = await page.locator('#enquiry').innerText();
+  // We service at every branch; nothing on this site says we come out to a
+  // field. The question may ask whether it can be moved; it may not answer it.
+  for (const promise of [/we will come/i, /site visit/i, /doorstep/i, /on-site repair/i, /free pickup/i]) {
+    expect(text, `the form promises ${promise}`).not.toMatch(promise);
+  }
+});

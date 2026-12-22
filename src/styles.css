@@ -1474,3 +1474,32 @@ main:focus{outline:none}
   .cmp td{font-size:14px;min-width:132px}
   .cmp td,.cmp th{padding:9px 11px}
 }
+
+/* ------------------------------------- buying, or getting something fixed */
+/* Which half of the form shows is decided by :has() on the checked radio, so
+   it is right in the markup the browser first paints — before app.js runs,
+   and even if it never does. */
+.modes{display:flex;gap:8px;border:0;margin:0 0 4px;padding:0;flex-wrap:wrap}
+.modes input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.modes label{
+  /* the label is the target, since the radio behind it is 1px, so it carries
+     the 44px a thumb needs rather than the 42px the text alone gave it */
+  display:inline-flex;align-items:center;min-height:44px;
+  cursor:pointer;border-radius:var(--r-pill);padding:9px 18px;
+  border:1px solid rgba(255,255,255,.26);background:transparent;color:inherit;
+  font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;transition:background .18s ease,color .18s ease;
+}
+/* --amber is #036146, a green: the yellow on this site is --fill, and the ink
+   that reads on it is --fill-ink. Taking the names at face value put dark
+   green lettering on a dark green pill. */
+.modes input:checked + label{
+  background:linear-gradient(180deg,var(--fill),var(--fill-deep));
+  color:var(--fill-ink);border-color:transparent;
+}
+/* the keyboard has to show where it is, since the radio itself is invisible */
+.modes input:focus-visible + label{outline:3px solid var(--fill);outline-offset:3px}
+.form:has(#mode-buy:checked) .only-fix{display:none}
+.form:has(#mode-fix:checked) .only-buy{display:none}
+/* Without :has() both halves show rather than neither: a form with too many
+   questions still works, one with none does not. */

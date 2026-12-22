@@ -369,6 +369,21 @@ export function enquiryPanel(depth, heading) {
       </div>
     </div>
     <form class="form" id="enquiry" data-wa="${esc(business.phones[0].raw)}" novalidate>
+      <!-- Two reasons people write to a tractor shop, and they are not the
+           same conversation. Someone buying wants to talk about acreage and
+           crop; someone whose tiller will not start wants to say what it is
+           doing and when they can bring it in. One form asked everybody the
+           buying questions, so a repair arrived as "Machine: Spares or
+           service" with the fault buried in a box labelled "Acreage, crop".
+           The switch is a radio group, and which fields show is CSS off
+           :checked, so it works before the script has run. -->
+      <fieldset class="modes">
+        <legend class="sr-only">What are you writing about?</legend>
+        <input type="radio" name="mode" id="mode-buy" value="buy" checked>
+        <label for="mode-buy">Buying a machine</label>
+        <input type="radio" name="mode" id="mode-fix" value="fix">
+        <label for="mode-fix">Repair or spares</label>
+      </fieldset>
       <div class="field">
         <label for="f-name">Your name</label>
         <input id="f-name" name="name" type="text" autocomplete="name">
@@ -377,15 +392,36 @@ export function enquiryPanel(depth, heading) {
         <label for="f-phone">Phone number</label>
         <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel">
       </div>
-      <div class="field">
+      <div class="field only-buy">
         <label for="f-machine">Machine you are interested in</label>
         <select id="f-machine" name="machine">${machineOptions}</select>
+      </div>
+      <!-- Free text, not a list of what we sell: a machine needing repair is
+           often one somebody else sold them, and a dropdown that cannot name
+           it would turn them away at the first question. -->
+      <div class="field only-fix">
+        <label for="f-own">Which machine do you have?</label>
+        <input id="f-own" name="own" type="text" placeholder="Make and model, or just what it is">
+      </div>
+      <div class="field only-fix">
+        <label for="f-fault">What is it doing?</label>
+        <textarea id="f-fault" name="fault" placeholder="When it started, what you hear or see"></textarea>
+      </div>
+      <!-- Asked, never promised. The site says we service at every branch; it
+           does not say we come out to a field, and this must not imply it. -->
+      <div class="field only-fix">
+        <label for="f-bring">Can you bring it to the branch?</label>
+        <select id="f-bring" name="bring">
+          <option>Yes, I can bring it in</option>
+          <option>No, it cannot be moved</option>
+          <option>I want to ask first</option>
+        </select>
       </div>
       <div class="field">
         <label for="f-branch">Nearest branch</label>
         <select id="f-branch" name="branch">${branchOptions}</select>
       </div>
-      <div class="field">
+      <div class="field only-buy">
         <label for="f-msg">Acreage, crop or anything else</label>
         <textarea id="f-msg" name="message"></textarea>
       </div>

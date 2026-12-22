@@ -264,16 +264,30 @@
         note.textContent = 'Add your name and phone number so we can call you back.';
         return;
       }
-      var extra = String(d.get('message') || '').trim();
       var branch = String(d.get('branch') || '');
+      var fixing = String(d.get('mode') || 'buy') === 'fix';
+
+      // The message says which of the two it is in its first line, so whoever
+      // picks up the phone knows before reading any of it whether this is a
+      // sale or a machine standing in a field.
       var lines = [
-        'Enquiry for Ponnar Sankar Tractors',
+        fixing ? 'Repair or spares — Ponnar Sankar Tractors' : 'Enquiry for Ponnar Sankar Tractors',
         'Name: ' + name,
         'Phone: ' + phone,
-        'Machine: ' + d.get('machine'),
-        'Branch: ' + branch,
       ];
-      if (extra) lines.push('Details: ' + extra);
+      if (fixing) {
+        var own = String(d.get('own') || '').trim();
+        var fault = String(d.get('fault') || '').trim();
+        lines.push('Machine: ' + (own || 'not stated'));
+        if (fault) lines.push('Fault: ' + fault);
+        lines.push('Branch: ' + branch);
+        lines.push('Can bring it in: ' + d.get('bring'));
+      } else {
+        var extra = String(d.get('message') || '').trim();
+        lines.push('Machine: ' + d.get('machine'));
+        lines.push('Branch: ' + branch);
+        if (extra) lines.push('Details: ' + extra);
+      }
       var text = lines.join('\n');
 
       // the branch select carries its own number; the head office answers for
@@ -286,8 +300,8 @@
       var win = window.open(href, '_blank', 'noopener');
       note.className = 'form-ok';
       if (win) {
-        note.textContent = 'Opening WhatsApp with your enquiry to ' + branch +
-          '. Press send there and we will call you back.\n\n' + text;
+        note.textContent = 'Opening WhatsApp with your ' + (fixing ? 'repair request' : 'enquiry') +
+          ' to ' + branch + '. Press send there and we will call you back.\n\n' + text;
       } else {
         // a blocked popup must not lose what they typed
         note.textContent = 'Your browser blocked the WhatsApp window. ' +

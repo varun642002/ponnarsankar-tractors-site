@@ -40,9 +40,23 @@ for (const path of PAGES) {
         const cs = getComputedStyle(el);
         if (cs.display === 'none' || cs.visibility === 'hidden') continue;
         let r = el.getBoundingClientRect();
+        let measured = el.className || el.tagName;
         if (!r.width || !r.height) continue;
         // the wordmark is a wide secondary target and is allowed to be shorter
         if (el.classList.contains('mark')) continue;
+        // A control deliberately out of sight behind its own label — the
+        // radio inside each mode pill is 1px by design — is not the thing a
+        // thumb aims at. The label is, so that is what gets measured. Not
+        // skipped: `label` is not in the selector above, so skipping it would
+        // leave the pill unchecked by anything.
+        if (r.width <= 1 && r.height <= 1 && el.labels && el.labels.length) {
+          const lr = [...el.labels]
+            .map((l) => l.getBoundingClientRect())
+            .find((b) => b.width > 1 && b.height > 1);
+          if (!lr) continue;
+          r = lr;
+          measured = 'LABEL for ' + (el.id || el.name || el.tagName);
+        }
         // A link that stretches a layer over its card is as big as the card,
         // whatever its own text box measures, so that is what a thumb hits.
         const stretched =
@@ -52,7 +66,7 @@ for (const path of PAGES) {
           const box = el.closest('.card, .brand, .job, .dist');
           if (box) r = box.getBoundingClientRect();
         }
-        if (r.height < 44) out.push(`${el.className || el.tagName} ${Math.round(r.height)}px`);
+        if (r.height < 44) out.push(`${measured} ${Math.round(r.height)}px`);
       }
       return [...new Set(out)];
     });
