@@ -1384,15 +1384,6 @@ main:focus{outline:none}
 .pdf-note{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:10px;
   letter-spacing:.08em;text-transform:uppercase;opacity:.72}
 
-/* The standing on a maker's tile. It replaces four full-width cards that said
-   the same four things at the top of the page: what we are to that maker is
-   worth one line, next to their mark, where a visitor is already looking. */
-.strip-items li{flex-direction:column;gap:7px}
-.strip-standing{
-  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--green-deep,#0B5C3E);background:rgba(11,92,62,.09);
-  border-radius:40px;padding:3px 10px;white-space:nowrap;
-}
 
 /* ------------------------------------------------- what customers told us */
 /* The old panel was a quote across the full width with nothing on the left.

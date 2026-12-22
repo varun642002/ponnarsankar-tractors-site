@@ -307,15 +307,7 @@ export const quoteBlock = `<div class="voices glass${many ? ' voices-many' : ''}
 // else's mark taken off the web.
 export const brandStrip = `<div class="strip">
   <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[
-    ...brandGroups.map((b) => ({
-      name: b.maker,
-      logo: b.logo,
-      logoOnDark: b.logoOnDark,
-      // what we are to that maker, where we are anything to them. The four
-      // cards that used to say this are gone; a word on the tile is enough,
-      // and it sits where the reader is already looking at the mark.
-      standing: b.standing,
-    })),
+    ...brandGroups.map((b) => ({ name: b.maker, logo: b.logo, logoOnDark: b.logoOnDark })),
     ...tradeBrands,
   ]
     .map(
@@ -325,7 +317,7 @@ export const brandStrip = `<div class="strip">
             ? svgLogo(b.logo, esc(b.name), 48, b.logoOnDark)
             : img(b.logo, { alt: esc(b.name), sizes: SIZES.logo })
           : `<span class="strip-type">${esc(b.name)}</span>`
-      }${b.standing ? `<span class="strip-standing">${esc(b.standing)}</span>` : ''}</li>`,
+      }</li>`,
     )
     .join('')}</ul>
 </div>`;

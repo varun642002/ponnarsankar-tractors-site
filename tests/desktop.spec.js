@@ -1246,19 +1246,22 @@ test('the makers are named once, on their own tiles', async ({ page }) => {
   // the four full-width cards are gone
   await expect(page.locator('.dists')).toHaveCount(0);
 
-  // and what we are to each maker rides on its tile instead
+  // A tile is the maker's mark and nothing else — no standing, no caption.
+  // The dealership and partner wording lives on the maker blocks further down
+  // the page, which is the one place that says it now.
   const tiles = await page.locator('.strip-items li').evaluateAll((els) =>
     els.map((el) => ({
       text: el.innerText.replace(/\s+/g, ' ').trim(),
-      standing: el.querySelector('.strip-standing')?.textContent.trim() ?? '',
       hasMark: !!el.querySelector('img') || !!el.querySelector('.strip-type'),
     })),
   );
   expect(tiles.length).toBeGreaterThanOrEqual(6);
   for (const t of tiles) expect(t.hasMark, `a tile shows nothing: ${t.text}`).toBe(true);
+  await expect(page.locator('.strip-standing'), 'the tiles grew captions again').toHaveCount(0);
 
-  const standings = tiles.map((t) => t.standing).filter(Boolean);
-  expect(standings, 'no maker tile says what we are to them').toContain('Authorised dealer');
+  // the standing is still stated once on the page, on the maker's own block
+  await expect(page.locator('.brand .seal').filter({ hasText: 'Authorised dealer' }))
+    .toHaveCount(1);
 });
 
 /* The reviews. With one review the page ships no controls at all, so this
