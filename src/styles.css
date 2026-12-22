@@ -1175,7 +1175,13 @@ main:focus{outline:none}
   transition:border-color .2s ease,transform .34s var(--spring);
 }
 .strip-items li:hover{border-color:var(--amber);transform:translateY(-3px)}
-.strip-items img{max-height:56px;max-width:100%;width:auto;object-fit:contain}
+/* Two caps, not one. A tall mark like VST is held by the height; a wide, short
+   one like Gomadhi (5:1) never comes near it and is held by the width instead,
+   which is why it read as the small one in the row. Giving the width cap room
+   to 230px lets a wide mark reach about 46px tall, so the marks carry roughly
+   the same weight whatever shape they are. The tile grows with its mark and
+   the row scrolls, so a wider tile costs nothing. */
+.strip-items img{max-height:56px;max-width:230px;width:auto;object-fit:contain}
 /* a maker with no logo file is set in our own face rather than given a
    picture of someone else's mark pulled off the web */
 .strip-type{font-family:var(--display);font-size:21px;font-weight:800;letter-spacing:.03em;color:var(--field-deep);text-align:center;line-height:1.1}

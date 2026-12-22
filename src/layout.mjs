@@ -98,7 +98,7 @@ export const SIZES = {
   gallery: '(min-width:700px) 33vw, 60vw',
   certificate: '(min-width:720px) 46vw, calc(100vw - 76px)',
   quote: '(min-width:900px) 30vw, 60vw',
-  logo: '160px',
+  logo: '230px',
 };
 
 /** Where the built site will be served from. build.mjs imports this so the

@@ -954,6 +954,7 @@ test('the brand tiles are big enough to recognise, and nothing spills out', asyn
         marks: [...document.querySelectorAll('.strip-items img')].map((i) => ({
           src: i.getAttribute('src'),
           h: box(i).height,
+          w: box(i).width,
           spills: box(i).width > box(i.closest('li')).width + 1,
         })),
         dists: [...document.querySelectorAll('.dist-mark img')].map((i) => ({
@@ -967,11 +968,12 @@ test('the brand tiles are big enough to recognise, and nothing spills out', asyn
     }
     for (const m of seen.marks) {
       expect(m.spills, `${width}px: ${m.src} spills out of its tile`).toBe(false);
-      // a raster mark is capped by its own source width, so only vectors,
-      // which can be drawn at any size, are held to the full height
-      if (m.src.endsWith('.svg')) {
-        expect(m.h, `${width}px: ${m.src} is drawn too small`).toBeGreaterThanOrEqual(40);
-      }
+      // Every mark has to carry real weight, but they are not the same shape:
+      // a tall mark earns it in height, a wide short one in width. So a mark
+      // may be under 40px tall only if it is making up for it across — which
+      // is what the two caps on .strip-items img are for.
+      const carries = m.h >= 40 || m.w >= 200;
+      expect(carries, `${width}px: ${m.src} is drawn too small at ${m.w}x${m.h}`).toBe(true);
     }
     for (const d of seen.dists) {
       expect(d.spills, `${width}px: ${d.src} spills out of the distributor mark box`).toBe(false);
