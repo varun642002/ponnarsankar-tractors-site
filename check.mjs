@@ -11,6 +11,7 @@
 import { readFile, readdir, stat } from 'node:fs/promises';
 import { dirname, join, normalize, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { testimonials, products } from './src/data.mjs';
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), 'dist');
 const problems = [];
@@ -191,6 +192,18 @@ for (const file of files.filter((f) => /assets[\\/][^\\/]+\.(webp|jpe?g|png)$/i.
   if (size > MAX_ASSET_KB * 1024) heavy.push(`${relative(dist, file)} ${Math.round(size / 1024)}KB`);
 }
 if (heavy.length) fail('assets', `files over ${MAX_ASSET_KB}KB shipped: ${heavy.join(', ')}`);
+
+// 10. a review names the machine it is about by product slug, and the picture
+// beside it comes from that product. A slug that names nothing fails quietly
+// — the review simply loses its picture — so it is checked here rather than
+// being noticed one day on the live site.
+const slugs = new Set(products.map((p) => p.slug));
+for (const t of testimonials) {
+  if (!t.machine) continue;
+  if (!slugs.has(t.machine)) {
+    fail('data.mjs', `the review from ${t.name} names machine "${t.machine}", which is no product`);
+  }
+}
 
 if (problems.length) {
   console.error(`check failed — ${problems.length} problem(s):\n`);

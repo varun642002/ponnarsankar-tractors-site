@@ -2,7 +2,7 @@ import { carousel, branchCount, branchWord, products, partners } from '../data.m
 import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
 import {
   localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
-  useCaseCards, brandBlocks, videoBlock, distributorList, brandStrip, faqSection, faqSchema,
+  useCaseCards, brandBlocks, videoBlock, brandStrip, faqSection, faqSchema,
 } from '../components.mjs';
 
 export function home(mode) {
@@ -111,11 +111,10 @@ export function home(mode) {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Who builds them</p>
-        <h2>Two makers we are appointed by, and one workshop that is ours</h2>
+        <h2>Who builds the machines we sell</h2>
       </div>
       <p class="lede">Who built a machine tells you where its spares come from and who stands behind the warranty.</p>
     </div>
-    ${distributorList}
     ${brandBlocks()}
   </div>
 </section>

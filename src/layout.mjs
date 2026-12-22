@@ -193,10 +193,6 @@ function header(depth, current) {
       ${mark(depth)}
       <nav class="nav" aria-label="Main">${navItems}</nav>
       <div class="head-tools">
-        <button class="chip search-open" id="search-open" type="button" data-search-open
-          aria-haspopup="dialog" aria-controls="search-wrap" hidden>
-          <span class="search-open-label">Search</span>
-        </button>
         <button class="chip burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
         <a class="btn btn-amber head-call" href="${p}contact.html">Enquire</a>
       </div>

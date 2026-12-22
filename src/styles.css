@@ -1371,16 +1371,69 @@ main:focus{outline:none}
    drawer carries it, which is where a phone visitor looks for navigation
    anyway. One or the other is shown, never both. */
 .drawer-search{
-  display:none;width:100%;text-align:left;cursor:pointer;
+  width:100%;text-align:left;cursor:pointer;
   background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.16);
   color:inherit;font:inherit;padding:12px 2px;
 }
-@media (max-width:700px){
-  .head-row .search-open{display:none}
-  .drawer-search{display:block}
-}
+/* The drawer carries search at every width now: the head bar is the crest,
+   the name, Menu and Enquire, and nothing more. */
+.drawer-search{display:block}
 
 /* The brochure link in the footer says what it is before it is clicked: a
    reader on a phone deserves to know a download is a four-page PDF. */
 .pdf-note{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:10px;
   letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+
+/* The standing on a maker's tile. It replaces four full-width cards that said
+   the same four things at the top of the page: what we are to that maker is
+   worth one line, next to their mark, where a visitor is already looking. */
+.strip-items li{flex-direction:column;gap:7px}
+.strip-standing{
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--green-deep,#0B5C3E);background:rgba(11,92,62,.09);
+  border-radius:40px;padding:3px 10px;white-space:nowrap;
+}
+
+/* ------------------------------------------------- what customers told us */
+/* The old panel was a quote across the full width with nothing on the left.
+   Each review now carries the machine it is about, so the empty half holds
+   the thing that was bought rather than white space. */
+.voices{padding:26px;border-radius:var(--r-lg)}
+.voices-head{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-bottom:18px;flex-wrap:wrap}
+.voices-nav{display:flex;gap:8px}
+.voices-nav .round{
+  width:40px;height:40px;display:grid;place-items:center;flex:none;cursor:pointer;
+  border:1px solid var(--line);border-radius:50%;background:var(--field);
+  color:var(--ink);font-size:15px;line-height:1;
+}
+.voices-nav .round:hover{background:var(--paper);border-color:var(--ink-soft)}
+.voice-list{list-style:none;margin:0;padding:0}
+.voice{display:grid;grid-template-columns:300px 1fr;gap:26px;align-items:center}
+.voice[hidden]{display:none}
+.voice-pic{position:relative;border-radius:var(--r-md);overflow:hidden;background:var(--field)}
+.voice-pic img{display:block;width:100%;height:220px;object-fit:cover}
+.voice-tag{
+  position:absolute;left:12px;bottom:12px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(1,37,27,.82);color:#fff;border-radius:40px;padding:5px 12px;
+}
+.voice-text blockquote{margin:0;font-family:var(--display);font-weight:600;
+  font-size:clamp(20px,2.4vw,27px);line-height:1.25}
+.voice-text footer{margin-top:16px;color:var(--ink-soft);font-size:15px}
+.voice-text footer b{display:block;color:var(--ink);font-size:17px}
+.voice-dots{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.voice-dot{
+  width:9px;height:9px;padding:0;flex:none;cursor:pointer;border-radius:50%;
+  border:1px solid var(--ink-soft);background:transparent;
+  transition:background .2s ease,transform .2s ease;
+}
+.voice-dot[aria-selected="true"]{background:var(--ink);transform:scale(1.25)}
+
+@media (max-width:760px){
+  .voices{padding:20px}
+  /* the picture goes above the words rather than beside them, and loses the
+     fixed height so a tall phone does not get a letterbox */
+  .voice{grid-template-columns:1fr;gap:18px}
+  .voice-pic img{height:200px}
+}

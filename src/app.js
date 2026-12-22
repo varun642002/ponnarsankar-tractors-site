@@ -318,3 +318,72 @@
     }, { once: true });
   }
 })();
+
+/* Customer reviews, shown one at a time. Its own scope, like the facade
+   above, so nothing it declares reaches the page or the search script that
+   build.mjs concatenates after this file. */
+(function () {
+  /* ---------- customer reviews, one at a time ---------- */
+  /* Only wired up when there is more than one to show: with a single review
+     the markup ships no controls at all, so there is nothing to bind. */
+  var voices = Array.prototype.slice.call(document.querySelectorAll('.voice'));
+  if (voices.length > 1) {
+    var vIndex = 0;
+    var vTimer = null;
+    var vPaused = false;
+    var vDots = Array.prototype.slice.call(document.querySelectorAll('.voice-dot'));
+    var vStatus = document.getElementById('voice-status');
+    var vQuiet = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  
+    var vShow = function (next, announce) {
+      vIndex = (next + voices.length) % voices.length;
+      voices.forEach(function (v, i) { v.hidden = i !== vIndex; });
+      vDots.forEach(function (d, i) { d.setAttribute('aria-selected', i === vIndex); });
+      // Announced only when the reader moved, not on every tick of the timer:
+      // a live region that fires by itself every few seconds talks over the
+      // page the visitor is actually reading.
+      if (announce && vStatus) {
+        vStatus.textContent = 'Review ' + (vIndex + 1) + ' of ' + voices.length;
+      }
+    };
+  
+    var vStart = function () {
+      if (vQuiet || vPaused) return;
+      vStop();
+      vTimer = setInterval(function () { vShow(vIndex + 1, false); }, 8000);
+    };
+    var vStop = function () { if (vTimer) { clearInterval(vTimer); vTimer = null; } };
+  
+    var vStep = function (by) { vShow(vIndex + by, true); vStart(); };
+    var prevV = document.getElementById('voice-prev');
+    var nextV = document.getElementById('voice-next');
+    if (prevV) prevV.addEventListener('click', function () { vStep(-1); });
+    if (nextV) nextV.addEventListener('click', function () { vStep(1); });
+    vDots.forEach(function (d) {
+      d.addEventListener('click', function () { vShow(Number(d.getAttribute('data-go')), true); vStart(); });
+    });
+  
+    var pauseV = document.getElementById('voice-pause');
+    if (pauseV) {
+      pauseV.addEventListener('click', function () {
+        vPaused = !vPaused;
+        pauseV.setAttribute('aria-pressed', vPaused);
+        pauseV.setAttribute('aria-label', vPaused ? 'Play the reviews' : 'Pause the reviews');
+        pauseV.innerHTML = vPaused ? '&#9654;' : '&#10073;&#10073;';
+        if (vPaused) vStop(); else vStart();
+      });
+    }
+  
+    // Stop while someone is reading one, by pointer or by keyboard. A touch
+    // screen keeps :hover after a tap, so this is bound to real events rather
+    // than done in CSS, the way the ticker had to be.
+    var wrap = document.getElementById('voices');
+    if (wrap) {
+      wrap.addEventListener('mouseenter', vStop);
+      wrap.addEventListener('mouseleave', vStart);
+      wrap.addEventListener('focusin', vStop);
+      wrap.addEventListener('focusout', vStart);
+    }
+    vStart();
+  }
+})();

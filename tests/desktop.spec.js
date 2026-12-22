@@ -352,18 +352,15 @@ test('the fact ticker loops without a seam and claims nothing it cannot back', a
   for (const d of ['Namakkal', 'Tiruchirapalli', 'Karur']) expect(line).toContain(d);
 });
 
-test('the brand strip and distributor list cover every maker, once each', async ({ page }) => {
+test('the brand strip covers every maker, once each', async ({ page }) => {
   await page.goto('/index.html');
-  const makers = await page.locator('.dist-text b').allInnerTexts();
-  expect(new Set(makers).size, 'no maker listed twice').toBe(makers.length);
-  expect(makers.length, 'one entry per maker we sell machines from').toBeGreaterThanOrEqual(3);
-
-  // The strip carries those makers plus the brands we only stock (oils,
-  // blades), so it is longer than the distributor list by exactly those.
-  const trade = await page.evaluate(
-    () => [...document.querySelectorAll('.strip-items > li')].length,
-  );
-  expect(trade, 'the strip covers at least every maker').toBeGreaterThanOrEqual(makers.length);
+  // The four distributor cards are gone; the strip is the only place a maker
+  // is named now, so it has to carry all of them and name none of them twice.
+  const makers = await page
+    .locator('.strip-items > li')
+    .evaluateAll((els) => els.map((li) => (li.querySelector('img')?.alt || li.textContent).trim()));
+  expect(new Set(makers).size, 'a maker is in the strip twice').toBe(makers.length);
+  expect(makers.length, 'one entry per maker we sell machines from').toBeGreaterThanOrEqual(6);
 
   const slots = await page.evaluate(() =>
     [...document.querySelectorAll('.strip-items > li')].map((li) => ({
@@ -1032,8 +1029,8 @@ test('search is hidden until the script that runs it has loaded', async ({ brows
 test('search finds a machine by its name, its size and its maker', async ({ page }) => {
   // started from a page one level down, so a wrong base would break every link
   await page.goto('/products/blades.html');
-  await expect(page.locator('#search-open')).toBeVisible();
-  await page.locator('#search-open').click();
+  // the chip left the head bar, so "/" is how search opens on a desktop
+  await page.keyboard.press('/');
   await expect(page.locator('#search-input')).toBeFocused();
 
   const ask = async (query) => {
@@ -1075,12 +1072,11 @@ test('search finds a machine by its name, its size and its maker', async ({ page
   // Escape closes it and gives focus back to the button that opened it
   await page.keyboard.press('Escape');
   await expect(page.locator('#search-wrap')).toBeHidden();
-  await expect(page.locator('#search-open')).toBeFocused();
 });
 
 test('search can be driven from the keyboard alone', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#search-open').click();
+  await page.keyboard.press('/');
   await page.locator('#search-input').fill('rotavator');
   await expect.poll(() => page.locator('#search-results li').count()).toBeGreaterThan(0);
 
@@ -1188,4 +1184,143 @@ test('the brochure offers a PDF that is really a PDF', async ({ request }) => {
   // four A4 sheets of photographs; a few hundred KB is right, 10MB is not
   expect(body.length).toBeGreaterThan(50 * 1024);
   expect(body.length, 'the brochure PDF is too heavy to email').toBeLessThan(6 * 1024 * 1024);
+});
+
+/* The head bar is the crest, the name, Menu and Enquire. Search moved into
+   the menu and Advice moved under Subsidy, so neither may creep back into the
+   bar — which is the thing that clipped the shop's name before. */
+test('the head bar carries only the crest, Menu and Enquire', async ({ page }) => {
+  await page.goto('/');
+  // .head-tools is the controls, as against the crest and the nav links
+  const labels = await page
+    .locator('.head-tools button, .head-tools a')
+    .evaluateAll((els) => els.map((e) => e.textContent.trim()).filter(Boolean));
+  expect(labels.sort()).toEqual(['Enquire', 'Menu']);
+  await expect(page.locator('.head-row .search-open')).toHaveCount(0);
+
+  // the nav links in the bar are the ones data.mjs lists for it, no more
+  const barLinks = await page.locator('.head-row .nav > a, .head-row .nav .nav-top').allInnerTexts();
+  // innerText comes back as the stylesheet draws it, in capitals
+  expect(barLinks.map((t) => t.trim().toLowerCase())).toEqual([
+    'home', 'about', 'products', 'subsidy', 'contact',
+  ]);
+
+  // Search still exists. On a desktop the drawer is not the route — the
+  // keyboard is — so check the shortcut opens the panel the bar no longer
+  // offers. The phone's drawer route has a test of its own.
+  await expect(page.locator('.drawer-search'), 'the menu lost its search entry')
+    .toHaveCount(1);
+  await page.keyboard.press('/');
+  await expect(page.locator('#search-wrap')).toBeVisible();
+  await expect(page.locator('#search-input')).toBeFocused();
+  await page.keyboard.press('Escape');
+
+  // and Advice is no longer a destination of its own in the bar or the menu
+  const nav = await page.locator('.drawer a, .head-row a').allInnerTexts();
+  expect(nav.join(' ')).not.toContain('Advice');
+});
+
+test('the advice guides live on the subsidy page now', async ({ page }) => {
+  await page.goto('/subsidy.html');
+  const cards = page.locator('#advice .guide-card');
+  await expect(cards, 'the guides did not come across to the subsidy page').toHaveCount(5);
+
+  // they belong below the part that says the department decides, not above it
+  const order = await page.evaluate(() => {
+    const dept = [...document.querySelectorAll('h2')].find((h) =>
+      /department decides/i.test(h.textContent),
+    );
+    const advice = document.getElementById('advice');
+    return dept && advice ? dept.compareDocumentPosition(advice) & Node.DOCUMENT_POSITION_FOLLOWING : 0;
+  });
+  expect(order, 'the guides sit above the caveat they are meant to follow').toBeTruthy();
+
+  // every card still goes somewhere real
+  for (const href of await cards.locator('a').evaluateAll((a) => a.map((x) => x.getAttribute('href')))) {
+    expect((await page.request.get('/' + href)).status(), `${href} is dead`).toBe(200);
+  }
+});
+
+test('the makers are named once, on their own tiles', async ({ page }) => {
+  await page.goto('/');
+  // the four full-width cards are gone
+  await expect(page.locator('.dists')).toHaveCount(0);
+
+  // and what we are to each maker rides on its tile instead
+  const tiles = await page.locator('.strip-items li').evaluateAll((els) =>
+    els.map((el) => ({
+      text: el.innerText.replace(/\s+/g, ' ').trim(),
+      standing: el.querySelector('.strip-standing')?.textContent.trim() ?? '',
+      hasMark: !!el.querySelector('img') || !!el.querySelector('.strip-type'),
+    })),
+  );
+  expect(tiles.length).toBeGreaterThanOrEqual(6);
+  for (const t of tiles) expect(t.hasMark, `a tile shows nothing: ${t.text}`).toBe(true);
+
+  const standings = tiles.map((t) => t.standing).filter(Boolean);
+  expect(standings, 'no maker tile says what we are to them').toContain('Authorised dealer');
+});
+
+/* The reviews. With one review the page ships no controls at all, so this
+   test asserts the shape that matches however many there really are — it has
+   to keep passing on the day real ones are added. */
+test('the customer reviews show the machine they are about', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('.voice');
+  const count = await cards.count();
+  expect(count, 'the reviews disappeared from the page').toBeGreaterThan(0);
+
+  // exactly one is on screen, whatever the count
+  await expect(page.locator('.voice:not([hidden])')).toHaveCount(1);
+
+  // The picture beside a review has to really be a picture of the range the
+  // label claims. Comparing the tag to the alt proves nothing — both render
+  // from the same object, so they agree even when that object is wrong — so
+  // this goes outside the component: the products index names each range and
+  // links its page, and that page shows the range's own photograph.
+  //
+  // What this canNOT check is whether the range is the one the review is
+  // about: the page carries no independent record of that, and matching prose
+  // to a slug would be guesswork. check.mjs covers the realistic failure
+  // there — a machine slug that names no product.
+  const shown = page.locator('.voice:not([hidden])');
+  await expect(shown.locator('blockquote')).not.toBeEmpty();
+  const tag = (await shown.locator('.voice-tag').textContent()).trim();
+  const file = (await shown.locator('img').getAttribute('src')).split('/').pop();
+  // 'cultivator-480.webp' and 'cultivator.webp' are the same photograph
+  const stem = file.replace(/-(?:480|720|960|1440)\.webp$/, '').replace(/\.[a-z]+$/, '');
+
+  await page.goto('/products.html');
+  const href = await page
+    .locator('.card h3 a, .product-card h3 a, a')
+    .evaluateAll(
+      (as, name) =>
+        as.find((a) => a.textContent.trim().toLowerCase() === name.toLowerCase())?.getAttribute('href'),
+      tag,
+    );
+  expect(href, `the reviews name a range the products index does not list: ${tag}`).toBeTruthy();
+
+  await page.goto('/' + href);
+  const onRangePage = await page
+    .locator('img')
+    .evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src') + ' ' + (i.getAttribute('srcset') ?? '')));
+  expect(
+    onRangePage.some((src) => src.includes(stem)),
+    `the review shows ${file}, which is not a picture the ${tag} page uses`,
+  ).toBe(true);
+
+  await page.goto('/');
+
+  if (count > 1) {
+    // the controls exist only when they would do something
+    await expect(page.locator('#voice-next')).toBeVisible();
+    await expect(page.locator('.voice-dot')).toHaveCount(count);
+    const first = await shown.locator('blockquote').innerText();
+    await page.locator('#voice-next').click();
+    await expect(page.locator('.voice:not([hidden]) blockquote')).not.toHaveText(first);
+    await expect(page.locator('#voice-status')).toContainText('Review 2 of');
+  } else {
+    await expect(page.locator('#voice-next'), 'a carousel of one has nothing to step through')
+      .toHaveCount(0);
+  }
 });

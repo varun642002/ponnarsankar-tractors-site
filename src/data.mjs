@@ -88,7 +88,6 @@ export const nav = [
   // last thing a business with five shops wants.
   { label: 'Gallery', ta: 'படத்தொகுப்பு', href: 'about.html#gallery', topBar: false },
   { label: 'Branches', ta: 'கிளைகள்', href: 'branches.html', topBar: false },
-  { label: 'Advice', ta: 'ஆலோசனை', href: 'guides.html' },
   { label: 'Subsidy', ta: 'மானியம்', href: 'subsidy.html' },
   { label: 'Contact', ta: 'தொடர்பு', href: 'contact.html' },
 ];
@@ -210,12 +209,18 @@ export const partners = [
   },
 ];
 
+/* What customers have actually said. `machine` is the slug of the range the
+   review is about, and the picture beside the quote is that range's own
+   photograph — so the image is never decoration, it is what was bought.
+   Nothing goes in this list that was not really said: these are published as
+   Review structured data, and an invented one is a fabricated record. */
 export const testimonials = [
   {
     quote:
       'They helped me choose the right power tiller and answered all my questions — even after I bought it.',
     name: 'Thiyagarajan',
     role: 'Tractor service provider',
+    machine: 'power-tiller',
   },
 ];
 
@@ -839,6 +844,46 @@ export const searchTerms = [
   'Quality Farm Equipment | தரமான பண்ணை உபகரணங்கள்',
   'Tractor Accessories Namakkal | டிராக்டர் துணைப் பொருட்கள் நாமக்கல்',
   'Agriculture Machinery Tamil Nadu | விவசாய இயந்திரங்கள் தமிழ்நாடு',
+  // Added after the blades page, the branch pages and the advice guides went
+  // up. Every term below is one the site can now actually answer — a term we
+  // have no page for would be a promise we do not keep. The towns come from
+  // the branch list, the models from the product pages, and the questions
+  // from the guides.
+  'Rotavator Blades Namakkal | ரோட்டாவேட்டர் கத்திகள் நாமக்கல்',
+  'Power Tiller Blades Namakkal | பவர் டில்லர் கத்திகள் நாமக்கல்',
+  'Bull Agro Blades Dealer | புல் அக்ரோ கத்திகள் விற்பனையாளர்',
+  'Star Italy Rotavator Blades | ஸ்டார் இட்டலி ரோட்டாவேட்டர் கத்திகள்',
+  'L Type Rotavator Blade | L வகை ரோட்டாவேட்டர் கத்தி',
+  'C Type Rotavator Blade | C வகை ரோட்டாவேட்டர் கத்தி',
+  'Weeder Blade Namakkal | களை எடுக்கும் கத்தி நாமக்கல்',
+  'Rotavator Blade Hole Size | ரோட்டாவேட்டர் கத்தி துளை அளவு',
+  'VST Shakti 130 DI | VST சக்தி 130 DI',
+  'VST Shakti 165 DI Dealer | VST சக்தி 165 DI விற்பனையாளர்',
+  'VST 95 DI Ignito | VST 95 DI இக்னிட்டோ',
+  'VST Kisan Power Tiller | VST கிசான் பவர் டில்லர்',
+  'Power Tiller Paramathi Velur | பவர் டில்லர் பரமத்தி வேலூர்',
+  'Tractor Implements Kulithalai | டிராக்டர் உபகரணங்கள் குளித்தலை',
+  'Farm Machinery Thuraiyur | விவசாய இயந்திரங்கள் துறையூர்',
+  'Tractor Spares Manapaarai | டிராக்டர் உதிரிபாகங்கள் மணப்பாறை',
+  'Power Tiller Myalampatti | பவர் டில்லர் மயிலாம்பட்டி',
+  'Farm Machinery Subsidy Tamil Nadu | விவசாய இயந்திர மானியம் தமிழ்நாடு',
+  'Power Tiller Subsidy Application | பவர் டில்லர் மானிய விண்ணப்பம்',
+  'Subsidy Quotation For Implement | மானியத்திற்கான விலைப்புள்ளி',
+  'TNAGRISNET Machinery Subsidy | TNAGRISNET இயந்திர மானியம்',
+  'Power Tiller Service Namakkal | பவர் டில்லர் சேவை நாமக்கல்',
+  'Power Tiller Repair Trichy | பவர் டில்லர் பழுதுபார்ப்பு திருச்சி',
+  'Genuine VST Spare Parts | அசல் VST உதிரிபாகங்கள்',
+  'Which Power Tiller For My Land | என் நிலத்திற்கு எந்த பவர் டில்லர்',
+  'Which Rotavator For My Tractor | என் டிராக்டருக்கு எந்த ரோட்டாவேட்டர்',
+  'PTO 540 Or 1000 Difference | PTO 540 அல்லது 1000 வேறுபாடு',
+  'Power Tiller Or Rotavator | பவர் டில்லர் அல்லது ரோட்டாவேட்டர்',
+  'Round Baler For Paddy Straw | நெல் வைக்கோலுக்கு ரவுண்ட் பேலர்',
+  'Straw Baler Tamil Nadu | வைக்கோல் பேலர் தமிழ்நாடு',
+  'Tractor Water Tanker 5000 Litre | டிராக்டர் தண்ணீர் டேங்கர் 5000 லிட்டர்',
+  'Mulcher For Crop Residue | பயிர் கழிவுக்கு மல்ச்சர்',
+  'Chisel Plough Dealer Trichy | சிசல் கலப்பை விற்பனையாளர் திருச்சி',
+  'Castrol Tractor Oil Dealer | காஸ்ட்ரோல் டிராக்டர் ஆயில் விற்பனையாளர்',
+  'Servo Tractor Oil Namakkal | சர்வோ டிராக்டர் ஆயில் நாமக்கல்',
 ].map(pair);
 
 // ---------------------------------------------------------------------------

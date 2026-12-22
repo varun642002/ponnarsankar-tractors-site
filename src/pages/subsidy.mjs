@@ -1,4 +1,4 @@
-import { business, subsidy, products } from '../data.mjs';
+import { business, subsidy, products, guides } from '../data.mjs';
 import { esc, enquiryPanel, pageHead, shell } from '../layout.mjs';
 import { localBusiness, breadcrumbSchema } from '../components.mjs';
 
@@ -67,6 +67,29 @@ export function subsidyPage() {
         <a class="btn btn-glass" href="${business.whatsapp}" target="_blank" rel="noopener">Ask us for a quotation</a>
       </div>
     </div>
+  </div>
+</section>
+
+<section class="band band-soft" id="advice">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">Before you apply</p>
+        <h2>Work out which machine you are claiming for</h2>
+      </div>
+      <p class="lede">A claim names one machine, so the size has to be right before the
+      application goes in. These are the questions we answer at the counter, written down.
+      Every figure in them is one we publish on a product page.</p>
+    </div>
+    <div class="guide-grid">${guides
+      .map(
+        (g) => `<article class="guide-card glass">
+      <h3><a href="guides/${g.slug}.html">${esc(g.title)}</a></h3>
+      <p>${esc(g.lede)}</p>
+      <p class="guide-meta">${g.sections.length} parts &middot; Read in a few minutes</p>
+    </article>`,
+      )
+      .join('\n')}</div>
   </div>
 </section>
 

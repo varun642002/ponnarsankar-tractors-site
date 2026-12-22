@@ -243,40 +243,81 @@ export const partnerCards = `<div class="partners">${partners
   )
   .join('\n')}</div>`;
 
-export const quoteBlock = `<div class="quote-panel glass">
-  <p class="eyebrow">From a customer</p>
-  ${testimonials
-    .map(
-      (t) => `<blockquote>&ldquo;${esc(t.quote)}&rdquo;</blockquote>
-  <footer><b>${esc(t.name)}</b>${esc(t.role)}</footer>`,
-    )
-    .join('\n')}
-</div>`;
+/* Customers, one at a time. The left of the old panel was empty, so each
+   review now shows the machine it is about — the picture comes from that
+   range's own entry, so it cannot show a baler beside a word about a tiller.
+ *
+ * With one review it renders as a plain panel: no arrows, no dots, no timer.
+ * A carousel of one is a control that does nothing, and announcing "1 of 1"
+ * to a screen reader is noise. The controls appear from the second review.
+ */
+const voiceCard = (t, i) => {
+  const range = products.find((p) => p.slug === t.machine);
+  return `<li class="voice" id="voice-${i}" role="group" aria-roledescription="review"
+  aria-label="Review ${i + 1} of ${testimonials.length}"${i ? ' hidden' : ''}>
+  ${
+    range
+      ? `<div class="voice-pic">${img(range.image, {
+          alt: `${range.name} — the range this review is about`,
+          sizes: '(max-width:760px) 92vw, 300px',
+        })}<span class="voice-tag">${esc(range.name)}</span></div>`
+      : ''
+  }
+  <div class="voice-text">
+    <blockquote>&ldquo;${esc(t.quote)}&rdquo;</blockquote>
+    <footer><b>${esc(t.name)}</b>${esc(t.role)}</footer>
+  </div>
+</li>`;
+};
 
-// The makers, as a compact list: mark, name, standing and what they build.
-export const distributorList = `<ul class="dists">${brandGroups
-  .map(
-    (b) => `<li class="dist">
-  <span class="dist-mark">${
-    b.logo
-      ? b.logo.endsWith('.svg')
-        ? svgLogo(b.logo, '', 48, b.logoOnDark)
-        : img(b.logo, { alt: '', sizes: SIZES.logo })
-      : `<span class="dist-type">${esc(b.maker.split(' ')[0])}</span>`
-  }</span>
-  <span class="dist-text">
-    <b>${esc(b.maker.replace(' Engineering', '').replace(' Manufacturing', ''))}</b>
-    <span>${esc(b.standing)} &middot; ${b.ranges.map((p) => esc(p.name)).join(', ')}</span>
-  </span>
-</li>`,
-  )
-  .join('\n')}</ul>`;
+const many = testimonials.length > 1;
+
+export const quoteBlock = `<div class="voices glass${many ? ' voices-many' : ''}" id="voices">
+  <div class="voices-head">
+    <p class="eyebrow">${many ? `What ${testimonials.length} customers told us` : 'From a customer'}</p>
+    ${
+      many
+        ? `<div class="voices-nav">
+      <button class="round" id="voice-prev" type="button" aria-label="Previous review">&larr;</button>
+      <button class="round" id="voice-pause" type="button" aria-pressed="false" aria-label="Pause the reviews">&#10073;&#10073;</button>
+      <button class="round" id="voice-next" type="button" aria-label="Next review">&rarr;</button>
+    </div>`
+        : ''
+    }
+  </div>
+  <ul class="voice-list">${testimonials.map(voiceCard).join('\n')}</ul>
+  ${
+    many
+      ? `<div class="voice-dots" id="voice-dots" role="tablist" aria-label="Choose a review">${testimonials
+          .map(
+            (t, i) =>
+              `<button class="voice-dot" type="button" role="tab" data-go="${i}"
+        aria-selected="${i === 0}" aria-controls="voice-${i}" aria-label="Review ${i + 1}: ${esc(
+          t.name,
+        )}"></button>`,
+          )
+          .join('')}</div>
+  <p class="sr-only" id="voice-status" role="status" aria-live="polite"></p>`
+      : ''
+  }
+</div>`;
 
 // "Brands we deal in": the same three as a quiet strip. A maker with no logo
 // file is set in our own display face rather than given a picture of someone
 // else's mark taken off the web.
 export const brandStrip = `<div class="strip">
-  <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[...brandGroups.map((b) => ({ name: b.maker, logo: b.logo, logoOnDark: b.logoOnDark })), ...tradeBrands]
+  <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[
+    ...brandGroups.map((b) => ({
+      name: b.maker,
+      logo: b.logo,
+      logoOnDark: b.logoOnDark,
+      // what we are to that maker, where we are anything to them. The four
+      // cards that used to say this are gone; a word on the tile is enough,
+      // and it sits where the reader is already looking at the mark.
+      standing: b.standing,
+    })),
+    ...tradeBrands,
+  ]
     .map(
       (b) => `<li>${
         b.logo
@@ -284,7 +325,7 @@ export const brandStrip = `<div class="strip">
             ? svgLogo(b.logo, esc(b.name), 48, b.logoOnDark)
             : img(b.logo, { alt: esc(b.name), sizes: SIZES.logo })
           : `<span class="strip-type">${esc(b.name)}</span>`
-      }</li>`,
+      }${b.standing ? `<span class="strip-standing">${esc(b.standing)}</span>` : ''}</li>`,
     )
     .join('')}</ul>
 </div>`;
