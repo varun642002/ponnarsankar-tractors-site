@@ -102,9 +102,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     padding-right:max(84px,env(safe-area-inset-right,0px));
   }
 }
-.band{padding-block:clamp(52px,7vw,100px)}
+.band{padding-block:clamp(34px,4.4vw,64px)}
 /* the stat row already supplies the space above, so keep this top padding small */
-.band-tight{padding-block:clamp(14px,1.6vw,20px) clamp(34px,4.5vw,58px)}
+.band-tight{padding-block:clamp(12px,1.4vw,18px) clamp(22px,2.8vw,36px)}
 
 /* A dark slab part way down, so the page is not one long pale stretch. It
    redefines the tokens rather than restyling each child, so anything dropped
@@ -120,12 +120,17 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   --amber:var(--fill);
 }
 /* the slab keeps its own breathing room, and hands it back to what follows */
-.band + .band.band-dark,.band-dark + .band{padding-top:clamp(52px,7vw,100px)}
+.band + .band.band-dark,.band-dark + .band{padding-top:clamp(20px,2.4vw,34px)}
 section[id]{scroll-margin-top:100px}
 /* consecutive bands share one gap: the first keeps its top padding, the rest drop it */
 .band + .band,.band-tight + .band{padding-top:0}
+/* two tight bands in a row (the brand marks above the four promises) were
+   paying both the first one's bottom padding and the second one's top, which
+   read as a hole between them. They sit together now. */
+.band-tight + .band-tight{padding-top:0}
+.band-tight:has(+ .band-tight){padding-bottom:clamp(10px,1.2vw,16px)}
 /* the page header carries its own bottom padding, so the first band needs less on top */
-.page-head + .band{padding-top:clamp(28px,3.4vw,44px)}
+.page-head + .band{padding-top:clamp(22px,2.4vw,32px)}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 
@@ -448,8 +453,8 @@ img{
 .crumbs span{color:var(--amber-bright);padding:6px 4px}
 
 /* ---------- section heads ---------- */
-.sec-head{display:grid;gap:14px;margin-bottom:34px}
-@media (min-width:900px){.sec-head{grid-template-columns:1.1fr .9fr;align-items:end;gap:40px}}
+.sec-head{display:grid;gap:12px;margin-bottom:24px}
+@media (min-width:900px){.sec-head{grid-template-columns:1.1fr .9fr;align-items:end;gap:36px}}
 .sec-head h2{font-size:clamp(32px,4.6vw,50px)}
 .sec-head .lede{margin-top:0}
 
@@ -1171,14 +1176,18 @@ main:focus{outline:none}
 .strip-scroll{
   flex:1;min-width:0;
   overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  /* The scrollbar rules used to name .strip-items, which stopped being the
+     scrolling element, so the row drew the platform's full-width bar under the
+     marks. The bar is hidden on the element that actually scrolls; the row is
+     still reachable by keyboard, which is what the region and tabindex are for. */
+  scrollbar-width:none;-ms-overflow-style:none;
 }
+.strip-scroll::-webkit-scrollbar{display:none}
+.strip-scroll:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 .strip-items{
-  list-style:none;margin:0;padding:4px 2px 12px;display:flex;gap:12px;min-width:0;
+  list-style:none;margin:0;padding:4px 2px;display:flex;gap:12px;min-width:0;
 }
 .strip-items > li{flex:none;scroll-snap-align:start}
-.strip-items::-webkit-scrollbar{height:6px}
-.strip-items::-webkit-scrollbar-thumb{background:rgba(3,97,70,.28);border-radius:99px}
-.strip-items:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
 /* The tiles carry the makers' marks, which is the one place on the page where
    a visitor checks we sell what they came for. At 66px tall with a 38px cap on
    the mark inside, a logo read as a smudge on a phone. The tile is taller and
