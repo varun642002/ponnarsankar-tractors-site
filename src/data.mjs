@@ -6,6 +6,14 @@ export const business = {
   name: 'Ponnar Sankar Tractors',
   tagline: 'Since 1988',
   since: 1988,
+  // The home page leads on the length of the trading record rather than the
+  // year, which asks the reader to do the arithmetic. Rounded down to the
+  // decade so the claim is always true and never needs editing: 1988 reads as
+  // "30+" today and becomes "40+" on its own in 2028.
+  get decadesTrading() {
+    const years = new Date().getFullYear() - this.since;
+    return `${Math.floor(years / 10) * 10}+ years`;
+  },
   phones: [
     { display: '+91 90423 50451', raw: '+919042350451' },
     { display: '+91 94434 24552', raw: '+919443424552' },
