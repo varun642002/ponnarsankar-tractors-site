@@ -30,8 +30,13 @@
   --fill:#FACC15;
   --fill-deep:#EAB308;
   --fill-ink:#111827;
-  --amber-glow:rgba(250,204,21,.2);
-  --green-glow:rgba(3,97,70,.18);
+  /* The three washes of light behind the page. They were .2 and .18, set
+     against the old green-tinted paper, where they were barely separable from
+     it. On the bright paper the amber one reads as a cream bar down the right
+     of the window — a band behind the social icons, not a glow. Cut to a
+     third, which keeps the page from looking flat without showing an edge. */
+  --amber-glow:rgba(250,204,21,.07);
+  --green-glow:rgba(3,97,70,.06);
 
   --glass:rgba(255,255,255,.76);
   --glass-strong:rgba(255,255,255,.9);
@@ -358,7 +363,14 @@ img{
 .slide{grid-area:1/1;position:relative;opacity:0;transition:opacity .6s ease;pointer-events:none}
 .slide.is-active{opacity:1;pointer-events:auto}
 .slide:only-child{opacity:1}
-.slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* The machine sits right of centre in all three of these photographs, and
+   object-fit:cover crops from the middle out. On a wide screen that is fine;
+   as the frame narrows it throws the machine off the edge and leaves the
+   banner showing bare field. The crop is pushed towards the machine instead,
+   hardest where the frame is narrowest. */
+.slide-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
+@media (max-width:1100px){.slide-img{object-position:70% center}}
+@media (max-width:760px){.slide-img{object-position:76% center}}
 /* the still frame drifts while it is on screen; nothing moves for anyone who
    has asked for less motion */
 @media (prefers-reduced-motion: no-preference){
@@ -828,8 +840,10 @@ main:focus{outline:none}
 /* justify-items:end keeps every pill the width of its own contents. Without
    it the grid column takes the width of the widest one, so opening a single
    name would stretch all six. */
+/* Down at the bottom right, not floating in the middle of the window, where
+   it sat across whatever was being read. */
 .social-rail{
-  position:fixed;z-index:34;right:14px;top:50%;transform:translateY(-50%);
+  position:fixed;z-index:34;right:14px;bottom:18px;
   display:none;grid-auto-flow:row;justify-items:end;gap:7px;
 }
 @media (min-width:1300px){.social-rail{display:grid}}
