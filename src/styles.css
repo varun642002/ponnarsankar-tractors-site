@@ -10,8 +10,14 @@
 /* Layout: ambient field-light backdrop -> floating glass header pill -> frosted
    content panels -> glass social rail. Every repeated element is a pill. */
 :root{
-  --paper:#F0F9F4;
-  --paper-2:#DBF2E5;
+  /* Near white, with only a trace of the brand green left in it. It used to
+     be #F0F9F4, a pale green that read as dull rather than as a tint: against
+     the white cards sitting on it the page looked grey. The trace is kept so
+     the green bands and the cards still belong to the same page, but the
+     paper itself is now bright. --paper-2, the alternate band, is lightened
+     to match and still separates from --paper by a visible step. */
+  --paper:#FCFEFD;
+  --paper-2:#EBF7F1;
   --ink:#111827;
   --ink-soft:#374151;
   --line:rgba(2,78,56,.18);
