@@ -50,7 +50,9 @@ function intrinsic(name) {
   sizeCache.set(name, out);
   return out;
 }
-const VARIANT_WIDTHS = [480, 720, 960, 1440];
+// 1920 and 2560 exist for the full-bleed hero photographs only; optimize.py
+// writes them for nothing else, and the filter below simply finds none.
+const VARIANT_WIDTHS = [480, 720, 960, 1440, 1920, 2560];
 
 /**
  * An <img> offering the narrow variants optimize.py wrote, so a phone fetches a
@@ -67,7 +69,7 @@ const VARIANT_WIDTHS = [480, 720, 960, 1440];
  * ahead of a picture the visitor was waiting on. On a slow connection that was
  * sixteen seconds to first paint against three on every other page.
  */
-export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eager = false, defer = false } = {}) {
+export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eager = false, defer = false, style = '' } = {}) {
   const m = /^assets\/(.+)\.(?:webp|jpe?g|png)$/i.exec(src);
   const widths = m ? VARIANT_WIDTHS.filter((w) => assetFiles.has(`${m[1]}-${w}.webp`)) : [];
   const url = (w) => `${prefix}assets/${m[1]}-${w}.webp`;
@@ -81,6 +83,8 @@ export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eag
   return [
     '<img',
     cls ? `class="${cls}"` : '',
+    // one picture's own crop, where a stylesheet rule would have to guess
+    style ? `style="${style}"` : '',
     defer ? `data-src="${fallback}"` : `src="${fallback}"`,
     // the box is reserved either way, so nothing jumps when the picture lands
     measured ? `width="${measured.w}" height="${measured.h}"` : '',

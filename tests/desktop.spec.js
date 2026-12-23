@@ -1439,3 +1439,30 @@ test('the head preloads one font, and it is the display face', async ({ page }) 
   );
   expect(blocking, 'something new is blocking the first paint').toEqual(['styles.css']);
 });
+
+test('a wide screen gets a wide hero, and the picture never moves', async ({ page }) => {
+  await page.setViewportSize({ width: 1800, height: 900 });
+  await page.goto('/index.html');
+
+  const hero = page.locator('.slide.is-active .slide-img');
+  // The hero runs the full width of the window. At 1800px the 1440 file is
+  // being stretched, which is what made these photographs look soft; the
+  // wider steps exist for exactly this and must actually be offered.
+  await expect
+    .poll(() => hero.evaluate((i) => i.currentSrc), { message: 'hero should take a wide variant' })
+    .toMatch(/-(1920|2560)\.webp$/);
+
+  // No drift. A scaled image is a resampled one, so motion here costs the
+  // sharpness the wide variant was fetched for.
+  const motion = await hero.evaluate((i) => {
+    const cs = getComputedStyle(i);
+    return { name: cs.animationName, transform: cs.transform };
+  });
+  expect(motion.name, 'the hero photograph must not animate').toBe('none');
+  expect(['none', 'matrix(1, 0, 0, 1, 0, 0)']).toContain(motion.transform);
+
+  // Each slide crops to its own subject rather than to the middle of the file.
+  const positions = await page.locator('.slide-img').evaluateAll(
+    (imgs) => imgs.map((i) => getComputedStyle(i).objectPosition));
+  expect(new Set(positions).size, 'every slide uses the same crop').toBeGreaterThan(1);
+});

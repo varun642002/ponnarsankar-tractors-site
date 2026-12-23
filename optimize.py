@@ -17,7 +17,24 @@ from pathlib import Path
 from PIL import Image
 
 WIDTHS = (480, 720, 960, 1440)
+
+# The hero photographs run the full width of the window, so on a large or a
+# high-density screen 1440 is drawn stretched and reads as soft — which is
+# exactly what it looked like. They alone get the wider steps. Nothing else on
+# the site is ever drawn above about 300px, so giving these widths to every
+# asset would only add megabytes nobody fetches.
+WIDE = (1920, 2560)
+WIDE_PREFIXES = ("hero-",)
+
 QUALITY = 72
+
+# The heroes are compressed harder than everything else. Two thirds of a hero
+# is under a scrim that is all but opaque, and none of it is a machine anybody
+# is studying before buying — that is what the product photographs are for, and
+# they keep the higher setting. At banner scale the difference is not visible;
+# in bytes it is the difference between a phone fetching 256KB of backdrop and
+# fetching 96KB of it.
+HERO_QUALITY = 60
 
 # One quality for everything. A lower setting for the gallery thumbnails did
 # save bytes, but the difference was visible on the machines people are
@@ -42,7 +59,7 @@ def is_variant(path: Path) -> bool:
     if "-" not in stem or path.suffix.lower() != ".webp":
         return False
     tail = stem.rsplit("-", 1)[-1]
-    return tail.isdigit() and int(tail) in WIDTHS
+    return tail.isdigit() and int(tail) in WIDTHS + WIDE
 
 
 def main() -> None:
@@ -59,7 +76,11 @@ def main() -> None:
             im = im.convert("RGBA" if im.mode in ("RGBA", "LA", "P") else "RGB")
             original_width = im.width
 
-            for width in WIDTHS:
+            wanted = WIDTHS
+            if src.stem.startswith(WIDE_PREFIXES):
+                wanted = WIDTHS + WIDE
+
+            for width in wanted:
                 # Skip a variant that is barely smaller than the source. A
                 # 320 copy of a 343px photograph saves nothing, re-compresses
                 # an already-lossy file, and — because build.mjs drops any
@@ -72,8 +93,9 @@ def main() -> None:
 
                 out = src.with_name(f"{src.stem}-{width}.webp")
                 height = round(im.height * width / original_width)
+                quality = HERO_QUALITY if src.stem.startswith(WIDE_PREFIXES) else QUALITY
                 im.resize((width, height), Image.LANCZOS).save(
-                    out, "WEBP", quality=QUALITY, method=6
+                    out, "WEBP", quality=quality, method=6
                 )
                 made += 1
                 if width == 960 or (width == 480 and original_width <= 960):

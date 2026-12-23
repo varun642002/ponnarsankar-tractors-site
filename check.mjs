@@ -186,10 +186,19 @@ if (!home) {
 // the largest legitimate variant is around 150KB; a source slipping through
 // would be 250KB and up
 const MAX_ASSET_KB = 200;
+/* The hero photographs are the one exception, and only at the widths that
+   exist for them alone. They are drawn across the whole window rather than at
+   300px, so the wide steps are genuinely larger files — and they go only to a
+   screen wide or dense enough to use them. The ceiling is still low enough to
+   catch what this check is really for: a hero SOURCE slipping through, which
+   is 1.5MB and up. */
+const MAX_HERO_KB = 600;
+const heroVariant = /assets[\\/]hero-[^\\/]+-(?:1440|1920|2560)\.webp$/i;
 const heavy = [];
 for (const file of files.filter((f) => /assets[\\/][^\\/]+\.(webp|jpe?g|png)$/i.test(f))) {
   const { size } = await stat(file);
-  if (size > MAX_ASSET_KB * 1024) heavy.push(`${relative(dist, file)} ${Math.round(size / 1024)}KB`);
+  const limit = heroVariant.test(file) ? MAX_HERO_KB : MAX_ASSET_KB;
+  if (size > limit * 1024) heavy.push(`${relative(dist, file)} ${Math.round(size / 1024)}KB`);
 }
 if (heavy.length) fail('assets', `files over ${MAX_ASSET_KB}KB shipped: ${heavy.join(', ')}`);
 

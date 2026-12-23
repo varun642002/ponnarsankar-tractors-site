@@ -29,7 +29,7 @@ export function home(mode) {
       // keyboard user tabbed into a slide nobody can see and pressed links
       // they could not read. inert takes them out of the tab order too.
       (s, i) => `<article class="slide${i === 0 ? ' is-active' : ''}" aria-hidden="${i !== 0}"${i ? ' inert' : ''}>
-  ${img(s.image, { cls: 'slide-img', sizes: SIZES.full, eager: i === 0, defer: i !== 0 })}
+  ${img(s.image, { cls: 'slide-img', sizes: SIZES.full, eager: i === 0, defer: i !== 0, style: `object-position:${s.focus}` })}
   <div class="wrap slide-inner">
     <div class="slide-copy">
       <p class="eyebrow">Since ${business.since} &middot; ${esc(districts[0])}'s farm machinery dealer</p>

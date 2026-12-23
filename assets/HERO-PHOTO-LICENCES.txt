@@ -1,0 +1,43 @@
+The three hero photographs
+==========================
+
+All three are from Unsplash, under the Unsplash Licence, which allows
+commercial use with no permission, no payment and no attribution required:
+
+    https://unsplash.com/license
+
+Attribution is not required and so is not printed on the site, but the source
+of each is recorded here so the next person can check it, replace it, or prove
+where it came from.
+
+  assets/hero-baler.webp
+    Round straw bales in a paddy field
+    https://unsplash.com/photos/round-hay-bales-scattered-across-a-green-field-with-trees
+    source id: photo-1785879013514-09a6881199aa   (4928 x 3264)
+
+  assets/hero-tiller.webp
+    A farmer working a flooded paddy with a two-wheel power tiller
+    https://unsplash.com/photos/farmer-tilling-a-flooded-rice-paddy-with-a-machine
+    source id: photo-1764322935930-2cc7791a0103   (6000 x 4000)
+
+  assets/hero-cultivator.webp
+    Freshly ploughed red earth in evening light
+    https://unsplash.com/photos/brown-field-with-green-grass-during-daytime
+    source id: photo-1606758297501-92b9786ba83f   (3888 x 2592)
+
+Each was downsized to 3200px wide as the master kept in this repository; the
+masters are not shipped, because optimize.py writes the variants the site
+actually serves and build.mjs then drops any source that has one.
+
+Why these three and not better-looking ones
+-------------------------------------------
+
+Several sharper, more dramatic photographs were rejected on purpose, because
+the machine in them was badged: a Kuhn baler, a Krone baler, a Claas baler, a
+John Deere tractor, a Mahindra tractor. Every one of those is a competitor of
+VST Shakti or of Gomadhi, and this is their authorised dealer's own banner. A
+farmer in Namakkal knows what a Mahindra bonnet looks like, and putting one at
+the top of this site would tell him something untrue about what is sold here.
+
+So the rule for replacing any of these: no identifiable maker's badge on a
+machine, unless it is a maker this business actually sells.

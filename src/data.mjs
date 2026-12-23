@@ -117,6 +117,11 @@ export const badges = [
 export const carousel = [
   {
     image: 'assets/hero-baler.webp',
+    /* Where to hold the picture as the frame narrows. object-fit:cover crops
+       from the middle unless told otherwise, and one rule cannot serve three
+       photographs: this one has an out-of-focus bale in the near foreground
+       that reads as a smudge if the crop drifts down into it. */
+    focus: '52% 34%',
     eyebrow: 'Gomadhi round balers',
     title: 'Harvest more, <em>waste less</em>',
     body: 'High-capacity round balers that turn paddy straw and silage into compact bales you can handle, store and sell.',
@@ -124,6 +129,8 @@ export const carousel = [
   },
   {
     image: 'assets/hero-tiller.webp',
+    // the tiller and the man on it sit right of centre, just above the waterline
+    focus: '58% 46%',
     eyebrow: 'VST Shakti power tillers',
     title: 'The right machine <em>for the field</em>',
     body: `Four VST Shakti models, demonstrated on your own land before you buy and serviced from ${branchWord} branches across Tamil Nadu.`,
@@ -131,6 +138,8 @@ export const carousel = [
   },
   {
     image: 'assets/hero-cultivator.webp',
+    // the furrows run to a horizon near the top; holding low keeps the soil
+    focus: '50% 58%',
     eyebrow: 'Tillage implements',
     title: 'Ready to sow <em>in one pass</em>',
     body: 'Rotavators, chisel ploughs, ridgers and cultivators built for the hard red soils of Namakkal, Trichy and Karur.',
