@@ -57,7 +57,17 @@ const VARIANT_WIDTHS = [480, 720, 960, 1440];
  * 480px file rather than the 4600px source. Falls back to the original for the
  * few images already small enough to have no variants.
  */
-export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eager = false } = {}) {
+/* `defer` writes the picture into data-src / data-srcset instead of src and
+   srcset, so the browser does not fetch it and a script decides when it does.
+ *
+ * loading="lazy" could not do this job. The hero's three slides are stacked in
+ * one grid cell at the top of the page and hidden with opacity, so every one
+ * of them is inside the viewport as far as the loader is concerned, and all
+ * three were downloaded before the first could paint — 198KB of pictures
+ * ahead of a picture the visitor was waiting on. On a slow connection that was
+ * sixteen seconds to first paint against three on every other page.
+ */
+export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eager = false, defer = false } = {}) {
   const m = /^assets\/(.+)\.(?:webp|jpe?g|png)$/i.exec(src);
   const widths = m ? VARIANT_WIDTHS.filter((w) => assetFiles.has(`${m[1]}-${w}.webp`)) : [];
   const url = (w) => `${prefix}assets/${m[1]}-${w}.webp`;
@@ -66,12 +76,15 @@ export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eag
   // the file actually served, so the box matches what arrives
   const measured = intrinsic(fallback.replace(/^.*assets\//, '')) ;
 
+  const set = widths.length ? widths.map((w) => `${url(w)} ${w}w`).join(', ') : '';
+
   return [
     '<img',
     cls ? `class="${cls}"` : '',
-    `src="${fallback}"`,
+    defer ? `data-src="${fallback}"` : `src="${fallback}"`,
+    // the box is reserved either way, so nothing jumps when the picture lands
     measured ? `width="${measured.w}" height="${measured.h}"` : '',
-    widths.length ? `srcset="${widths.map((w) => `${url(w)} ${w}w`).join(', ')}"` : '',
+    set ? `${defer ? 'data-srcset' : 'srcset'}="${set}"` : '',
     widths.length ? `sizes="${sizes}"` : '',
     `alt="${alt}"`,
     eager ? 'fetchpriority="high"' : 'loading="lazy"',

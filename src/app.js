@@ -93,8 +93,36 @@
     // stopped from the start.
     var paused = reduced;
 
+    /* Slides after the first ship with their picture in data-src, so that the
+       browser does not spend the visitor's connection on three photographs
+       when only one is on screen. This puts the picture back the moment a
+       slide is wanted, and then warms the one after it, so moving on never
+       lands on an empty frame. */
+    var fillSlide = function (i) {
+      var s = slides[i];
+      if (!s) return;
+      var im = s.querySelector('img[data-src]');
+      if (!im) return;
+      if (im.dataset.srcset) im.srcset = im.dataset.srcset;
+      im.src = im.dataset.src;
+      im.removeAttribute('data-src');
+      im.removeAttribute('data-srcset');
+    };
+
     var show = function (next, announce) {
       index = (next + slides.length) % slides.length;
+      fillSlide(index);
+      // The one after it is warmed so the change is instant — but only once
+      // the page has finished loading. On a slow connection the whole point
+      // of deferring was to keep the first picture's bytes to itself, and an
+      // idle callback can fire before load and take them back.
+      var warm = function () {
+        var after = function () { fillSlide((index + 1) % slides.length); };
+        if (window.requestIdleCallback) requestIdleCallback(after, { timeout: 3000 });
+        else setTimeout(after, 600);
+      };
+      if (document.readyState === 'complete') warm();
+      else window.addEventListener('load', warm, { once: true });
       slides.forEach(function (s, i) {
         s.classList.toggle('is-active', i === index);
         s.setAttribute('aria-hidden', String(i !== index));

@@ -9,7 +9,7 @@ export function home(mode) {
   const slides = carousel
     .map(
       (s, i) => `<article class="slide${i === 0 ? ' is-active' : ''}" aria-hidden="${i !== 0}">
-  ${img(s.image, { cls: 'slide-img', sizes: SIZES.full, eager: i === 0 })}
+  ${img(s.image, { cls: 'slide-img', sizes: SIZES.full, eager: i === 0, defer: i !== 0 })}
   <div class="wrap slide-inner">
     <p class="eyebrow">${esc(s.eyebrow)}</p>
     ${i === 0 ? '<h1>' : '<h2>'}${s.title}${i === 0 ? '</h1>' : '</h2>'}
