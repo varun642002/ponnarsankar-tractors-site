@@ -271,37 +271,31 @@ test('the active dot fills towards the next slide, and empties when stopped', as
   expect(await filled(), 'and it must stay empty').toBe(0);
 });
 
-test('each slide uncovers its photograph within its turn', async ({ page }) => {
+test('a slide shows its photograph from the first frame', async ({ page }) => {
   await page.goto('/index.html');
-  // Stop autoplay first. The cover clears at six seconds and the slide turns at
-  // seven, so against a moving carousel this test would be sampling a one
-  // second window and would fail on timing rather than on behaviour.
+  // The cover that used to lift away over six seconds is gone: a slide is not
+  // supposed to open on anything. Both halves are checked, because the easy
+  // mistake is to delete the animation and leave the cover sitting there at
+  // full opacity, which would hide the picture for good.
   await page.locator('#slide-pause').focus();
   await page.locator('#slide-pause').click();
-
-  const scrim = () =>
-    page.evaluate(() =>
-      Number(getComputedStyle(document.querySelector('.slide.is-active'), '::before').opacity));
-
-  // a fresh slide starts under the full cover. Read the animation rather than
-  // the opacity: by the time an assertion lands the lift is already under way.
   await page.locator('#slide-next').click();
-  const lift = await page.evaluate(() => {
+
+  const cover = await page.evaluate(() => {
     const cs = getComputedStyle(document.querySelector('.slide.is-active'), '::before');
-    return { name: cs.animationName, seconds: cs.animationDuration, fill: cs.animationFillMode };
+    return { name: cs.animationName, content: cs.content, opacity: Number(cs.opacity) };
   });
-  expect(lift.name, 'an arriving slide must run the lift').toBe('scrim-lift');
-  expect(lift.seconds, 'six seconds per photograph').toBe('6s');
-  expect(lift.fill, 'the photograph must stay uncovered at the end').toBe('both');
+  expect(cover.name, 'no slide may run an opening animation').toBe('none');
+  // with the rule gone the pseudo-element is not generated at all; if some
+  // later change brings one back, it must at least not cover the picture
+  if (cover.content !== 'none') expect(cover.opacity).toBe(0);
 
-  // and the photograph is clear before the 7s turn is up
-  await expect.poll(scrim, { timeout: 9000, message: 'cover should lift' }).toBe(0);
-
-  // the headline still has something dark to sit on afterwards
+  // the headline still has something dark to sit on
   const left = await page.evaluate(
     () => getComputedStyle(document.querySelector('.slide.is-active'), '::after').backgroundImage);
   expect(left, 'a permanent scrim must remain under the text').toContain('gradient');
 });
+
 
 test('phones are served small images, not the full-size sources', async ({ page }) => {
   await page.goto('/index.html');

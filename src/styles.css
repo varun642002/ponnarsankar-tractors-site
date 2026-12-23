@@ -359,23 +359,16 @@ img{
   .slide.is-active .slide-img{animation:slide-drift 16s ease-out both}
 }
 @keyframes slide-drift{from{transform:scale(1)}to{transform:scale(1.08)}}
-/* Two scrims over the photograph. The lower one is the old full cover and it
-   lifts away over six seconds, so each slide uncovers its own picture and then
-   holds it clear for a second before the next arrives. The upper one stays:
-   it keeps the left of the frame dark enough to read a white headline against,
-   and is gone by three-quarters of the way across. */
-.slide::before,.slide::after{content:"";position:absolute;inset:0;z-index:1}
+/* One scrim over the photograph. It keeps the left of the frame dark enough
+   to read a white headline against, and is gone by three-quarters of the way
+   across. There used to be a second, heavier one under it that lifted away
+   over six seconds; the picture is now clear from the first frame. */
 .slide::after{
+  content:"";position:absolute;inset:0;z-index:1;
   background:linear-gradient(104deg,
     rgba(1,32,23,.94) 0%,rgba(1,32,23,.78) 28%,
     rgba(2,78,56,.40) 52%,rgba(2,78,56,.08) 76%,rgba(2,78,56,0) 100%);
 }
-.slide::before{
-  opacity:0;
-  background:linear-gradient(104deg,rgba(1,32,23,.96) 6%,rgba(2,78,56,.88) 48%,rgba(2,78,56,.56) 100%);
-}
-.slide.is-active::before{animation:scrim-lift 6s ease-in-out both}
-@keyframes scrim-lift{from{opacity:1}to{opacity:0}}
 /* On a phone the words run the full width, so the scrim has to as well. */
 @media (max-width:760px){
   .slide::after{
@@ -796,12 +789,6 @@ main:focus{outline:none}
   .lightbox:not([hidden]){animation:fade-in .2s ease-out both}
   .lightbox:not([hidden]) img{animation:zoom-in .42s var(--spring) both}
 
-  /* The opening line arrives once, as the page loads. The carousel turning
-     later does not run it again — that was the part that wore thin. */
-  .slides > .slide:first-child .slide-inner > *{animation:hero-in .66s var(--settle) both}
-  .slides > .slide:first-child .slide-inner > :nth-child(2){animation-delay:.07s}
-  .slides > .slide:first-child .slide-inner > :nth-child(3){animation-delay:.14s}
-  .slides > .slide:first-child .slide-inner > :nth-child(4){animation-delay:.21s}
 
   .btn:hover::after{animation:sheen .72s ease-out}
   /* The field light behind the page drifts over three quarters of a minute.
@@ -814,7 +801,6 @@ main:focus{outline:none}
 @keyframes drawer-in{from{opacity:0;transform:translateX(26px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 @keyframes zoom-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
-@keyframes hero-in{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes drawer-item{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes sheen{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
 @keyframes pop{0%{transform:scale(1)}42%{transform:scale(1.14)}100%{transform:scale(1)}}
