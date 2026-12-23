@@ -94,11 +94,13 @@ export function img(src, { alt = '', cls = '', sizes = '100vw', prefix = '', eag
 
 /** Reused by the card grid and the product pages. */
 export const SIZES = {
-  // The full-bleed photographs sit under a near-opaque gradient with text over
-  // them, so a phone is deliberately told it needs fewer pixels than its 2x
-  // screen could show: softness no one can see, for a third of the bytes.
-  // Product photographs, where detail matters, are never under-served this way.
-  full: '(max-width:700px) 70vw, 100vw',
+  // A full-bleed photograph gets the pixels it is drawn at, and no fewer. A
+  // phone used to be told 70vw here, on the grounds that a near-opaque scrim
+  // covered the picture anyway and the softness was one nobody could see. That
+  // scrim is gone — the hero shows its photograph from the first frame — so
+  // the picture is now the thing being looked at and the discount was being
+  // taken against a reader who can see it.
+  full: '100vw',
   // Measured, and re-measured after the cards became a sideways rail. They are
   // a fixed width now, not a fraction of the viewport: 245px at 320, 300px at
   // its widest, 280px on a desktop. The old viewport formula still described

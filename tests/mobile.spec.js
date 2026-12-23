@@ -297,13 +297,18 @@ test('a slide shows its photograph from the first frame', async ({ page }) => {
 });
 
 
-test('phones are served small images, not the full-size sources', async ({ page }) => {
+test('phones are served a resized variant, never the original source', async ({ page }) => {
   await page.goto('/index.html');
-  // networkidle never settles here: the carousel keeps loading slides
+  // The hero runs full width, so this phone (412 CSS px at 3x) needs about
+  // 1236px and rightly takes the 1440 file. What must never happen is the
+  // unsized original going out — hero-baler.webp is 1536px and every byte
+  // over 1440 of it is one no phone can draw. Over-fetching in the other
+  // direction is caught by the three-times-density tests below, which hold
+  // every image on the page to twice the pixels it is drawn at.
   await expect
     .poll(() => page.evaluate(() => document.querySelector('.slide-img').currentSrc),
       { message: 'hero should come from a resized variant' })
-    .toMatch(/-(480|720|960)\.webp$/);
+    .toMatch(/-(480|720|960|1440)\.webp$/);
 });
 
 /* A `sizes` hint that overstates how wide an image is drawn makes the browser
