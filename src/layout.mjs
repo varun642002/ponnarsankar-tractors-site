@@ -108,12 +108,13 @@ export const SIZES = {
   // three times density asked for 1002px and so fetched the 1440 file — 43KB
   // for a card drawn at 284. One flat number is both truer and simpler.
   card: '300px',
+  // the review videos are portrait phone footage on a sideways rail
+  vreview: '232px',
   model: '(min-width:840px) 292px, calc(100vw - 92px)',
   // the job rows draw a small square beside the text, never more than 150px
   thumb: '150px',
   // Thumbnails are deliberately under-served: tapping one opens the lightbox,
   // which loads the largest variant, so the grid does not need full density.
-  gallery: '(min-width:700px) 33vw, 60vw',
   certificate: '(min-width:720px) 46vw, calc(100vw - 76px)',
   quote: '(min-width:900px) 30vw, 60vw',
   // the review picture is the same fixed shape as a card on a desktop and

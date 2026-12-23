@@ -1,6 +1,6 @@
-import { business, stats, whyUs, partners, gallery, branchWord } from '../data.mjs';
+import { business, stats, whyUs, partners, branchWord } from '../data.mjs';
 import { esc, pageHead, shell, img, SIZES } from '../layout.mjs';
-import { localBusiness, breadcrumbSchema } from '../components.mjs';
+import { localBusiness, breadcrumbSchema, videoReviewBlock } from '../components.mjs';
 
 export function about() {
   const body = `${pageHead(0, {
@@ -15,7 +15,7 @@ export function about() {
     <div class="sec-head">
       <div>
         <p class="eyebrow">Who we are</p>
-        <h2>Thirty-five years of the same advice: buy what suits your land</h2>
+        <h2>${business.yearsTrading} years of the same advice: buy what suits your land</h2>
       </div>
       <div>
         <p class="lede">Since 1988 we have sold premium power tillers, rotary tillers, round balers and a complete range of farm implements. With ${branchWord} branches we serve farmers of every scale — and our commitment runs past the sale, into spares, servicing and technical help that keeps the machine working.</p>
@@ -90,20 +90,16 @@ export function about() {
   </div>
 </section>
 
-<section class="band" id="gallery">
+<section class="band" id="films">
   <div class="wrap">
     <div class="sec-head">
       <div>
-        <p class="eyebrow">Recent handovers</p>
-        <h2>Machines going out to farmers across the districts</h2>
+        <p class="eyebrow">From our customers</p>
+        <h2>Farmers who bought here, in their own words</h2>
       </div>
-      <p class="lede">Every photograph here is a customer collecting a machine from one of our branches. Select any photo to see it full size.</p>
+      <p class="lede">Filmed at the branches, by us. Nothing is scripted and nothing is cut. Press one to play it; none of them downloads until you do.</p>
     </div>
-    <div class="gallery">${gallery
-      .map(
-        (g) => `<button type="button">${img(g.src, { alt: esc(g.alt), sizes: SIZES.gallery })}</button>`,
-      )
-      .join('\n')}</div>
+    ${videoReviewBlock}
   </div>
 </section>
 
@@ -114,18 +110,7 @@ export function about() {
   </div>
 </section>
 
-<!-- Last, so it does not sit between two sections and break .band + .band -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Gallery photo" hidden>
-  <div>
-    <img id="lightbox-img" src="" alt="">
-    <div class="lightbox-bar">
-      <button class="arrow" id="lightbox-prev" type="button" aria-label="Previous photo">&larr;</button>
-      <span class="lightbox-count" id="lightbox-count"></span>
-      <button class="arrow" id="lightbox-next" type="button" aria-label="Next photo">&rarr;</button>
-      <button class="arrow" id="lightbox-close" type="button" aria-label="Close gallery">&times;</button>
-    </div>
-  </div>
-</div>`;
+`;
 
   return shell({
     current: 'about',

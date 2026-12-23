@@ -197,17 +197,35 @@ test('the 404 is styled when served from a deep path', async ({ page }) => {
   await expect(page.locator('.link-row a').first()).toBeVisible();
 });
 
-test('the gallery lightbox opens and pages', async ({ page }) => {
+test('a customer film plays, and none is fetched before it is asked for', async ({ page }) => {
+  // Unique URLs, not request count: a video is fetched with range requests,
+  // so one film can legitimately be several requests, and how many depends on
+  // how fast it buffers. What matters is which films were fetched at all.
+  const videoRequests = new Set();
+  page.on('request', (r) => { if (r.url().endsWith('.mp4')) videoRequests.add(r.url()); });
+
   await page.goto('/about.html');
-  await page.locator('.gallery button').first().click();
+  const films = page.locator('.vreview-play');
+  await expect(films, 'the films replaced the photo gallery').toHaveCount(5);
+  // thirty megabytes sits behind these posters. Nothing may touch it until a
+  // visitor asks: the whole point of shipping a poster and a link.
+  expect([...videoRequests], 'no video may be fetched on page load').toEqual([]);
 
-  const lightbox = page.locator('#lightbox');
-  await expect(lightbox).toBeVisible();
-  await expect(page.locator('#lightbox-count')).toHaveText('1 / 12');
-  await expect(page.locator('#lightbox-img')).toHaveJSProperty('complete', true);
+  // without scripting the link still plays the file, so it must be a real href
+  await expect(films.first()).toHaveAttribute('href', /review-1\.mp4$/);
 
-  await page.locator('#lightbox-next').click();
-  await expect(page.locator('#lightbox-count')).toHaveText('2 / 12');
+  await films.first().click();
+  const player = page.locator('.vreview video');
+  await expect(player).toBeVisible();
+  // it is actually decoding, not merely present: a wrong codec would leave an
+  // element that never reports a size. One of the five arrived as HEVC, which
+  // this browser cannot decode, so this is the assertion that catches it.
+  await expect
+    .poll(() => player.evaluate((v) => v.videoWidth), { timeout: 15000 })
+    .toBeGreaterThan(0);
+  await expect.poll(() => player.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
+  expect([...videoRequests].map((u) => u.split('/').pop()), 'only the film that was pressed')
+    .toEqual(['review-1.mp4']);
 });
 
 test('fonts are self-hosted and each weight is its own shape', async ({ page }) => {

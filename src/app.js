@@ -225,55 +225,6 @@
       restore();
     }
   });
-
-  /* ---------- gallery lightbox ---------- */
-  var lightbox = document.getElementById('lightbox');
-  if (lightbox) {
-    var shots = Array.prototype.slice.call(document.querySelectorAll('.gallery button'));
-    var big = document.getElementById('lightbox-img');
-    var count = document.getElementById('lightbox-count');
-    var at = 0;
-    // The grid serves small thumbnails; full screen deserves the largest file
-    // the srcset offers.
-    var largest = function (img) {
-      var set = img.getAttribute('srcset');
-      if (!set) return img.getAttribute('src');
-      var last = set.split(',').pop().trim().split(/\s+/)[0];
-      return last || img.getAttribute('src');
-    };
-    var render = function () {
-      var img = shots[at].querySelector('img');
-      big.src = largest(img);
-      big.alt = img.getAttribute('alt');
-      count.textContent = (at + 1) + ' / ' + shots.length;
-    };
-    var open = function (i) {
-      at = i;
-      render();
-      lightbox.hidden = false;
-      document.getElementById('lightbox-close').focus();
-    };
-    var close = function () {
-      lightbox.hidden = true;
-      shots[at].focus();
-    };
-    shots.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
-    document.getElementById('lightbox-close').addEventListener('click', close);
-    document.getElementById('lightbox-prev').addEventListener('click', function () {
-      at = (at - 1 + shots.length) % shots.length; render();
-    });
-    document.getElementById('lightbox-next').addEventListener('click', function () {
-      at = (at + 1) % shots.length; render();
-    });
-    lightbox.addEventListener('click', function (e) { if (e.target === lightbox) close(); });
-    document.addEventListener('keydown', function (e) {
-      if (lightbox.hidden) return;
-      if (e.key === 'Escape') close();
-      if (e.key === 'ArrowLeft') { at = (at - 1 + shots.length) % shots.length; render(); }
-      if (e.key === 'ArrowRight') { at = (at + 1) % shots.length; render(); }
-    });
-  }
-
   /* ---------- enquiry form ---------- */
   // There is no server behind this. Rather than ask someone to copy text into
   // WhatsApp themselves, the form writes the message and opens a chat with the
@@ -359,6 +310,37 @@
       btn.replaceWith(frame);
     }, { once: true });
   }
+})();
+
+/* The customer films. Same facade as the channel videos above, for the same
+   reason: five of them is thirty megabytes, and nobody should pay for one
+   they did not ask to watch. The markup ships a link straight to the file,
+   so with no JavaScript pressing it plays the video in the browser's own
+   viewer rather than doing nothing; with JavaScript the link becomes an
+   inline player. playsinline keeps iPhones from taking the video fullscreen,
+   which on a rail of five would be jarring. */
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('a[data-video-file]'));
+  links.forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      var video = document.createElement('video');
+      video.src = link.getAttribute('data-video-file');
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      video.preload = 'auto';
+      /* Only one plays at a time: five people talking over each other is not
+         a review section. */
+      video.addEventListener('play', function () {
+        Array.prototype.forEach.call(document.querySelectorAll('video'), function (other) {
+          if (other !== video) other.pause();
+        });
+      });
+      link.parentNode.replaceChild(video, link);
+      video.focus();
+    }, { once: true });
+  });
 })();
 
 /* Customer reviews, shown one at a time. Its own scope, like the facade

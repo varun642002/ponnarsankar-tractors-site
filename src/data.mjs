@@ -10,6 +10,13 @@ export const business = {
   // year, which asks the reader to do the arithmetic. Rounded down to the
   // decade so the claim is always true and never needs editing: 1988 reads as
   // "30+" today and becomes "40+" on its own in 2028.
+  /* The exact count, for the places that state a number outright. Derived for
+     the same reason as the rounded one below: the About page said "35+" and
+     "Thirty-five years" while the home page said "30+", and none of the three
+     agreed with 1988 — it is 38 years. One number, counted. */
+  get yearsTrading() {
+    return new Date().getFullYear() - this.since;
+  },
   get decadesTrading() {
     const years = new Date().getFullYear() - this.since;
     return `${Math.floor(years / 10) * 10}+ years`;
@@ -94,7 +101,7 @@ export const nav = [
   // menu, the footer and the bottom rail still carry them. Dropping them from
   // the data outright would orphan branches.html and the gallery, which is the
   // last thing a business with five shops wants.
-  { label: 'Gallery', ta: 'படத்தொகுப்பு', href: 'about.html#gallery', topBar: false },
+  { label: 'Customer films', ta: 'வாடிக்கையாளர் காணொளிகள்', href: 'about.html#films', topBar: false },
   { label: 'Branches', ta: 'கிளைகள்', href: 'branches.html', topBar: false },
   { label: 'Subsidy', ta: 'மானியம்', href: 'subsidy.html' },
   { label: 'Contact', ta: 'தொடர்பு', href: 'contact.html' },
@@ -132,7 +139,7 @@ export const carousel = [
 ];
 
 export const stats = [
-  { value: '35+', label: 'Years in business' },
+  { value: `${business.yearsTrading}`, label: 'Years in business' },
   { value: String(branchCount), label: 'Branch locations' },
   { value: '8000+', label: 'Customers served' },
   { value: '50+', label: 'Product varieties' },
@@ -232,22 +239,26 @@ export const testimonials = [
   },
 ];
 
-// Written from the photographs themselves: every one is a handover, a customer
-// with the brochure beside the implement they have just taken delivery of.
-export const gallery = [
-  'A customer with the Gomadhi mulcher he has just bought, the tractor it mounts to behind him',
-  'A customer beside a new Gomadhi rotavator in the yard at the branch',
-  'A customer taking delivery of a Gomadhi rotavator under the workshop roof',
-  'A new Gomadhi rotavator hitched to the customer’s tractor outside the branch',
-  'A customer with a Gomadhi rotavator before it leaves the yard',
-  'A customer taking delivery of a Gomadhi mulcher at her farm, the tractor alongside',
-  'A customer with a new Gomadhi rotavator on the paved yard at the branch',
-  'A customer beside the Gomadhi rotavator he has just collected',
-  'A customer with a Gomadhi mulcher on the forecourt at the branch',
-  'Two customers with a Gomadhi mulcher mounted on their tractor',
-  'A customer with a Gomadhi mulcher fitted to a compact tractor',
-  'A customer and a member of the branch team with a new Gomadhi mulcher',
-].map((alt, i) => ({ src: `assets/gallery-${i + 1}.jpg`, alt }));
+/* Five video reviews the shop filmed, of real customers. Because they are
+   real and their faces are on screen, nothing about them is invented: no name
+   goes under a face until the business supplies it. Putting a made-up name on
+   a real person is a worse fabrication than a made-up quote, not a smaller
+   one, so `name` and `place` stay null until they are filled in, and the card
+   simply shows no name while they are.
+
+   All five were shot on a phone, so all five are portrait. The files came in
+   at 17-21MB each and one was HEVC, which Chrome and Firefox will not decode;
+   they are re-encoded to H.264 with the index at the front so playback can
+   start before the file has arrived. Nothing of a video is fetched until its
+   poster is pressed. */
+export const videoReviews = [63, 64, 72, 68, 37].map((seconds, i) => ({
+  src: `assets/review-${i + 1}.mp4`,
+  poster: `assets/review-${i + 1}-poster.webp`,
+  seconds,
+  name: null,
+  place: null,
+}));
+
 
 export const products = [
   {

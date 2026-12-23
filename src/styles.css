@@ -723,24 +723,6 @@ tr:last-child td{border-bottom:0}
 }
 
 /* ---------- gallery ---------- */
-.gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-.gallery button{
-  padding:8px;border-radius:var(--r-lg);cursor:pointer;border:1px solid var(--glass-edge);
-  background:var(--glass);display:block;overflow:hidden;
-  transition:transform .36s var(--spring),border-color .2s ease;
-}
-.gallery button:hover{transform:translateY(-6px) scale(1.02);border-color:var(--amber)}
-.gallery button:active{transform:translateY(-1px) scale(.97);transition-duration:.09s}
-.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r-md)}
-.lightbox{
-  position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;
-  background:rgba(1,26,18,.86);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-}
-.lightbox[hidden]{display:none}
-.lightbox img{max-width:min(1100px,92vw);max-height:82vh;border-radius:var(--r-lg);object-fit:contain}
-.lightbox .arrow{position:static;width:48px;height:48px}
-.lightbox-bar{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px}
-.lightbox-count{font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--on-field-soft)}
 
 /* ---------- forms ---------- */
 .panel-dark{border-radius:var(--r-lg);padding:clamp(26px,4vw,54px);color:var(--on-field)}
@@ -804,8 +786,6 @@ main:focus{outline:none}
   .drawer:not([hidden]) > :nth-child(12){animation-delay:286ms}
   .drawer:not([hidden]) > :nth-child(13){animation-delay:312ms}
   .drawer:not([hidden]) > :nth-child(14){animation-delay:338ms}
-  .lightbox:not([hidden]){animation:fade-in .2s ease-out both}
-  .lightbox:not([hidden]) img{animation:zoom-in .42s var(--spring) both}
 
 
   .btn:hover::after{animation:sheen .72s ease-out}
@@ -817,8 +797,6 @@ main:focus{outline:none}
 /* paper has no entrance */
 @media print{.slide-inner > *{animation:none!important}}
 @keyframes drawer-in{from{opacity:0;transform:translateX(26px) scale(.98)}to{opacity:1;transform:none}}
-@keyframes fade-in{from{opacity:0}to{opacity:1}}
-@keyframes zoom-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 @keyframes drawer-item{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
 @keyframes sheen{from{transform:translateX(-130%)}to{transform:translateX(130%)}}
 @keyframes pop{0%{transform:scale(1)}42%{transform:scale(1.14)}100%{transform:scale(1)}}
@@ -962,7 +940,7 @@ main:focus{outline:none}
   .soon span,.foot-bottom{font-size:12px}
   .num,.maker,.seal,.spec-pills dt,.field label,.foot h3,.seo-block > summary,
   .terms span,.terms span i,.plate dd,.badge span,.stat span,.crumbs,.note,
-  .on-request,.hours,.lightbox-count{font-size:12px}
+  .on-request,.hours{font-size:12px}
   .form-note{font-size:12.5px}
 }
 
@@ -1492,4 +1470,45 @@ main:focus{outline:none}
 .field-note{
   margin:8px 0 0;font-family:var(--mono);font-size:12px;line-height:1.5;
   color:var(--on-field-soft,#DBF2E5);opacity:.85;
+}
+
+/* ---------- customer films ---------- */
+/* Portrait, because every one was filmed on a phone held upright. A sideways
+   rail rather than a grid: five 9:16 cards stacked into a grid would push the
+   rest of the page a screen and a half down. */
+.vreviews{
+  display:flex;gap:14px;overflow-x:auto;overflow-y:visible;
+  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+  /* room for the cards' hover lift, which a clipped box would cut */
+  padding:6px 4px 14px;margin:-6px -4px -14px;scroll-padding-inline:4px;
+}
+.vreviews > .vreview{scroll-snap-align:start}
+.vreviews::-webkit-scrollbar{height:8px}
+.vreview{margin:0;flex:none;width:232px;min-width:0}
+.vreview-play{
+  position:relative;display:block;width:232px;aspect-ratio:9/16;
+  border-radius:var(--r-md);overflow:hidden;background:var(--field-deep);
+  border:1px solid var(--glass-dark-edge);
+  transition:transform .3s var(--spring),border-color .2s ease;
+}
+.vreview-play img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block}
+.vreview-play:hover{transform:translateY(-3px);border-color:var(--amber-bright)}
+/* the length, so nobody presses play on a minute they did not expect */
+.vreview-len{
+  position:absolute;right:8px;bottom:8px;z-index:2;
+  padding:3px 9px;border-radius:var(--r-pill);
+  background:rgba(1,36,26,.82);color:var(--on-field);
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+}
+.vreview figcaption{
+  margin-top:9px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--on-field-soft);
+}
+/* the player that replaces the poster on a click */
+.vreview video{
+  width:232px;aspect-ratio:9/16;display:block;background:#000;
+  border-radius:var(--r-md);border:1px solid var(--glass-dark-edge);
+}
+@media (max-width:520px){
+  .vreview,.vreview-play,.vreview video{width:min(68vw,250px)}
 }

@@ -1,6 +1,6 @@
 /** Fragments shared by more than one page. */
 import {
-  business, badges, support, partners, testimonials, products, branches, branchWord,
+  business, badges, support, partners, testimonials, videoReviews, products, branches, branchWord,
   productOfferings, useCases, useCaseCount, brandGroups, videos, waAbout,
   faqs,
 } from './data.mjs';
@@ -193,6 +193,25 @@ export const videoBlock = videos
 </div>`,
   )
   .join('\n');
+
+/* The customers, on film. Same idea as the channel videos above: the page
+   ships a poster and a button, and the player is built on the click — five
+   videos is thirty megabytes, and almost nobody presses play. Without
+   JavaScript the button is a plain link to the file, which still plays.
+   Portrait, because every one was filmed on a phone held upright. */
+export const videoReviewBlock = `<div class="vreviews" tabindex="0" role="region" aria-label="Customer films, scroll sideways">${videoReviews
+  .map(
+    (v, i) => `<figure class="vreview">
+  <a class="vreview-play" href="${v.src}" data-video-file="${v.src}"
+     aria-label="Play a customer's review, ${Math.round(v.seconds)} seconds long">
+    ${img(v.poster, { alt: '', sizes: SIZES.vreview })}
+    <span class="video-icon" aria-hidden="true"></span>
+    <span class="vreview-len">${Math.round(v.seconds)}s</span>
+  </a>
+  ${v.name ? `<figcaption>${esc(v.name)}${v.place ? ` &middot; ${esc(v.place)}` : ''}</figcaption>` : ''}
+</figure>`,
+  )
+  .join('\n')}</div>`;
 
 export const supportTiles = `<div class="tiles">${support
   .map(

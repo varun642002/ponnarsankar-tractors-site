@@ -41,7 +41,7 @@ const pages = [
     'Page',
     'machines equipment implements catalogue',
   ),
-  rec('About us', `The shop, the makers we carry and how we work`, 'about.html', 'Page', 'history story gallery photos'),
+  rec('About us', `The shop, the makers we carry and how we work`, 'about.html', 'Page', 'history story customer films reviews videos'),
   rec(
     'Branches',
     `All ${branches.length} branches with addresses and directions`,

@@ -5,7 +5,7 @@ import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs'
 import { icon } from '../icons.mjs';
 import {
   localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
-  useCaseCards, brandBlocks, videoBlock, faqSection, faqSchema,
+  useCaseCards, brandBlocks, videoBlock, videoReviewBlock, faqSection, faqSchema,
 } from '../components.mjs';
 
 export function home(mode) {
@@ -158,6 +158,19 @@ export function home(mode) {
 </section>
 
 <section class="band"><div class="wrap">${quoteBlock}</div></section>
+
+<section class="band band-dark" id="customer-films">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">On film</p>
+        <h2>Customers who bought here, <em>in their own words</em></h2>
+      </div>
+      <p class="lede">Filmed at the branches. Nothing is scripted and nothing is cut. None of them downloads until you press play.</p>
+    </div>
+    ${videoReviewBlock}
+  </div>
+</section>
 
 <section class="band" id="branches">
   <div class="wrap">

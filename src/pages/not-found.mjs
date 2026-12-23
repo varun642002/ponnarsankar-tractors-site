@@ -49,7 +49,7 @@ export function notFound(base) {
       <li><a class="pill-link" href="index.html">Home</a></li>
       <li><a class="pill-link" href="products.html">Products</a></li>
       <li><a class="pill-link" href="about.html">About</a></li>
-      <li><a class="pill-link" href="about.html#gallery">Gallery</a></li>
+      <li><a class="pill-link" href="about.html#films">Customer films</a></li>
       <li><a class="pill-link" href="branches.html">Branches</a></li>
       <li><a class="pill-link" href="contact.html">Contact</a></li>
     </ul>
