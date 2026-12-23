@@ -99,10 +99,13 @@ export const SIZES = {
   // screen could show: softness no one can see, for a third of the bytes.
   // Product photographs, where detail matters, are never under-served this way.
   full: '(max-width:700px) 70vw, 100vw',
-  // measured, not guessed: the card image is the viewport less the page gutter
-  // and the card's own padding, so the browser is not told to fetch more than
-  // it will draw
-  card: '(min-width:1200px) 350px, (min-width:700px) calc(50vw - 48px), calc(100vw - 56px)',
+  // Measured, and re-measured after the cards became a sideways rail. They are
+  // a fixed width now, not a fraction of the viewport: 245px at 320, 300px at
+  // its widest, 280px on a desktop. The old viewport formula still described
+  // the grid they used to be and claimed 334px on a 390px phone, which at
+  // three times density asked for 1002px and so fetched the 1440 file — 43KB
+  // for a card drawn at 284. One flat number is both truer and simpler.
+  card: '300px',
   model: '(min-width:840px) 292px, calc(100vw - 92px)',
   // the job rows draw a small square beside the text, never more than 150px
   thumb: '150px',
@@ -111,6 +114,9 @@ export const SIZES = {
   gallery: '(min-width:700px) 33vw, 60vw',
   certificate: '(min-width:720px) 46vw, calc(100vw - 76px)',
   quote: '(min-width:900px) 30vw, 60vw',
+  // the review picture is the same fixed shape as a card on a desktop and
+  // close to full width on a phone, measured at 312px and 300px
+  review: '(max-width:760px) calc(100vw - 78px), 300px',
   logo: '230px',
 };
 

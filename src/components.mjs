@@ -259,7 +259,7 @@ const voiceCard = (t, i) => {
     range
       ? `<div class="voice-pic">${img(range.image, {
           alt: `${range.name} — the range this review is about`,
-          sizes: '(max-width:760px) 92vw, 300px',
+          sizes: SIZES.review,
         })}<span class="voice-tag">${esc(range.name)}</span></div>`
       : ''
   }

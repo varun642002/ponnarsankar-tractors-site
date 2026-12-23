@@ -311,3 +311,80 @@ test('phones are served small images, not the full-size sources', async ({ page 
       { message: 'hero should come from a resized variant' })
     .toMatch(/-(480|720|960)\.webp$/);
 });
+
+/* A `sizes` hint that overstates how wide an image is drawn makes the browser
+ * fetch a bigger file than it can use, and nothing looks wrong — the picture
+ * is simply heavier than it needed to be. That is how the product cards ended
+ * up pulling the 1440px file, 43KB each, for a card drawn at 284, after they
+ * changed from a grid to a fixed-width rail and the old viewport formula was
+ * left describing the grid.
+ *
+ * So: no image may arrive with more than twice the pixels it draws. Twice,
+ * not once, because the variants are 480/720/960/1440 and the right file is
+ * often the next one up from exactly enough.
+ */
+/* Pinned to three times density, because that is the phone this is for and
+   because the waste only shows there: at two times, the old card hint asked
+   for 668px and got the 720 file, which is near enough to right. At three it
+   asked for 1002 and got 1440. */
+test.describe('at three times density', () => {
+  test.use({ deviceScaleFactor: 3 });
+
+for (const path of ['/index.html', '/products/power-tiller.html', '/products/blades.html']) {
+  test(`${path} does not fetch pixels it cannot draw`, async ({ page }) => {
+    await page.goto(path);
+    // bring everything in: this is about which file was chosen, not about when
+    await page.evaluate(() => {
+      for (const i of document.querySelectorAll('img[loading="lazy"]')) i.loading = 'eager';
+      for (const i of document.querySelectorAll('img[data-src]')) {
+        if (i.dataset.srcset) i.srcset = i.dataset.srcset;
+        i.src = i.dataset.src;
+      }
+    });
+    await page.waitForLoadState('networkidle');
+
+    const wasteful = await page.evaluate(() => {
+      const out = [];
+      const dpr = window.devicePixelRatio || 1;
+      for (const img of document.querySelectorAll('img[srcset]')) {
+        const drawn = img.getBoundingClientRect().width;
+        if (!drawn) continue;
+        // naturalWidth is no use here: with w descriptors the browser divides
+        // it by the density it worked out from `sizes`, so the 1440px file
+        // reported 334 — exactly the number the wrong hint had asked for, and
+        // so exactly the number that hides the mistake. The variants are named
+        // by their real width, so read it off the file that was chosen.
+        const picked = /-(\d+)\.webp$/.exec(img.currentSrc || '');
+        if (!picked) continue;
+        const file = Number(picked[1]);
+
+        // No threshold: the right file is the smallest variant that covers
+        // what is drawn, and any other answer means `sizes` is describing a
+        // layout the page no longer has. A threshold would have to be loose
+        // enough to let 1440-for-852 through, which is the bug.
+        const offered = [...(img.srcset || '').matchAll(/-(\d+)\.webp\s+\1w/g)]
+          .map((m) => Number(m[1]))
+          .sort((a, b) => a - b);
+        if (!offered.length) continue;
+        const needed = drawn * dpr;
+        const right = offered.find((w) => w >= needed) ?? offered[offered.length - 1];
+
+        // Only over-serving. Under-serving is a choice this site makes on
+        // purpose — the full-bleed photographs sit under a near-opaque
+        // gradient, so they are told to fetch fewer pixels than the screen
+        // could show, and SIZES says so. Fetching MORE than can be drawn is
+        // never on purpose.
+        if (file > right) {
+          out.push(
+            `${(img.currentSrc || '').split('/').pop()}: took ${file}px for ${Math.round(
+              drawn,
+            )}px drawn at ${dpr}x, when ${right}px covers it`,
+          );
+        }
+      }
+      return [...new Set(out)];
+    });
+    expect(wasteful, 'images fetched bigger than they are drawn').toEqual([]);
+  });
+}
+});
