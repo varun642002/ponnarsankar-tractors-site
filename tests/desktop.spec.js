@@ -1466,3 +1466,38 @@ test('a wide screen gets a wide hero, and the picture never moves', async ({ pag
     (imgs) => imgs.map((i) => getComputedStyle(i).objectPosition));
   expect(new Set(positions).size, 'every slide uses the same crop').toBeGreaterThan(1);
 });
+
+test('a jump to a section lands below the sticky header, not behind it', async ({ page }) => {
+  // The header is sticky, so a bare anchor jump puts the section's first line
+  // underneath it. This used to be covered by a hardcoded 100px, which was a
+  // guess at a height the header does not actually hold still: it grows with
+  // the viewport and again when the webfont lands, and whenever the guess came
+  // up short the eyebrow disappeared and the heading lost its top.
+  for (const width of [1887, 1440, 1100, 900]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/index.html?w=${width}#customer-films`);
+
+    const header = page.locator('.site-head');
+    await expect(header).toBeVisible();
+    const box = await header.boundingBox();
+
+    // the first thing in the section, which is what went missing
+    const eyebrow = page.locator('#customer-films .eyebrow');
+    const heading = page.locator('#customer-films h2');
+
+    await expect
+      .poll(async () => (await eyebrow.boundingBox()).y - (box.y + box.height),
+        { message: `at ${width}px the section heading sits under the header` })
+      .toBeGreaterThan(0);
+
+    const headingTop = (await heading.boundingBox()).y;
+    expect(headingTop, `at ${width}px the heading is clipped`).toBeGreaterThan(box.y + box.height);
+
+    // and the offset should be tracking the real header, not a constant
+    const measured = await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--head-h').trim());
+    expect(measured, 'the header height should be measured, not guessed').toMatch(/^\d+px$/);
+    expect(Math.abs(parseInt(measured, 10) - box.height), 'measured height is stale')
+      .toBeLessThanOrEqual(2);
+  }
+});

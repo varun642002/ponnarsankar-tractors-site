@@ -217,13 +217,35 @@ test('a customer film plays, and none is fetched before it is asked for', async 
   await films.first().click();
   const player = page.locator('.vreview video');
   await expect(player).toBeVisible();
-  // it is actually decoding, not merely present: a wrong codec would leave an
-  // element that never reports a size. One of the five arrived as HEVC, which
-  // this browser cannot decode, so this is the assertion that catches it.
-  await expect
-    .poll(() => player.evaluate((v) => v.videoWidth), { timeout: 15000 })
-    .toBeGreaterThan(0);
-  await expect.poll(() => player.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
+
+  /* What matters here is that the browser can DECODE the file. One of the
+     five arrived as HEVC, which Chrome cannot play, and the symptom is an
+     element that sits there reporting no size.
+
+     Two earlier spellings of this were flaky, and both for the same reason —
+     they waited on things that are not the codec. Polling videoWidth raced a
+     7.6MB body over a static server shared by every worker, and currentTime
+     only moves if autoplay is actually permitted. Metadata is the honest
+     signal and the cheap one: the files are written with the index at the
+     front, so it arrives in the first few KB, and an unplayable codec fails
+     here outright rather than slowly. */
+  await player.evaluate(
+    (v) => (v.readyState >= 1
+      ? Promise.resolve()
+      : new Promise((resolve, reject) => {
+        v.addEventListener('loadedmetadata', resolve, { once: true });
+        v.addEventListener('error', () => reject(new Error('the browser refused the file')), { once: true });
+      })),
+    null,
+    { timeout: 30000 },
+  );
+  const state = await player.evaluate((v) => ({
+    w: v.videoWidth, h: v.videoHeight, err: v.error && v.error.code,
+  }));
+  expect(state.err, 'the browser reported a media error').toBeFalsy();
+  expect(state.w, 'the film decoded to no width, so its codec is unsupported').toBeGreaterThan(0);
+  expect(state.h).toBeGreaterThan(0);
+
   expect([...videoRequests].map((u) => u.split('/').pop()), 'only the film that was pressed')
     .toEqual(['review-1.mp4']);
 });

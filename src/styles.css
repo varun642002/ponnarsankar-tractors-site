@@ -132,7 +132,19 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 }
 /* the slab keeps its own breathing room, and hands it back to what follows */
 .band + .band.band-dark,.band-dark + .band{padding-top:clamp(20px,2.4vw,34px)}
-section[id]{scroll-margin-top:100px}
+/* Where a jump to #something lands. The header is sticky, so without this the
+   browser scrolls the section's first pixel to the top of the window and the
+   header then sits on top of it — which is what hid the "On film" line and
+   sliced the top off the heading under it.
+
+   The 100px this used to be was a guess at the header's height, and the header
+   does not have one fixed height: it grows with the viewport and with the font
+   once it loads. Whenever the guess came up short the heading went back under
+   the bar. So app.js measures the header and writes it into --head-h, and the
+   figure below is only the fallback for the moment before that runs, or with
+   no JavaScript at all — deliberately generous, since landing a little low is
+   invisible and landing high hides the heading. */
+section[id]{scroll-margin-top:calc(var(--head-h, 112px) + 24px)}
 /* consecutive bands share one gap: the first keeps its top padding, the rest drop it */
 .band + .band,.band-tight + .band{padding-top:0}
 /* two tight bands in a row (the brand marks above the four promises) were

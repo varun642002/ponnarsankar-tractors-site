@@ -1,3 +1,20 @@
+/* Tell the stylesheet how tall the sticky header actually is, so a jump to a
+   #section lands below it rather than behind it. It is measured rather than
+   guessed because the header's height moves with the viewport width and again
+   when the webfont lands. */
+(function () {
+  var head = document.querySelector('.site-head');
+  if (!head) return;
+  var apply = function () {
+    document.documentElement.style.setProperty('--head-h', Math.round(head.getBoundingClientRect().height) + 'px');
+  };
+  apply();
+  if (window.ResizeObserver) new ResizeObserver(apply).observe(head);
+  else window.addEventListener('resize', apply);
+  /* the webfont can change the height after first paint */
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(apply);
+})();
+
 (function () {
   var root = document.documentElement;
   var stillness = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
