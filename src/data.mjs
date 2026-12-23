@@ -988,18 +988,6 @@ export const brandGroups = [...new Set(products.map((p) => p.maker))].map((maker
 // The districts the branches sit in, counted from the addresses rather than
 // listed by hand. Delivery and service run out of the nearest of them.
 
-/* Brands held on the shelf rather than ranges we sell machines from, so they
-   belong on the strip but not in the distributor list. The two oil marks are
-   Castrol's own logo file (public domain on Wikimedia, a trademark of its
-   owner). Servo has no logo file of its own, and the IndianOil mark is not
-   the Servo mark, so Servo is set in our own face like every other name we
-   hold no artwork for. */
-export const tradeBrands = [
-  { name: 'Castrol', note: 'Engine and transmission oils', logo: 'assets/castrol-logo.svg' },
-  { name: 'Servo', note: "IndianOil's lubricant range", logo: null },
-  { name: 'Star Italy', note: 'L-type rotavator blades', logo: null },
-];
-
 export const districts = [
   ...new Set(
     branches.map((b) =>
@@ -1390,3 +1378,19 @@ export const ticker = [
   { icon: 'map', text: `${branchCount} branches · ${districts.join(' · ')}` },
   { icon: 'seal', text: `Serving farmers since ${business.since}` },
 ];
+/* The three claims the hero leads with. They are pulled out of the ticker's
+   own list rather than typed again, so the first screen and the strip above
+   it can never end up making the claim in two different forms. Pulled by
+   text: if one is reworded in `ticker`, the build fails here rather than the
+   hero quietly dropping a line. */
+export const heroCredentials = [
+  'Authorised VST Shakti dealer',
+  'Certified Gomadhi partner',
+  'Genuine spares held at every branch',
+].map((want) => {
+  const fact = ticker.find((f) => f.text === want);
+  if (!fact) throw new Error(`heroCredentials: "${want}" is no longer one of the ticker's lines`);
+  return fact.text;
+});
+
+

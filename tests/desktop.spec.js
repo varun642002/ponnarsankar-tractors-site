@@ -352,34 +352,6 @@ test('the fact ticker loops without a seam and claims nothing it cannot back', a
   for (const d of ['Namakkal', 'Tiruchirapalli', 'Karur']) expect(line).toContain(d);
 });
 
-test('the brand strip covers every maker, once each', async ({ page }) => {
-  await page.goto('/index.html');
-  // The four distributor cards are gone; the strip is the only place a maker
-  // is named now, so it has to carry all of them and name none of them twice.
-  const makers = await page
-    .locator('.strip-items > li')
-    .evaluateAll((els) => els.map((li) => (li.querySelector('img')?.alt || li.textContent).trim()));
-  expect(new Set(makers).size, 'a maker is in the strip twice').toBe(makers.length);
-  expect(makers.length, 'one entry per maker we sell machines from').toBeGreaterThanOrEqual(6);
-
-  const slots = await page.evaluate(() =>
-    [...document.querySelectorAll('.strip-items > li')].map((li) => ({
-      img: !!li.querySelector('img'),
-      type: !!li.querySelector('.strip-type'),
-      label: (li.querySelector('img')?.alt || li.textContent).trim(),
-    })),
-  );
-  // every slot shows either a logo or a wordmark, never both and never neither
-  for (const s of slots) {
-    expect(s.img !== s.type, `${s.label}: a logo or a wordmark, not both`).toBe(true);
-  }
-  expect(new Set(slots.map((s) => s.label)).size, 'no brand twice').toBe(slots.length);
-  // the row scrolls sideways, so it must be reachable from a keyboard
-  // the scroll container is the wrapper now: role="region" on the <ul>
-  // itself was taking the list semantics away from the marks inside it
-  await expect(page.locator('.strip-scroll')).toHaveAttribute('tabindex', '0');
-});
-
 test('the ticker runs across the very top, above the sticky header', async ({ page }) => {
   for (const path of ['/index.html', '/products.html', '/subsidy.html']) {
     await page.goto(path);
@@ -440,7 +412,6 @@ test('the two rails scroll sideways and the crest is never squeezed', async ({ p
 
   for (const [sel, what] of [
     ['.grid', 'the range rail'],
-    ['.strip-scroll', 'the logo rail'],
     ['.brands', 'the distributor rail'],
   ]) {
     const rail = await page.locator(sel).evaluate((el) => ({
@@ -492,7 +463,7 @@ test('no badge is ever drawn empty', async ({ page }) => {
     // border and padding, so an empty one still draws as a little blank
     // lozenge, which looks like a bug and says nothing.
     const blanks = await page.evaluate(() =>
-      ['.seal', '.chip', '.strip-type', '.job-count', '.card-price', '.pill-link']
+      ['.seal', '.chip', '.job-count', '.card-price', '.pill-link']
         .flatMap((sel) => [...document.querySelectorAll(sel)])
         .filter((el) => !el.textContent.trim() && !el.querySelector('img,svg'))
         .map((el) => `${el.tagName}.${el.className}`),
@@ -931,57 +902,6 @@ test('the fact ticker keeps moving on a touch screen', async ({ page }) => {
   }
 });
 
-/* The brand tiles. These are where a visitor checks we sell what they came
-   for, and the marks inside them were being drawn at 38px on a tile 66px
-   tall — a smudge on a phone. The tiles and the marks are both larger now.
-   This fixes the outcome so a later tidy-up cannot quietly shrink them, and
-   checks that no mark escapes its box in either place it is drawn. */
-test('the brand tiles are big enough to recognise, and nothing spills out', async ({ page }) => {
-  for (const width of [375, 1280]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
-    await page.evaluate(() => {
-      document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
-    });
-    await page.waitForFunction(
-      () => [...document.querySelectorAll('.strip-items img')].every((i) => i.complete),
-      null,
-      { timeout: 10000 },
-    );
-    const seen = await page.evaluate(() => {
-      const box = (e) => e.getBoundingClientRect();
-      return {
-        tiles: [...document.querySelectorAll('.strip-items li')].map((l) => box(l).height),
-        marks: [...document.querySelectorAll('.strip-items img')].map((i) => ({
-          src: i.getAttribute('src'),
-          h: box(i).height,
-          w: box(i).width,
-          spills: box(i).width > box(i.closest('li')).width + 1,
-        })),
-        dists: [...document.querySelectorAll('.dist-mark img')].map((i) => ({
-          src: i.getAttribute('src'),
-          spills: box(i).width > box(i.closest('.dist-mark')).width + 1,
-        })),
-      };
-    });
-    for (const h of seen.tiles) {
-      expect(h, `${width}px: a brand tile is too short`).toBeGreaterThanOrEqual(88);
-    }
-    for (const m of seen.marks) {
-      expect(m.spills, `${width}px: ${m.src} spills out of its tile`).toBe(false);
-      // Every mark has to carry real weight, but they are not the same shape:
-      // a tall mark earns it in height, a wide short one in width. So a mark
-      // may be under 40px tall only if it is making up for it across — which
-      // is what the two caps on .strip-items img are for.
-      const carries = m.h >= 40 || m.w >= 200;
-      expect(carries, `${width}px: ${m.src} is drawn too small at ${m.w}x${m.h}`).toBe(true);
-    }
-    for (const d of seen.dists) {
-      expect(d.spills, `${width}px: ${d.src} spills out of the distributor mark box`).toBe(false);
-    }
-  }
-});
-
 /* Site search. Three things can go wrong with an index built from data: it can
    point at a page that does not exist, it can point at an anchor that does not
    exist (so the link lands at the top and the visitor never finds the machine
@@ -1245,25 +1165,17 @@ test('the advice guides live on the subsidy page now', async ({ page }) => {
   }
 });
 
-test('the makers are named once, on their own tiles', async ({ page }) => {
+test('the makers are named once, and not on a logo strip', async ({ page }) => {
   await page.goto('/');
-  // the four full-width cards are gone
+  // Two rows of marks have now been taken off this page: the four full-width
+  // distributor cards, and the logo strip that replaced them. Neither may
+  // come back by accident, so both are checked here.
   await expect(page.locator('.dists')).toHaveCount(0);
+  await expect(page.locator('.strip, .strip-items'), 'the logo strip is back').toHaveCount(0);
 
-  // A tile is the maker's mark and nothing else — no standing, no caption.
-  // The dealership and partner wording lives on the maker blocks further down
-  // the page, which is the one place that says it now.
-  const tiles = await page.locator('.strip-items li').evaluateAll((els) =>
-    els.map((el) => ({
-      text: el.innerText.replace(/\s+/g, ' ').trim(),
-      hasMark: !!el.querySelector('img') || !!el.querySelector('.strip-type'),
-    })),
-  );
-  expect(tiles.length).toBeGreaterThanOrEqual(6);
-  for (const t of tiles) expect(t.hasMark, `a tile shows nothing: ${t.text}`).toBe(true);
-  await expect(page.locator('.strip-standing'), 'the tiles grew captions again').toHaveCount(0);
-
-  // the standing is still stated once on the page, on the maker's own block
+  // The makers are still named, on their own blocks further down the page,
+  // and that is the one place the standing is stated.
+  await expect(page.locator('.brand')).not.toHaveCount(0);
   await expect(page.locator('.brand .seal').filter({ hasText: 'Authorised dealer' }))
     .toHaveCount(1);
 });

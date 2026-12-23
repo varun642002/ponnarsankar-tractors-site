@@ -1,11 +1,27 @@
-import { business, carousel, branchCount, branchWord, products, partners } from '../data.mjs';
+import {
+  business, carousel, branchCount, branchWord, products, partners, districts, heroCredentials,
+} from '../data.mjs';
 import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
+import { icon } from '../icons.mjs';
 import {
   localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
-  useCaseCards, brandBlocks, videoBlock, brandStrip, faqSection, faqSchema,
+  useCaseCards, brandBlocks, videoBlock, faqSection, faqSchema,
 } from '../components.mjs';
 
 export function home(mode) {
+  // The hero carries three things that do not change from slide to slide: who
+  // this business is, how to reach it, and what it is authorised to sell. The
+  // headline, the body and the picture are the slide's own. Nothing is floated
+  // over the picture: the figures are a row under it, where they were, and the
+  // slide's own machine is named on the dot that selects it.
+  const ticks = heroCredentials.map((t) => `<li>${icon('check')}${esc(t)}</li>`).join('');
+
+  const phone = business.phones[0];
+  const actions = `<div class="cta-row">
+      <a class="btn btn-amber" href="tel:${esc(phone.raw)}">${icon('phone')}Call now</a>
+      <a class="btn btn-glass" href="${esc(business.whatsapp)}" rel="noopener">${icon('whatsapp')}Chat on WhatsApp</a>
+    </div>`;
+
   const slides = carousel
     .map(
       // `inert` as well as aria-hidden: aria-hidden alone hides a slide from a
@@ -15,12 +31,12 @@ export function home(mode) {
       (s, i) => `<article class="slide${i === 0 ? ' is-active' : ''}" aria-hidden="${i !== 0}"${i ? ' inert' : ''}>
   ${img(s.image, { cls: 'slide-img', sizes: SIZES.full, eager: i === 0, defer: i !== 0 })}
   <div class="wrap slide-inner">
-    <p class="eyebrow">${esc(s.eyebrow)}</p>
-    ${i === 0 ? '<h1>' : '<h2>'}${s.title}${i === 0 ? '</h1>' : '</h2>'}
-    <p class="lede">${esc(s.body)}</p>
-    <div class="cta-row">
-      <a class="btn btn-amber" href="${s.cta.href}">${esc(s.cta.label)}</a>
-      <a class="btn btn-glass" href="branches.html">Find your branch</a>
+    <div class="slide-copy">
+      <p class="eyebrow">Since ${business.since} &middot; ${esc(districts[0])}'s farm machinery dealer</p>
+      ${i === 0 ? '<h1>' : '<h2>'}${s.title}${i === 0 ? '</h1>' : '</h2>'}
+      <p class="lede">${esc(s.body)}</p>
+      ${actions}
+      <ul class="hero-ticks">${ticks}</ul>
     </div>
   </div>
 </article>`,
@@ -60,7 +76,6 @@ export function home(mode) {
   </div>
 </section>
 
-<section class="band-tight"><div class="wrap">${brandStrip}</div></section>
 
 <section class="band-tight"><div class="wrap">${badgeStrip}</div></section>
 
