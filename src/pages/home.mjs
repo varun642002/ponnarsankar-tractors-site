@@ -8,7 +8,11 @@ import {
 export function home(mode) {
   const slides = carousel
     .map(
-      (s, i) => `<article class="slide${i === 0 ? ' is-active' : ''}" aria-hidden="${i !== 0}">
+      // `inert` as well as aria-hidden: aria-hidden alone hides a slide from a
+      // screen reader while leaving its two buttons in the tab order, so a
+      // keyboard user tabbed into a slide nobody can see and pressed links
+      // they could not read. inert takes them out of the tab order too.
+      (s, i) => `<article class="slide${i === 0 ? ' is-active' : ''}" aria-hidden="${i !== 0}"${i ? ' inert' : ''}>
   ${img(s.image, { cls: 'slide-img', sizes: SIZES.full, eager: i === 0, defer: i !== 0 })}
   <div class="wrap slide-inner">
     <p class="eyebrow">${esc(s.eyebrow)}</p>
@@ -32,21 +36,27 @@ export function home(mode) {
 
   const body = `<section class="hero on-dark">
   <div class="slides">${slides}
-  <div class="slide-nav" role="tablist" aria-label="Featured equipment">
+  <!-- Not role="tablist": a tablist may contain only tabs, and this one holds
+       a back arrow, a forward arrow and a pause button as well as the dots.
+       The dots keep the tab semantics on a wrapper of their own; the three
+       buttons are plain buttons with labels, which is what they are. -->
+  <div class="slide-nav" aria-label="Featured equipment">
     <button class="arrow" id="slide-prev" type="button" aria-label="Previous slide">&larr;</button>
-    ${dots}
+    <span class="slide-dots" role="tablist" aria-label="Choose a slide">${dots}</span>
     <button class="arrow" id="slide-next" type="button" aria-label="Next slide">&rarr;</button>
     <button class="arrow" id="slide-pause" type="button" aria-label="Pause the slideshow"><svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg></button>
   </div>
   </div>
   <p class="sr-only" id="slide-status" role="status" aria-live="polite"></p>
   <div class="wrap plate-wrap">
-    <div class="plate">
+    <!-- A dt/dd pair only means anything inside a dl. These were in plain
+         divs, so four figures and their labels were read out as loose text. -->
+    <dl class="plate">
       <div class="glass-dark"><dt>1988</dt><dd>Serving farmers since</dd></div>
       <div class="glass-dark"><dt>${branchCount} branches</dt><dd>Across Tamil Nadu</dd></div>
       <div class="glass-dark"><dt>${products.length} ranges</dt><dd>Of farm machinery</dd></div>
       <div class="glass-dark"><dt>${partners.length} dealerships</dt><dd>${partners.map((x) => x.name.split(' ')[0]).join(' and ')}</dd></div>
-    </div>
+    </dl>
   </div>
 </section>
 

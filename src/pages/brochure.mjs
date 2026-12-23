@@ -291,7 +291,10 @@ h3{font-size:12pt;margin:4mm 0 2mm}
 .branches li{border:.3mm solid var(--line);border-radius:2mm;padding:3mm}
 .branches .head{border-color:var(--green);border-width:.6mm}
 .branches b{font-size:10pt}
-.branches i{font-style:normal;font-size:8pt;color:var(--gold);font-weight:600}
+/* --gold on white is 1.9:1. It reads as decoration on screen and prints as
+   nothing at all in grey, so the kicker takes the body green instead and the
+   gold stays where it is a rule, not a word. */
+.branches i{font-style:normal;font-size:8pt;color:var(--green);font-weight:600}
 .branches span{display:block;font-size:9pt;color:var(--soft);margin-top:1mm}
 .branches .call{font-size:9.5pt;color:var(--ink);font-weight:600}
 .hours{margin:5mm 0 0;font-size:9.5pt;color:var(--soft)}
@@ -330,16 +333,18 @@ export function brochure() {
 <style>${style}</style>
 </head>
 <body>
-<nav class="bar">
+<nav class="bar" aria-label="Brochure actions">
   <span>Four pages, A4 — print it or save it as a PDF.</span>
   <button type="button" onclick="window.print()">Print this</button>
   <a href="assets/ponnar-sankar-brochure.pdf" download>Download the PDF</a>
   <a class="plain" href="index.html">Back to the site</a>
 </nav>
+<main>
 ${cover()}
 ${whatWeSell()}
 ${bladeChart()}
 ${serviceAndBranches()}
+</main>
 </body>
 </html>`;
 }

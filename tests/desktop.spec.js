@@ -375,7 +375,9 @@ test('the brand strip covers every maker, once each', async ({ page }) => {
   }
   expect(new Set(slots.map((s) => s.label)).size, 'no brand twice').toBe(slots.length);
   // the row scrolls sideways, so it must be reachable from a keyboard
-  await expect(page.locator('.strip-items')).toHaveAttribute('tabindex', '0');
+  // the scroll container is the wrapper now: role="region" on the <ul>
+  // itself was taking the list semantics away from the marks inside it
+  await expect(page.locator('.strip-scroll')).toHaveAttribute('tabindex', '0');
 });
 
 test('the ticker runs across the very top, above the sticky header', async ({ page }) => {
@@ -438,7 +440,7 @@ test('the two rails scroll sideways and the crest is never squeezed', async ({ p
 
   for (const [sel, what] of [
     ['.grid', 'the range rail'],
-    ['.strip-items', 'the logo rail'],
+    ['.strip-scroll', 'the logo rail'],
     ['.brands', 'the distributor rail'],
   ]) {
     const rail = await page.locator(sel).evaluate((el) => ({
@@ -446,14 +448,16 @@ test('the two rails scroll sideways and the crest is never squeezed', async ({ p
       tabindex: el.getAttribute('tabindex'),
       role: el.getAttribute('role'),
       label: el.getAttribute('aria-label'),
-      children: el.children.length,
+      // the things in the rail, not the rail's own children: the logo rail's
+      // scroll container holds one <ul>, and the marks are inside that
+      items: el.querySelectorAll('li, .card, .brand, article').length || el.children.length,
     }));
     expect(rail.overflowX, `${what} must scroll sideways`).toBe('auto');
     // a scroll container that only a mouse can reach fails WCAG 2.1.1
     expect(rail.tabindex, `${what} must be reachable from a keyboard`).toBe('0');
     expect(rail.role, `${what} needs a role for that tab stop to make sense`).toBe('region');
     expect(rail.label, `${what} needs a name`).toBeTruthy();
-    expect(rail.children, `${what} should hold something`).toBeGreaterThan(2);
+    expect(rail.items, `${what} should hold something`).toBeGreaterThan(2);
   }
 
   // the crest sits in a shrinking flex item, so it must opt out of max-width
@@ -940,7 +944,7 @@ test('the brand tiles are big enough to recognise, and nothing spills out', asyn
       document.querySelectorAll('img').forEach((i) => { i.loading = 'eager'; });
     });
     await page.waitForFunction(
-      () => [...document.querySelectorAll('.strip-items img, .dist-mark img')].every((i) => i.complete),
+      () => [...document.querySelectorAll('.strip-items img')].every((i) => i.complete),
       null,
       { timeout: 10000 },
     );

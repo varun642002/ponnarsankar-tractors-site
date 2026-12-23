@@ -19,12 +19,14 @@ export default defineConfig({
     { name: 'phone', testIgnore: /desktop\.spec\.js/, use: { ...devices['Pixel 7'] } },
     {
       name: 'small-phone',
-      testIgnore: /desktop\.spec\.js/,
+      // The accessibility sweep runs on phone and desktop; a third width
+      // would double its minute for findings that do not depend on width.
+      testIgnore: /(desktop|a11y)\.spec\.js/,
       use: { ...devices['Pixel 7'], viewport: { width: 360, height: 640 } },
     },
     {
       name: 'desktop',
-      testMatch: /desktop\.spec\.js/,
+      testMatch: /(desktop|a11y)\.spec\.js/,
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
   ],

@@ -30,7 +30,14 @@
   --glass:rgba(255,255,255,.76);
   --glass-strong:rgba(255,255,255,.9);
   --glass-edge:rgba(255,255,255,.92);
-  --glass-dark:rgba(2,78,56,.76);
+  /* .92, not .76. At .76 the panels blend with whatever is behind them and
+     land around #4b8271, which put 52 pieces of text below the 4.5:1 the
+     standard asks for — the shop's own phone numbers among them, at 3.8:1,
+     read outdoors on a phone. The blur is untouched, so it still reads as
+     glass; it is simply a deeper tint of it. Measured with axe-core: .86
+     left 8 failures, .92 left 4, and nothing beyond .92 helped, because the
+     last few are not on these panels at all. */
+  --glass-dark:rgba(2,78,56,.92);
   --glass-dark-edge:rgba(255,255,255,.22);
   --blur:saturate(165%) blur(20px);
 
@@ -161,7 +168,12 @@ img{
   -webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);
 }
 .eyebrow::before{content:"";width:6px;height:6px;border-radius:var(--r-pill);background:var(--amber);flex:none}
-.on-dark .eyebrow{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:var(--amber-bright)}
+/* A white tint lightens the ground under gold lettering, which is exactly
+   backwards: it took the gold to 4.0:1. A dark tint instead, so the chip is
+   still visible as a chip and the gold has something to sit against. */
+.on-dark .eyebrow,.band-dark .eyebrow{
+  background:rgba(1,36,26,.58);border-color:rgba(255,255,255,.18);color:var(--amber-bright);
+}
 .on-dark .eyebrow::before{background:var(--amber-bright)}
 .lede{color:var(--ink-soft);max-width:60ch;font-size:17px;margin-top:16px}
 .on-dark .lede{color:var(--on-field-soft)}
@@ -249,8 +261,12 @@ img{
 }
 .nav > a:hover,.nav-top:hover{transform:translateY(-2px)}
 .nav > a:active,.nav-top:active{transform:translateY(0) scale(.96);transition-duration:.09s}
+/* The white tint here lightens the ground under gold lettering, the same
+   mistake the eyebrow had: the current page's own link came out at 3.8:1,
+   which is the one link in the bar a reader most needs to pick out. A dark
+   tint gives the gold something to sit on. */
 .nav > a:hover,.nav-top:hover,.nav a[aria-current="page"]{
-  background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:var(--amber-bright);
+  background:rgba(1,36,26,.5);border-color:rgba(255,255,255,.22);color:var(--amber-bright);
 }
 .has-menu{position:relative}
 .nav-menu{
@@ -378,6 +394,7 @@ img{
    outright. So the row is lifted out of view and brought back the moment
    anything inside it takes keyboard focus: a keyboard or screen-reader user
    tabs to it and gets the full set, and nobody else ever sees it. */
+.slide-dots{display:flex;gap:8px;align-items:center}
 .slide-nav{
   grid-area:1/1;z-index:3;align-self:end;justify-self:start;
   margin:0 0 18px max(18px,env(safe-area-inset-left,0px));
@@ -517,6 +534,10 @@ img{
   transition:border-color .18s ease,transform .34s var(--spring);
 }
 .pill-link:hover{border-color:var(--amber);transform:translateX(5px)}
+/* on a dark band the pale glass behind this is a light ground under gold */
+.on-dark .pill-link,.band-dark .pill-link{
+  background:rgba(1,36,26,.55);border-color:rgba(255,255,255,.2);color:var(--amber-bright);
+}
 .pill-link:active{transform:translateX(2px) scale(.96);transition-duration:.09s}
 
 /* ---------- stats / why ---------- */
@@ -942,13 +963,13 @@ main:focus{outline:none}
 .card .tagline{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
-/* one row of chips, scrolled rather than wrapped: a range whose spec values
-   are long was stacking three rows and making its card the tallest */
-.card .chips{
-  gap:6px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px;
-  scrollbar-width:none;
-}
-.card .chips::-webkit-scrollbar{display:none}
+/* These wrap. They used to be one scrolled row, to stop a range with long
+   spec values making its card the tallest — but that was a horizontal
+   scroller nested inside the card rail, and no keyboard could reach it to
+   see the chips that had scrolled out of sight. Wrapping costs 36px on the
+   tallest card, which in a rail where every card already matches the tallest
+   costs nothing else. */
+.card .chips{gap:6px;flex-wrap:wrap;padding-bottom:2px}
 .card .chips li{padding:5px 10px;font-size:11px;flex:none;white-space:nowrap}
 .card .tags li{padding:6px 11px;font-size:12px}
 
@@ -1144,9 +1165,15 @@ main:focus{outline:none}
 .strip{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px}
 /* the marks run sideways rather than wrapping, so the row stays one line of
    brands however many there are; same scroll container as the range rail */
-.strip-items{
-  list-style:none;margin:0;padding:4px 2px 12px;display:flex;gap:12px;flex:1;min-width:0;
+/* The scrolling moved to the wrapper, because the role that makes a scroll
+   region reachable by keyboard cannot sit on the <ul> without taking its
+   list semantics away from it. */
+.strip-scroll{
+  flex:1;min-width:0;
   overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
+}
+.strip-items{
+  list-style:none;margin:0;padding:4px 2px 12px;display:flex;gap:12px;min-width:0;
 }
 .strip-items > li{flex:none;scroll-snap-align:start}
 .strip-items::-webkit-scrollbar{height:6px}
@@ -1343,7 +1370,7 @@ main:focus{outline:none}
 /* The brochure link in the footer says what it is before it is clicked: a
    reader on a phone deserves to know a download is a four-page PDF. */
 .pdf-note{display:inline-block;margin-left:6px;font-family:var(--mono);font-size:10px;
-  letter-spacing:.08em;text-transform:uppercase;opacity:.72}
+  letter-spacing:.08em;text-transform:uppercase;color:var(--on-field-soft)}
 
 
 /* ------------------------------------------------- what customers told us */

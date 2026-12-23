@@ -253,7 +253,11 @@ export const partnerCards = `<div class="partners">${partners
  */
 const voiceCard = (t, i) => {
   const range = products.find((p) => p.slug === t.machine);
-  return `<li class="voice" id="voice-${i}" role="group" aria-roledescription="review"
+  // A div, not an li: role="group" on a list item replaces its listitem role,
+  // so the list stopped being a list and the item stopped being in one. These
+  // are slides of a carousel, which is what role="group" says; nothing about
+  // them is a list.
+  return `<div class="voice" id="voice-${i}" role="group" aria-roledescription="review"
   aria-label="Review ${i + 1} of ${testimonials.length}"${i ? ' hidden' : ''}>
   ${
     range
@@ -267,7 +271,7 @@ const voiceCard = (t, i) => {
     <blockquote>&ldquo;${esc(t.quote)}&rdquo;</blockquote>
     <footer><b>${esc(t.name)}</b>${esc(t.role)}</footer>
   </div>
-</li>`;
+</div>`;
 };
 
 const many = testimonials.length > 1;
@@ -285,7 +289,7 @@ export const quoteBlock = `<div class="voices glass${many ? ' voices-many' : ''}
         : ''
     }
   </div>
-  <ul class="voice-list">${testimonials.map(voiceCard).join('\n')}</ul>
+  <div class="voice-list">${testimonials.map(voiceCard).join('\n')}</div>
   ${
     many
       ? `<div class="voice-dots" id="voice-dots" role="tablist" aria-label="Choose a review">${testimonials
@@ -306,7 +310,11 @@ export const quoteBlock = `<div class="voices glass${many ? ' voices-many' : ''}
 // file is set in our own display face rather than given a picture of someone
 // else's mark taken off the web.
 export const brandStrip = `<div class="strip">
-  <ul class="strip-items" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">${[
+  <!-- role="region" on the <ul> itself replaced its list role, so the marks
+       inside stopped being list items as far as a screen reader was
+       concerned. The region goes on a wrapper; the list stays a list. -->
+  <div class="strip-scroll" role="region" aria-label="Brands we deal in, scroll sideways for more" tabindex="0">
+  <ul class="strip-items">${[
     ...brandGroups.map((b) => ({ name: b.maker, logo: b.logo, logoOnDark: b.logoOnDark })),
     ...tradeBrands,
   ]
@@ -320,6 +328,7 @@ export const brandStrip = `<div class="strip">
       }</li>`,
     )
     .join('')}</ul>
+  </div>
 </div>`;
 
 /* The questions people actually ask, laid out so both a reader and an answer

@@ -87,7 +87,7 @@ export function guidePage(guide) {
         ? `<ul class="guide-list">${s.list.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
         : '';
       const table = s.table
-        ? `<div class="table-scroll">
+        ? `<div class="table-scroll" role="region" aria-label="${esc(s.title ?? 'Table')}, scroll sideways for more" tabindex="0">
     <table>
       <thead><tr>${s.table.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
       <tbody>${s.table.rows

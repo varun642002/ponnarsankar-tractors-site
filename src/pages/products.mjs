@@ -249,7 +249,7 @@ export function productPage(product) {
       const table = (m.table || variants)
         ? ((t) => `<div>
   <p class="num" style="margin-bottom:12px">${esc(t.caption)}</p>
-  <div class="table-scroll">
+  <div class="table-scroll" role="region" aria-label="${esc(t.caption)}, scroll sideways for more" tabindex="0">
     <table>
       <thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
       <tbody>${t.rows

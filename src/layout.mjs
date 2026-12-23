@@ -524,7 +524,7 @@ export function shell({ depth = 0, current = '', title, description, body, jsonL
   // hero, which is not where a strip of facts earns its place.
   const page = `${tickerBar}
 ${header(depth, current)}
-<a class="skip" href="#main">Skip to the page</a>
+<nav class="skip-nav" aria-label="Skip links"><a class="skip" href="#main">Skip to the page</a></nav>
 <main id="main" tabindex="-1">
 ${body}
 </main>

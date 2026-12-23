@@ -11,6 +11,7 @@
     "test": "playwright test"
   },
   "devDependencies": {
-    "@playwright/test": "1.62.1"
+    "@playwright/test": "1.62.1",
+    "axe-core": "4.10.2"
   }
 }
