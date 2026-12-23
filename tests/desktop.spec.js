@@ -1498,3 +1498,28 @@ test('the form says repairs happen at the branch, and promises no visit', async 
     expect(text, `the form promises ${promise}`).not.toMatch(promise);
   }
 });
+
+/* A preload jumps the queue ahead of the stylesheet, which is the only thing
+   holding up first paint. On a slow connection that is a straight trade of
+   milliseconds-to-anything against milliseconds-to-the-right-typeface, and it
+   was measured: the body font's 28KB cost about 700ms of first paint for no
+   gain. One face is preloaded, and it is the small display one. Changing that
+   means measuring again with perf.mjs, which is why this test says so. */
+test('the head preloads one font, and it is the display face', async ({ page }) => {
+  await page.goto('/');
+  const preloads = await page
+    .locator('link[rel="preload"][as="font"]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('href').split('/').pop()));
+
+  expect(preloads.length, `preloading ${preloads.join(', ')} — re-measure with perf.mjs first`).toBe(1);
+  expect(preloads[0]).toMatch(/^saira-condensed-800\.woff2$/);
+
+  // and nothing but the stylesheet may hold up the first paint
+  const blocking = await page.evaluate(() =>
+    performance
+      .getEntriesByType('resource')
+      .filter((r) => r.renderBlockingStatus === 'blocking')
+      .map((r) => r.name.split('/').pop()),
+  );
+  expect(blocking, 'something new is blocking the first paint').toEqual(['styles.css']);
+});

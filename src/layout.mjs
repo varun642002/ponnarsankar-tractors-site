@@ -496,12 +496,23 @@ export function pageHead(depth, { title, lede, image, crumbs }) {
 export function shell({ depth = 0, current = '', title, description, body, jsonLd, mode = 'document', base }) {
   const p = up(depth);
   // Fonts are served from this site, so there is no third-party stylesheet to
-  // fetch before the font files can even be discovered. The two faces the first
-  // screen always needs are preloaded; the rest are found in styles.css.
+  // fetch before the font files can even be discovered.
+  //
+  // One face is preloaded, not two. A preload jumps the queue ahead of the
+  // stylesheet, which is the only thing holding up first paint, and on a
+  // 400kbps connection the body font's 28KB cost about 700ms of it. Measured
+  // three ways: preloading both, preloading the display face alone, and
+  // preloading neither. Neither was no faster than the display face alone,
+  // and left the fonts to be discovered inside the stylesheet, arriving nine
+  // seconds in — the page would sit in fallback type and then restyle itself
+  // under the reader. The display face is 10KB, sets the headings, and its
+  // fallback is a different width, so a late swap there is the one that
+  // shows. The body face is larger, is not what the eye lands on first, and
+  // its fallback is close enough to live with for a second.
+  // Re-measure before changing this; it is a trade, not a rule.
   const head = `<title>${esc(title)}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="${p}assets/fonts/saira-condensed-800.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin href="${p}assets/fonts/ibm-plex-sans.woff2">
 <link rel="stylesheet" href="${p}styles.css">
 <link rel="icon" href="${p}assets/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="${p}assets/apple-touch-icon.png">
