@@ -123,7 +123,7 @@ export const SIZES = {
 /** Where the built site will be served from. build.mjs imports this so the
     sitemap, the canonical links and the share card URL cannot drift apart. */
 export const ORIGIN = (process.env.SITE_ORIGIN
-  || 'https://varun642002.github.io/ponnarsankar-tractors-site').replace(/\/$/, '');
+  || 'https://ponnarsankartractors.com').replace(/\/$/, '');
 
 /** One analytics tag, added only when a build asks for it:
  *
