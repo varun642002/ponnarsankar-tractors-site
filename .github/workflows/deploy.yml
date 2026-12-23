@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+name: Deploy
 
 on:
   push:
@@ -66,3 +66,52 @@ jobs:
 
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # The live site. GitHub Pages above stays as a second copy and a fallback;
+  # both declare ponnarsankartractors.com canonical, so only one of them counts
+  # as the site to a search engine.
+  #
+  # This job needs two repository secrets. Until they exist it skips itself
+  # rather than failing the run, so the workflow stays green either way:
+  #   CLOUDFLARE_API_TOKEN   an API token with Account > Cloudflare Pages > Edit
+  #   CLOUDFLARE_ACCOUNT_ID  the account the Pages project lives in
+  # They are secrets, not plain values, because this repository is public.
+  cloudflare:
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check the credentials are present
+        id: creds
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -n "$ACCOUNT" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the live site was not updated."
+          fi
+
+      - name: Build the site
+        if: steps.creds.outputs.ready == 'true'
+        run: node build.mjs
+
+      - name: Publish to Cloudflare Pages
+        if: steps.creds.outputs.ready == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_HIDE_BANNER: 'true'
+        run: >-
+          npx --yes wrangler@4 pages deploy dist
+          --project-name=ponnarsankar-tractors
+          --branch=main
+          --commit-dirty=true
