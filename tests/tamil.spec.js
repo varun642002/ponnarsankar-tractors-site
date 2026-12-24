@@ -200,6 +200,13 @@ test('the Tamil search panel answers in Tamil and in English', async ({ page }) 
  * per-string — one long compound in one heading on one page is all it takes.
  */
 test('no Tamil page runs off the side of a phone', async ({ page }) => {
+  /* This one loads 42 pages — every Tamil page and its English twin — so the
+     30s default is not enough for it when the rest of the suite is running
+     alongside and the machine is busy. It timed out once at the default while
+     passing on its own, which is the worst kind of flake: a real failure and a
+     false one look identical. The budget is generous on purpose; the test is
+     not waiting on anything, it is simply doing 42 navigations. */
+  test.setTimeout(240_000);
   await page.goto('/index.html');
   const paths = await page.evaluate(async () => {
     const r = await fetch('/sitemap.xml');
