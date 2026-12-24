@@ -17,6 +17,9 @@ import { notFound } from './src/pages/not-found.mjs';
 import { brochure } from './src/pages/brochure.mjs';
 import { ORIGIN } from './src/layout.mjs';
 import { searchRecords } from './src/search.mjs';
+import { walkHtml, translatable } from './src/i18n.mjs';
+import { ta, keepEnglish } from './src/ta.mjs';
+import { climbUrls, alternates, toggle, address, TA } from './src/lang.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, 'dist');
@@ -50,10 +53,16 @@ const built = new Date(
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${pages
-  .map(
-    ([path, , priority]) =>
-      `  <url><loc>${ORIGIN}/${path === 'index.html' ? '' : path}</loc><lastmod>${built}</lastmod><priority>${priority}</priority></url>`,
-  )
+  .flatMap(([path, , priority]) => [
+    `  <url><loc>${address(ORIGIN, path)}</loc><lastmod>${built}</lastmod><priority>${priority}</priority></url>`,
+    /* The Tamil twin of every page. It is a translation of the same content at
+       its own address, not a duplicate to be hidden: the hreflang links in each
+       page's head pair the two, and leaving the Tamil tree out of the sitemap
+       would just make a crawler find it later and with less context. The
+       priority is a notch under the English one only because the English pages
+       are the ones the existing inbound links point at. */
+    `  <url><loc>${address(ORIGIN, `${TA}/${path}`)}</loc><lastmod>${built}</lastmod><priority>${(Number(priority) - 0.1).toFixed(1)}</priority></url>`,
+  ])
   .join('\n')}
 </urlset>
 `;
@@ -131,17 +140,63 @@ await mkdir(join(dist, 'guides'), { recursive: true });
 // them with a path, so the two tags that need one are added here rather than
 // threading the path through every page function.
 const withAddress = (html, path) => {
-  const url = `${ORIGIN}/${path === 'index.html' ? '' : path}`;
+  const url = address(ORIGIN, path);
+  // the Tamil copy's own path carries the ta/ prefix already; its alternates
+  // are the same pair as the English page's, so they are keyed off the twin
+  const plain = path.startsWith(`${TA}/`) ? path.slice(TA.length + 1) : path;
   return html.replace(
     '<meta property="og:type" content="website">',
     `<link rel="canonical" href="${url}">
+${alternates(ORIGIN, plain)}
 <meta property="og:url" content="${url}">
 <meta property="og:type" content="website">`,
   );
 };
 
+/* The Tamil twin of a page.
+ *
+ * The page functions are never told about language. A page is rendered once,
+ * in English, and this turns that finished HTML into Tamil: every unit looked
+ * up in the dictionary, the asset links lifted one level to climb out of /ta/,
+ * and the document relabelled as Tamil so a browser hyphenates and a screen
+ * reader pronounces it correctly.
+ *
+ * Whatever has no entry is counted and reported at the end. The page still
+ * builds, carrying the English for that one line — a visible gap is more
+ * useful than a missing page, and the count is what says how far this is
+ * from finished. */
+const missing = new Map();
+function toTamil(html, path, depth) {
+  const translated = walkHtml(html, (unit) => {
+    if (ta[unit]) return ta[unit];
+    if (keepEnglish.has(unit)) return unit;
+    const e = missing.get(unit) || { n: 0, where: new Set() };
+    e.n++; e.where.add(path);
+    missing.set(unit, e);
+    return unit;
+  });
+  return climbUrls(translated)
+    .replace('<html lang="en">', '<html lang="ta">')
+    /* Two placeholders, not one: the chip sits in the header bar and again at
+       the foot of the mobile drawer. On a phone the header is tight enough
+       that the chip is the smallest thing in it, and someone who has opened
+       the menu to navigate is exactly the person who wants it. */
+    .replaceAll('<!--LANG-->', toggle(TA, path, depth));
+}
+
+const depthOf = (path) => path.split('/').length - 1;
+
 for (const [path, html] of pages) {
-  await writeFile(join(dist, path), withAddress(html, path));
+  const d = depthOf(path);
+  await writeFile(
+    join(dist, path),
+    withAddress(html, path).replaceAll('<!--LANG-->', toggle('en', path, d)),
+  );
+  await mkdir(dirname(join(dist, TA, path)), { recursive: true });
+  await writeFile(
+    join(dist, TA, path),
+    withAddress(toTamil(html, path, d), `${TA}/${path}`),
+  );
 }
 // Served for any unknown path, so it is not in the sitemap and its links are
 // resolved against the deploy's base path rather than the path that was typed.
@@ -168,6 +223,30 @@ await writeFile(join(dist, 'app.js'), `${appJs}\n${searchJs}`);
 // same data the pages are built from, so a result can never name a machine the
 // site no longer sells.
 await writeFile(join(dist, 'search.json'), JSON.stringify(searchRecords));
+
+/* The Tamil tree's own index, at /ta/search.json.
+
+   It is a separate file rather than a language field on the shared one because
+   of how the panel finds it: the search UI reads data-base off the body both to
+   fetch the index and to build the links in its results, and in the Tamil tree
+   those two want opposite things — the index could live at the root, but the
+   links must stay in Tamil. Rather than make one attribute mean two things, the
+   Tamil pages keep data-base exactly as the English ones have it, and the index
+   sits beside them.
+
+   The English keywords are kept on every record. A farmer searching a Tamil
+   page may well type "rotavator" or a model number in Latin script, since that
+   is what is written on the machine, and dropping them would make the Tamil
+   search strictly worse than the English one. */
+const taSearch = searchRecords.map((r) => {
+  const out = { ...r };
+  for (const key of ['t', 's', 'k']) if (ta[r[key]]) out[key] = ta[r[key]];
+  /* fold the English title and subtitle into the keywords, so a query in
+     either language still reaches the record */
+  out.x = [r.x, r.t, r.s].filter(Boolean).join(' ');
+  return out;
+});
+await writeFile(join(dist, TA, 'search.json'), JSON.stringify(taSearch));
 // Ship the resized variants, not the multi-megabyte sources they came from.
 // A source with no variant is already small enough to serve as it is.
 const assetsDir = join(here, 'assets');
@@ -183,4 +262,25 @@ await cp(assetsDir, join(dist, 'assets'), {
   filter: (src) => src === assetsDir || !supersededBySmallerCopies(basename(src)),
 });
 
-console.log(`built site/dist — ${pages.length} pages`);
+/* What the Tamil pages could not find a translation for. Sorted by how many
+   pages carry it, so the next thing to write is always the one that fixes the
+   most pages. */
+if (missing.size) {
+  const total = [...missing.values()].reduce((t, e) => t + e.n, 0);
+  const words = [...missing.keys()]
+    .reduce((t, s) => t + s.replace(/<[^>]*>/g, ' ').split(/\s+/).filter(Boolean).length, 0);
+  console.log(`tamil: ${missing.size} units still in English (${words} words, ${total} placements)`);
+  await writeFile(
+    join(here, 'ta-missing.json'),
+    JSON.stringify(
+      [...missing.entries()]
+        .sort((a, b) => b[1].where.size - a[1].where.size || b[1].n - a[1].n)
+        .map(([s, e]) => ({ s, pages: e.where.size, uses: e.n })),
+      null, 1,
+    ),
+  );
+} else {
+  console.log('tamil: complete');
+}
+
+console.log(`built site/dist — ${pages.length} pages, English and Tamil`);

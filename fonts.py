@@ -48,7 +48,13 @@ FAMILIES = [
     ("Saira Condensed", "Saira+Condensed", [600, 700, 800], "latin", "sairacondensed"),
     ("IBM Plex Sans", "IBM+Plex+Sans", [400, 500, 600], "latin", "ibmplexsans"),
     ("IBM Plex Mono", "IBM+Plex+Mono", [400, 500], "latin", "ibmplexmono"),
-    ("Noto Sans Tamil", "Noto+Sans+Tamil", [500, 600], "tamil", "notosanstamil"),
+    # 400 and 700 joined the list when the whole site gained a Tamil twin.
+    # Until then Tamil appeared only as a label beside an English one, always
+    # at 500 or 600, so those were the only weights cut. A Tamil page needs
+    # regular body text and bold headings like any other page, and the Latin
+    # display face has no Tamil glyphs to fall back to — without 400 and 700
+    # the browser synthesises them from 500, which smears the vowel marks.
+    ("Noto Sans Tamil", "Noto+Sans+Tamil", [400, 500, 600, 700], "tamil", "notosanstamil"),
 ]
 
 
@@ -110,8 +116,12 @@ def main() -> None:
     used = characters_in_output()
 
     # Latin faces keep all of ASCII so any new English copy works, plus exactly
-    # the symbols the pages use. Tamil keeps only the characters in the copy:
-    # the whole block costs 16KB more and the site uses a few dozen.
+    # the symbols the pages use. Tamil is cut to the characters in the built
+    # output too — the whole site now has a Tamil twin, so that is most of the
+    # living script rather than the few dozen characters it used to be, but
+    # cutting to the output still drops the archaic and rarely-set codepoints.
+    # It does mean this script must be re-run after the Tamil copy changes:
+    # a character added to ta.mjs and not to the subset renders as a box.
     latin = sorted(set(range(0x20, 0x7F)) | {c for c in used if 0x7F < c < 0x0B80 or c > 0x0C00})
     tamil = sorted({c for c in used if c in TAMIL_BLOCK} | {0x20, 0xA0, 0x200C, 0x200D, 0x25CC})
 

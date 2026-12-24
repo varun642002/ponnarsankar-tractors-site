@@ -1110,16 +1110,19 @@ test('the brochure offers a PDF that is really a PDF', async ({ request }) => {
   expect(body.length, 'the brochure PDF is too heavy to email').toBeLessThan(6 * 1024 * 1024);
 });
 
-/* The head bar is the crest, the name, Menu and Enquire. Search moved into
-   the menu and Advice moved under Subsidy, so neither may creep back into the
-   bar — which is the thing that clipped the shop's name before. */
-test('the head bar carries only the crest, Menu and Enquire', async ({ page }) => {
+/* The head bar is the crest, the name, Menu, the language chip and Enquire.
+   Search moved into the menu and Advice moved under Subsidy, so neither may
+   creep back into the bar — which is the thing that clipped the shop's name
+   before. The language chip is the one addition since: it was asked for, and
+   it is the reason the controls tighten below 430px and the chip itself drops
+   out below 380px, both of which the width test above holds to. */
+test('the head bar carries only the crest, Menu, the language chip and Enquire', async ({ page }) => {
   await page.goto('/');
   // .head-tools is the controls, as against the crest and the nav links
   const labels = await page
     .locator('.head-tools button, .head-tools a')
     .evaluateAll((els) => els.map((e) => e.textContent.trim()).filter(Boolean));
-  expect(labels.sort()).toEqual(['Enquire', 'Menu']);
+  expect(labels.sort()).toEqual(['Enquire', 'Menu', 'தமிழ்']);
   await expect(page.locator('.head-row .search-open')).toHaveCount(0);
 
   // the nav links in the bar are the ones data.mjs lists for it, no more

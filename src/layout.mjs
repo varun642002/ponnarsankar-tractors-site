@@ -220,13 +220,15 @@ function header(depth, current) {
       <nav class="nav" aria-label="Main">${navItems}</nav>
       <div class="head-tools">
         <button class="chip burger" id="burger" type="button" aria-expanded="false" aria-controls="drawer">Menu</button>
+        <!--LANG-->
         <a class="btn btn-amber head-call" href="${p}contact.html">Enquire</a>
       </div>
     </div>
     <nav class="drawer glass-dark" id="drawer" aria-label="Mobile" hidden>
       <button class="drawer-search" type="button" data-search-open
         aria-haspopup="dialog" aria-controls="search-wrap" hidden>Search this site</button>
-      ${drawerItems}</nav>
+      ${drawerItems}
+      <!--LANG--></nav>
   </div>
 </header>`;
 }

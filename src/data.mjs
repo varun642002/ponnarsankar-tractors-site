@@ -757,7 +757,7 @@ export const products = [
         maker: 'Ponnar Sankar Manufacturing',
         body: 'A sturdy trailer-mounted unit for water transport and distribution. Suited to irrigation, dust suppression, livestock watering and cleaning, on farms and industrial sites alike.',
         specs: [
-          ['Capacity', '1000 – 5000 L'],
+          ['Capacity', '4000 – 15000 L'],
           ['Tractor', '35 – 75 HP'],
           ['Tank', 'MS steel, anti-corrosive'],
           ['Outlet', 'Rear'],
@@ -908,6 +908,7 @@ export const searchTerms = [
   'Round Baler For Paddy Straw | நெல் வைக்கோலுக்கு ரவுண்ட் பேலர்',
   'Straw Baler Tamil Nadu | வைக்கோல் பேலர் தமிழ்நாடு',
   'Tractor Water Tanker 5000 Litre | டிராக்டர் தண்ணீர் டேங்கர் 5000 லிட்டர்',
+  'Tractor Water Tanker 10000 Litre | டிராக்டர் தண்ணீர் டேங்கர் 10000 லிட்டர்',
   'Mulcher For Crop Residue | பயிர் கழிவுக்கு மல்ச்சர்',
   'Chisel Plough Dealer Trichy | சிசல் கலப்பை விற்பனையாளர் திருச்சி',
   'Castrol Tractor Oil Dealer | காஸ்ட்ரோல் டிராக்டர் ஆயில் விற்பனையாளர்',

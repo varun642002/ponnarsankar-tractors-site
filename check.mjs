@@ -73,7 +73,10 @@ for (const page of pages) {
   // no menu and no footer by design, because none of them mean anything on a
   // printed sheet. Everything else here still applies to it — its links, its
   // images and its single <h1> are checked like any other page's.
-  const isPrintSheet = page === 'brochure.html';
+  //
+  //    Matched on the file name rather than the exact path, because the page
+  //    now has a Tamil twin at ta/brochure.html and it is the same sheet.
+  const isPrintSheet = /(^|\/)brochure\.html$/.test(page);
   if (!isPrintSheet && !html.includes('class="head-row')) fail(label, 'missing the header');
   if (!html.includes('class="foot')) fail(label, 'missing the footer');
   if (!/<title>[^<]{3,}<\/title>/.test(html)) fail(label, 'missing a real <title>');
@@ -175,8 +178,15 @@ const home = locs.find((l) => l.endsWith('/'));
 if (!home) {
   fail('sitemap.xml', 'has no entry for the home page');
 } else {
+  // Every page is listed twice: once in English and once as its Tamil twin
+  // under /ta/. The twin is a translation at its own address, paired with the
+  // English page by the hreflang links in both heads, so it belongs in the
+  // sitemap — and a one-to-one match here is what stops a page being added to
+  // one tree and forgotten in the other.
   const expected = new Set(
-    pages.filter((p) => p !== '404.html').map((p) => (p === 'index.html' ? home : home + p)),
+    pages
+      .filter((p) => p !== '404.html')
+      .map((p) => home + p.replace(/(^|\/)index\.html$/, '$1')),
   );
   for (const want of expected) if (!locs.includes(want)) fail('sitemap.xml', `does not list ${want}`);
   for (const got of locs) if (!expected.has(got)) fail('sitemap.xml', `lists something unexpected: ${got}`);

@@ -75,6 +75,35 @@
   color-scheme:light;
 }
 
+/* The Tamil tree. Rather than restyle anything, the three font tokens are
+   redefined on the Tamil root with the Tamil face pushed in front, so every
+   rule that already reads var(--body) or var(--display) picks it up and the
+   stylesheet needs no second copy of itself.
+
+   The original families stay behind it, and that is the point: font fallback
+   is per character, and the Tamil subset carries only the Tamil block, so a
+   model number, an HP figure or a brand name inside a Tamil sentence still
+   comes out of Saira or Plex exactly as it does in English. Only the Tamil
+   words change face.
+
+   --display is the one worth saying out loud. Saira Condensed has no Tamil
+   glyphs at all, so without this a Tamil heading fell through to whatever the
+   device happened to have — Latha on Windows, something else on Android — and
+   the headings were the one part of the Tamil pages that looked unfinished. */
+html[lang="ta"]{
+  --display:"Noto Sans Tamil","Saira Condensed","Arial Narrow",Helvetica,sans-serif;
+  --body:"Noto Sans Tamil","IBM Plex Sans",-apple-system,Segoe UI,Roboto,sans-serif;
+  --mono:"Noto Sans Tamil","IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+/* Tamil has no capitals, so uppercasing does nothing to the letters while
+   letter-spacing separates a vowel sign from its consonant. Both are applied
+   across the site to eyebrows, chips and labels in the mono face; on a Tamil
+   page they are dropped wherever the text is actually Tamil. */
+html[lang="ta"] .eyebrow,
+html[lang="ta"] .chip,
+html[lang="ta"] .pill,
+html[lang="ta"] .btn{text-transform:none;letter-spacing:.02em}
+
 *{box-sizing:border-box}
 body{
   background:var(--paper);color:var(--ink);font-family:var(--body);
@@ -339,6 +368,53 @@ img{
 }
 .burger{display:inline-flex}
 @media (min-width:1080px){.burger{display:none}}
+
+/* The language chip. It inherits .chip, but two of the chip's rules are wrong
+   for it: uppercase does nothing to Tamil script and letter-spacing pulls the
+   vowel signs away from the consonants they belong to, so தமிழ் set as a chip
+   reads as loose debris rather than a word. It therefore keeps the pill and the
+   border and drops the typographic treatment, and takes the Tamil face so the
+   glyphs come from a font that actually has them rather than a fallback.
+
+   The chip on a Tamil page says "English" in Latin script and the rule is
+   harmless there — a single word in sentence case is what that chip wants too.
+
+   The size is nudged up because the Tamil glyphs carry marks above and below
+   the line and sit visually smaller than Latin at the same pixel size. */
+.lang-pick{
+  font-family:var(--tamil),var(--mono);text-transform:none;letter-spacing:0;
+  font-size:13.5px;line-height:1;text-decoration:none;
+  display:inline-flex;align-items:center;height:40px;
+}
+@media (max-width:460px){
+  .head-row .lang-pick{font-size:12.5px;padding:9px 10px}
+}
+/* The bar needs 422px to hold the crest at its full width (187px) beside all
+   three controls (189px) with its padding and gaps (46px). Narrower than that
+   something has to give, and it must not be the shop's own name: that is the
+   one thing in the header the business asked to be bigger, not smaller, and
+   the crest is already down to 48px here.
+
+   So between 380 and 429px the three controls tighten — enough to buy back the
+   42px the name was losing, and no more. Below 380px even that is not enough,
+   and the language chip leaves the bar; it is the only control up there with a
+   second home, at the foot of the drawer, where it still is. */
+@media (max-width:429px){
+  .head-row{gap:6px;padding-inline:10px}
+  .head-tools{gap:4px}
+  .head-row .chip{padding:9px 6px;font-size:10.5px}
+  .head-row .lang-pick{padding:9px 7px;font-size:11px}
+  .head-call{padding:0 7px;font-size:11px}
+}
+@media (max-width:379px){
+  .head-row .lang-pick{display:none}
+}
+
+/* In the drawer it is a row like the links around it, not a pill. */
+.drawer .lang-pick{
+  font-family:var(--tamil),var(--body);height:auto;
+  background:none;border:0;border-radius:var(--r-pill);
+}
 
 /* mobile drawer: a panel over the page, not a block pushed into it, so page
    text cannot show through beside it and the bottom bar cannot sit on top */

@@ -6,3 +6,7 @@ blob-report/
 
 # one-off Cloudflare Pages upload helper, not part of the site
 cf-deploy.tmp.mjs
+
+# Written by build.mjs when a Tamil page still carries English: a work list,
+# not a source file. It is absent when the translation is complete.
+ta-missing.json
