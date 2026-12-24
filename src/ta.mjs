@@ -450,7 +450,7 @@ export const ta = {
   "Manufacturer of the AB Series round balers, AS Series shredders and GES rotary tillers we sell and service.": "நாங்கள் விற்று சேவை செய்யும் AB தொடர் ரவுண்ட் பேலர்கள், AS தொடர் ஷ்ரெட்டர்கள், GES ரோட்டரி டில்லர்களின் தயாரிப்பாளர்.",
   "Matching rotavator width to tractor horsepower, why soil changes the answer, and checking PTO speed and drive type before you order.": "ரோட்டவேட்டர் அகலத்தை டிராக்டர் குதிரைத்திறனுடன் பொருத்துவது, மண் ஏன் பதிலை மாற்றுகிறது, ஆர்டர் செய்யும் முன் PTO வேகத்தையும் இயக்க வகையையும் சரிபார்ப்பது.",
   "Measure the hole across its widest point with a vernier if you have one, or a steel rule if you do not. For the centre distance, measure from the middle of one hole to the middle of the other — not edge to edge, which is the mistake that sends people home with the wrong part.": "வெர்னியர் இருந்தால் அதைக் கொண்டு, இல்லையென்றால் எஃகு அளவுகோலைக் கொண்டு, துளையை அதன் அகலமான இடத்தில் அளவிடுங்கள். மையத் தொலைவுக்கு, ஒரு துளையின் நடுவிலிருந்து மற்றொன்றின் நடுவரை அளவிடுங்கள் — விளிம்பிலிருந்து விளிம்பு அல்ல. அதுதான் தவறான பாகத்துடன் மக்களை வீட்டுக்கு அனுப்பும் தவறு.",
-  "Menu": "பட்டி",
+  "Menu": "மெனு",
   "Message on WhatsApp": "வாட்ஸ்அப்பில் செய்தி அனுப்பு",
   "Mini series": "மினி தொடர்",
   "Minimal maintenance": "மிகக் குறைந்த பராமரிப்பு",

@@ -99,6 +99,42 @@ html[lang="ta"]{
    letter-spacing separates a vowel sign from its consonant. Both are applied
    across the site to eyebrows, chips and labels in the mono face; on a Tamil
    page they are dropped wherever the text is actually Tamil. */
+/* Headings, resized for a script with longer words.
+
+   The display sizes were chosen against English, where "Harvest more, waste
+   less" breaks into short pieces. Its Tamil is அதிகம் அறுவடை செய்யுங்கள்,
+   குறைவாக வீணாக்குங்கள் — the same sentence in words two and three times as
+   long, and Tamil offers a line-breaker far fewer places to break. At the
+   40px floor the hero headline ran 58px off the side of a 375px phone.
+
+   So the floors come down for Tamil. The ceilings barely move, because on a
+   wide screen there is room for the longer words and the headings should
+   still look like the English ones. break-word is the backstop: a single
+   Tamil compound longer than the column breaks rather than bleeding off the
+   page, which is ugly but is the better of the two. */
+html[lang="ta"] .slide h1,
+html[lang="ta"] .slide h2{font-size:clamp(27px,6.6vw,74px);line-height:1.06;max-width:18ch}
+html[lang="ta"] .page-head h1{font-size:clamp(25px,5.2vw,60px);line-height:1.1}
+html[lang="ta"] .sec-head h2{font-size:clamp(22px,4.1vw,46px);line-height:1.14}
+html[lang="ta"] h1,
+html[lang="ta"] h2,
+html[lang="ta"] h3,
+html[lang="ta"] dt,
+html[lang="ta"] dd,
+html[lang="ta"] li,
+html[lang="ta"] p,
+html[lang="ta"] .chip,
+html[lang="ta"] .pill,
+html[lang="ta"] .eyebrow{overflow-wrap:break-word}
+/* break-word alone was not enough in the spec pills. Each dd is a flex item,
+   and a flex item's min-width defaults to auto — its own longest word — so the
+   box refused to narrow and the words never got the chance to break. Letting
+   it shrink to zero is what makes the wrap above take effect. Scoped to Tamil
+   because the English pills already fit, and because an unnecessary min-width
+   on a flex item is the kind of change that moves layout elsewhere. */
+html[lang="ta"] .spec-pills dt,
+html[lang="ta"] .spec-pills dd{min-width:0}
+
 html[lang="ta"] .eyebrow,
 html[lang="ta"] .chip,
 html[lang="ta"] .pill,

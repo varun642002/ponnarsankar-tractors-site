@@ -187,3 +187,66 @@ test('the Tamil search panel answers in Tamil and in English', async ({ page }) 
   expect(withEnglish.length, 'the Tamil index dropped its English keywords')
     .toBeGreaterThan(index.length / 2);
 });
+
+/* Every Tamil page, at the narrowest width worth supporting.
+ *
+ * Tamil sets wider than English — the same sentence in words two and three
+ * times as long, with far fewer places a line may break. The hero headline ran
+ * 58px off the side of a 375px phone before the display sizes were brought
+ * down for lang="ta", and nothing in the build or the English suite could have
+ * seen it: the English page at the same width is fine.
+ *
+ * This walks the whole Tamil tree rather than a sample, because the fault is
+ * per-string — one long compound in one heading on one page is all it takes.
+ */
+test('no Tamil page runs off the side of a phone', async ({ page }) => {
+  await page.goto('/index.html');
+  const paths = await page.evaluate(async () => {
+    const r = await fetch('/sitemap.xml');
+    const xml = await r.text();
+    return [...xml.matchAll(/<loc>[^<]*?\/ta\/([^<]*)<\/loc>/g)].map((m) => m[1] || 'index.html');
+  }).catch(() => null) ?? [];
+
+  const pages = paths.length ? paths : ['index.html'];
+  expect(pages.length, 'the sitemap should list the Tamil tree').toBeGreaterThan(15);
+
+  /* Measured against the English twin rather than against zero. Some pages are
+     wider than a phone in both languages and always were — the brochure is an
+     A4 print sheet, and a couple of spec tables sit in sideways scrollers that
+     report a pixel or two. Those are not this test's business. What it is
+     looking for is a page that overflows in Tamil and does not in English,
+     which is the signature of text that grew when it was translated. */
+  const measure = async (url) => {
+    await page.goto(url);
+    return page.evaluate(() => {
+      const doc = document.documentElement;
+      const out = { doc: doc.scrollWidth - doc.clientWidth, items: [] };
+      for (const e of document.querySelectorAll('h1,h2,h3,p,li,.btn,.chip,.eyebrow,b,strong')) {
+        if (e.className.toString().includes('sr-only')) continue;
+        if (['auto', 'scroll'].includes(getComputedStyle(e).overflowX)) continue;
+        let p = e.parentElement, scroller = false;
+        while (p && !scroller) {
+          if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX)) scroller = true;
+          p = p.parentElement;
+        }
+        if (scroller) continue;
+        const over = e.scrollWidth - e.clientWidth;
+        if (over > 2) out.items.push(`${e.tagName}.${e.className.toString().split(' ')[0]} +${over}px "${e.textContent.trim().slice(0, 24)}"`);
+      }
+      return out;
+    });
+  };
+
+  const faults = [];
+  for (const path of pages) {
+    const ta = await measure(`/ta/${path}`);
+    const en = await measure(`/${path}`);
+    /* a few px of slack: a different script lands on different sub-pixel
+       rounding, and that is not a layout fault */
+    if (ta.doc > en.doc + 4) {
+      faults.push(`ta/${path}: ${ta.doc}px past the window, where the English page is ${en.doc}px`);
+    }
+    for (const i of ta.items.slice(0, 3)) if (!en.items.length) faults.push(`ta/${path}: ${i}`);
+  }
+  expect(faults, 'Tamil text is overflowing its box').toEqual([]);
+});
