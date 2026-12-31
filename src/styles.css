@@ -1724,3 +1724,16 @@ main:focus{outline:none}
   .sizes td:first-child{grid-column:1/-1;font-size:15px}
   .sizes :is(th,td):nth-child(2){display:none}
 }
+/* Tamil words run longer than English ones and do not break, so two columns
+   need smaller type to hold them, and a narrow phone goes back to one. */
+@media (max-width:719px){
+  .plate,.badges,.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :lang(ta) .badge{padding:11px 9px}
+  :lang(ta) .badge b{font-size:14px}
+  :lang(ta) .foot-grid a{font-size:14px}
+  .model--part .maker{padding-inline:10px;letter-spacing:.06em}
+}
+@media (max-width:350px){
+  :lang(ta) :is(.badges,.foot-grid){grid-template-columns:minmax(0,1fr)}
+  .model--part .maker{white-space:normal}
+}

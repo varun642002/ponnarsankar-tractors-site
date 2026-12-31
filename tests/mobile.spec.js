@@ -456,3 +456,14 @@ test('every blade shows its fitting sizes without scrolling sideways', async ({ 
     expect(jumps, `${path}: jump links`).toEqual([true, true, true]);
   }
 });
+
+/* The two-to-a-row boxes held every English word and not every Tamil one,
+   and it showed first on the narrowest phones. */
+test('nothing runs off the side of a 320px phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/', '/ta/', '/products', '/ta/products', '/products/blades', '/ta/products/blades', '/ta/branches']) {
+    await page.goto(path);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(over, path).toBeLessThanOrEqual(0);
+  }
+});
