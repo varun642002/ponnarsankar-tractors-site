@@ -23,6 +23,8 @@
 import { business } from './data.mjs';
 
 export const ta = {
+  "The shop at Paramathi Velur, with machines standing outside": "பரமத்தி வேலூரில் உள்ள கடை, வெளியே இயந்திரங்கள் நிற்கின்றன",
+  "Open full size": "முழு அளவில் திறக்க",
   "Find your machine": "உங்களுக்கான இயந்திரத்தைக் கண்டறியுங்கள்",
   "Every range is demonstrated on your own land before you buy, with spares held at every branch.": "வாங்கும் முன் உங்கள் நிலத்திலேயே இயந்திரத்தை இயக்கிக் காட்டுவோம். உதிரி பாகங்கள் எல்லாக் கிளைகளிலும் இருப்பில் உள்ளன.",
   "We look after it once you own it": "வாங்கிய பிறகும் நாங்கள் கவனித்துக் கொள்கிறோம்",

@@ -708,11 +708,6 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 .pill-link:active{transform:translateX(2px) scale(.96);transition-duration:.09s}
 
 /* ---------- stats / why ---------- */
-.stat-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
-.stat{border-radius:var(--r-lg);padding:24px 20px;text-align:center;transition:transform .36s var(--spring),border-color .2s ease}
-.stat:hover{transform:translateY(-5px);border-color:var(--amber)}
-.stat b{display:block;font-family:var(--display);font-size:clamp(32px,4.4vw,46px);font-weight:800;color:var(--amber);line-height:1;font-variant-numeric:tabular-nums}
-.stat span{display:block;margin-top:8px;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
 
 .tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
 .tile{border-radius:var(--r-lg);padding:26px 24px;display:grid;gap:10px;align-content:start;min-width:0;transition:transform .36s var(--spring),border-color .2s ease}
@@ -740,12 +735,6 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 }
 /* the same shape without the checkmarks, for a row of links */
 .link-row{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
-.cert-grid{display:grid;gap:18px}
-@media (min-width:720px){.cert-grid{grid-template-columns:1fr 1fr}}
-.cert{border-radius:var(--r-lg);padding:20px;display:grid;gap:14px}
-.cert img{width:100%;aspect-ratio:1131/1615;object-fit:contain;border-radius:var(--r-md);background:#fff}
-.cert h3{font-size:20px}
-.cert p{font-size:15px;color:var(--ink-soft)}
 
 /* ---------- quote ---------- */
 .quote-panel{border-radius:var(--r-lg);padding:clamp(28px,4vw,54px)}
@@ -753,12 +742,8 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 .quote-panel footer{margin-top:20px;font-family:var(--mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
 .quote-panel footer b{display:block;font-family:var(--display);font-size:17px;letter-spacing:.02em;color:var(--ink);text-transform:none;margin-bottom:3px}
 /* the commitment panel is wide and was mostly empty on the right */
-.quote-panel--wide{display:grid;gap:28px;align-items:center}
-@media (min-width:900px){.quote-panel--wide{grid-template-columns:1.25fr 1fr;gap:44px}}
-.quote-shots{margin:0;min-width:0}
 /* the machine is cut out of its studio sweep, so it sits straight on the
    panel with no tile or frame around it */
-.quote-shots img{width:100%;aspect-ratio:4/3;object-fit:contain}
 
 /* ---------- branches ---------- */
 .branch-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}
@@ -1065,7 +1050,7 @@ main:focus{outline:none}
   /* the smallest labels sit at the legibility floor on a phone */
   .soon span,.foot-bottom{font-size:12px}
   .num,.maker,.seal,.spec-pills dt,.field label,.foot h3,.seo-block > summary,
-  .terms span,.terms span i,.plate dd,.badge span,.stat span,.crumbs,.note,
+  .terms span,.terms span i,.plate dd,.badge span,.crumbs,.note,
   .on-request,.hours{font-size:12px}
   .form-note{font-size:12.5px}
 }
@@ -1821,3 +1806,53 @@ html[lang="ta"] .h-say blockquote{font-size:clamp(20px,1.9vw,26px);line-height:1
 html[lang="ta"] .h-end h2{max-width:22em}
 html[lang="ta"] .plate dt{font-size:clamp(19px,2vw,27px)}
 @media (prefers-reduced-motion:reduce){.h-pic img{transition:none}.h-range:hover img{transform:none}}
+
+/* ================================================= about page */
+.a-head{border-radius:0;padding-block:clamp(120px,15vw,210px) clamp(44px,6vw,84px)}
+.a-head .page-head-img{opacity:1;object-position:50% 52%}
+.a-head::after{background:linear-gradient(90deg,rgba(1,32,23,.92),rgba(1,32,23,.72) 45%,rgba(1,32,23,.12) 85%)}
+.a-head h1{max-width:8.4em}
+.a-head h1 em{font-style:normal;color:var(--amber-bright)}
+.a-head .lede{max-width:46ch}
+@media (max-width:760px){
+  .a-head::after{background:linear-gradient(0deg,rgba(1,32,23,.95) 30%,rgba(1,32,23,.62) 70%,rgba(1,32,23,.5))}
+  .a-head .page-head-img{object-position:52% 50%}
+}
+@media (min-width:1000px){.a-head .page-head-img{width:124%;max-width:none;object-position:50% 48%}}
+.a-facts{background:var(--field);color:var(--on-field)}
+.a-facts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 24px;padding-block:28px}
+.a-fact b{display:block;font-family:var(--display);font-size:clamp(34px,4vw,54px);line-height:1;color:var(--amber-bright);font-variant-numeric:tabular-nums}
+.a-fact span{display:block;margin-top:6px;color:var(--on-field-soft)}
+@media (max-width:719px){.a-facts .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.a-story{display:grid;gap:28px;align-items:center}
+.a-shop{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:18% 50%;border-radius:var(--r-md);filter:brightness(1.15)}
+@media (min-width:1000px){.a-story{grid-template-columns:1fr 1fr;gap:64px}}
+
+.a-vow blockquote{margin:0;max-width:21em;font-family:var(--display);font-weight:700;font-size:clamp(30px,4.2vw,56px);line-height:1.1;text-wrap:balance}
+.a-vow footer{margin-top:22px;color:var(--on-field-soft)}
+.a-vow footer b{display:block;color:var(--on-field)}
+.a-vow{background:var(--field-deep)}
+.a-vow .h-end-img{opacity:.38}
+
+.a-why{display:grid;gap:24px}
+.a-why ul{list-style:none;margin:0;padding:0;display:grid;gap:0 44px;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.a-why li{border-top:1px solid var(--line);padding:18px 0 22px}
+.a-why h3{font-size:24px;margin-bottom:6px}
+.a-why p{color:var(--ink-soft)}
+@media (min-width:1000px){.a-why{grid-template-columns:4fr 8fr;gap:60px}}
+
+.a-certs{display:grid;gap:26px 16px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.a-certs > div{grid-column:1/-1}
+.a-certs h3{font-size:22px;margin:22px 0 4px}
+.a-certs h3 + p{color:var(--ink-soft);max-width:52ch}
+.a-cert{text-decoration:none;font-weight:600;color:var(--field)}
+.a-cert img{width:100%;aspect-ratio:1131/1615;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+.a-cert span{display:flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:4px}
+@media (min-width:1000px){.a-certs{grid-template-columns:5fr 3.4fr 3.4fr;gap:32px}.a-certs > div{grid-column:auto;padding-right:24px}}
+.a-watch{padding-top:0}
+
+html[lang="ta"] .a-vow blockquote{font-size:clamp(21px,2.6vw,34px);line-height:1.4;max-width:26em}
+html[lang="ta"] .a-why h3,html[lang="ta"] .a-certs h3{font-size:19px}
+html[lang="ta"] .a-fact span{font-size:14px}
+@media (max-width:719px){html[lang="ta"] .a-fact span{font-size:12.5px;line-height:1.45}}
