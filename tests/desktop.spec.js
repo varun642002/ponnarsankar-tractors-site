@@ -116,8 +116,7 @@ test('the business and all its shops are in the structured data', async ({ page 
   // one node per branch card on /branches, less the head office, which is the
   // top-level business rather than a child of it
   await page.goto('/branches.html');
-  // .soon is the "more branches coming" placeholder, not a shop
-  const cards = await page.locator('.branch:not(.soon):not(.area)').count();
+  const cards = await page.locator('.b-shop').count();
   await page.goto('/index.html');
   expect(data.subOrganization, 'every branch but the head office').toHaveLength(cards - 1);
 
@@ -257,7 +256,7 @@ test('the footer hours and service area come from the data, not from typing', as
   expect(foot).toContain('Monday to Saturday');
   for (const d of ['Namakkal', 'Tiruchirapalli', 'Karur']) expect(foot, d).toContain(d);
   await page.goto('/branches.html');
-  await expect(page.locator('.branch.area')).toHaveCount(1);
+  await expect(page.locator('.b-area')).toHaveCount(1);
 });
 
 test('a CSS aspect-ratio on an image is not overridden by its height attribute', async ({ page }) => {
@@ -648,7 +647,7 @@ test('every machine on every range page carries real specifications', async ({ p
 test('every branch carries a postcode, in the page and in the schema', async ({ page }) => {
   await page.goto('/branches.html');
   const r = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll('.branch')].map((b) => ({
+    const cards = [...document.querySelectorAll('.b-shop')].map((b) => ({
       name: b.querySelector('h3')?.textContent.trim(),
       text: b.innerText,
     }));
@@ -661,9 +660,9 @@ test('every branch carries a postcode, in the page and in the schema', async ({ 
       .map((o) => ({ name: o.name, pc: o.address.postalCode }));
     return { cards, schema };
   });
+  expect(r.cards.length, 'five shops').toBe(5);
   for (const c of r.cards) {
     // a shop without a postcode is harder to find, and weaker in local search
-    if (/district|service area|namakkal, tiruchirapalli/i.test(c.name || '')) continue;
     expect(c.text, `${c.name}: no postcode on the card`).toMatch(/\b\d{3}\s?\d{3}\b/);
   }
   expect(r.schema.length, 'branches in the structured data').toBeGreaterThan(0);

@@ -1,10 +1,10 @@
 import {
   business, carousel, branchCount, branchWord, products, partners, districts, heroCredentials,
-  support, branches,
+  support,
 } from '../data.mjs';
 import { esc, shell, img, SIZES } from '../layout.mjs';
 import { icon } from '../icons.mjs';
-import { localBusiness, quoteBlock, videoReviewBlock, faqSection, faqSchema, rangePhoto, makerList } from '../components.mjs';
+import { localBusiness, quoteBlock, videoReviewBlock, faqSection, faqSchema, rangePhoto, makerList, shopList } from '../components.mjs';
 
 /* The ranges as photographs. The first two run wide; the rest are three to a row. */
 const ORDER = ['power-tiller', 'round-baler'];
@@ -19,15 +19,6 @@ const rangePhotos = `<div class="h-ranges">${ranges
   <p>${esc(p.summary)}</p>
 </a>`)
   .join('\n')}</div>`;
-
-const shops = `<ul class="h-shops">${branches
-  .map((b) => `<li>
-  <div><h3>${esc(b.name)}</h3><small>${esc(b.kicker)}</small></div>
-  <address>${b.address.map(esc).join(',<br>')}</address>
-  <a class="h-tel" href="tel:${esc(b.phones[0].raw)}">${esc(b.phones[0].display)}</a>
-  ${b.maps ? `<a class="h-map" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>` : ''}
-</li>`)
-  .join('\n')}</ul>`;
 
 export function home(mode) {
   // The hero carries three things that do not change from slide to slide: who
@@ -143,7 +134,7 @@ export function home(mode) {
       <h2>${branchWord[0].toUpperCase() + branchWord.slice(1)} branches, one phone call away</h2>
       <p class="lede">Sales, spares and service at every location. Call ahead and we will keep the machine you want ready to look at.</p>
     </div>
-    ${shops}
+    ${shopList}
     <p class="hours">${esc(business.hours)}</p>
   </div>
 </section>

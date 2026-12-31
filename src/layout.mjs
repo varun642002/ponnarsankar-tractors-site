@@ -343,43 +343,11 @@ function footer(depth, current) {
 }
 
 
-/** Shared block: every branch as a glass card. */
-// Delivery and service reach beyond the towns with a shop in them. The
-// districts are counted off the branch list, never typed.
-const serviceArea = `<article class="branch area glass">
-  <p class="kicker">Delivery &amp; service</p>
-  <h3>${districts.slice(0, -1).join(', ')} and ${districts[districts.length - 1]}</h3>
-  <p class="tagline">Machines, spares and service go out from whichever branch is nearest to you. Tell us where the land is and we will say which one that is.</p>
-  <div class="cta-row">
-    <a class="btn btn-amber" href="tel:${business.phones[0].raw}">${esc(business.phones[0].display)}</a>
-    <a class="btn btn-glass" href="${business.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>
-  </div>
-</article>`;
-
-export function branchGrid() {
-  const cards = branches
-    .map(
-      (b) => `<article class="branch${b.head ? ' head' : ''} glass">
-  <p class="num">${esc(b.kicker)}</p>
-  <h3>${esc(b.name)}</h3>
-  <address>${b.address.map(esc).join(',<br>')}</address>
-  <div class="tel">${b.phones.map(telRow).join('\n')}</div>
-  ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
-  ${b.maps ? `<a class="pill-link" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>` : ''}
-</article>`,
-    )
-    .join('\n');
-
-  // Delivery and service reach past the towns that have a shop, so the grid
-  // ends with the area card rather than leaving the map looking like five dots.
-  return `<div class="branch-grid">${cards}\n${serviceArea}</div>
-<p class="hours">${esc(business.hours)}</p>`;
-}
-
-/** Shared block: the enquiry panel, used on the home and contact pages. */
-/* On a phone the panel is the form: the numbers and address beside it are in
-   the footer directly below, so only the contact page repeats them there. */
-export function enquiryPanel(depth, heading, { details = false } = {}) {
+/** Shared block: the enquiry panel. */
+/* `contacts: false` leaves the numbers, address and buttons out, for a page that has
+   already printed them large. On a phone they are always left out: the footer
+   directly below carries them. */
+export function enquiryPanel(depth, heading, { contacts = true } = {}) {
   // Opens on a prompt, not on the first range: an untouched list used to send
   // "Machine: Blades" on behalf of people who had never chosen blades.
   const machineOptions = '<option value="">Select a machine</option>\n' + products
@@ -394,18 +362,18 @@ export function enquiryPanel(depth, heading, { details = false } = {}) {
     )
     .join('\n');
 
-  return `<div class="panel-dark glass-dark on-dark${details ? '' : ' panel-brief'}">
+  return `<div class="panel-dark glass-dark on-dark panel-brief">
   <div class="two-col">
     <div>
       <p class="eyebrow">Enquiries</p>
       <h2>${heading}</h2>
       <p class="lede">Send an enquiry or simply call the head office. We answer in Tamil and English, Monday to Saturday.</p>
-      <div class="tel" style="margin-top:26px">${business.phones.map(telRow).join('\n')}</div>
+      ${contacts ? `<div class="tel" style="margin-top:26px">${business.phones.map(telRow).join('\n')}</div>
       <p class="form-note panel-address" style="margin-top:18px;padding-left:0">${business.address.lines.join(', ')}</p>
       <div class="cta-row">
         <a class="btn btn-amber" href="${business.whatsapp}" target="_blank" rel="noopener">Message on WhatsApp</a>
         <a class="btn btn-glass panel-map" href="${business.maps}" target="_blank" rel="noopener">Get directions</a>
-      </div>
+      </div>` : ''}
     </div>
     <form class="form" id="enquiry" data-wa="${esc(business.phones[0].raw)}" novalidate>
       <!-- Two reasons people write to a tractor shop, and they are not the
