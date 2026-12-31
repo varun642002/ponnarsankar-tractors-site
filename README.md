@@ -1,4 +1,4 @@
-# Ponnar Sankar Tractors
+# Ponnar Sankar Tractor Spares
 
 A redesign of [ponnarsankartractors.com](https://ponnarsankartractors.com/) — the site of a
 VST Tillers and Gomadhi Engineering dealership in Paramathi Velur, Namakkal, Tamil Nadu,
@@ -21,6 +21,19 @@ To serve from the real domain instead, set the origin so `sitemap.xml`, `robots.
 ```bash
 SITE_ORIGIN=https://ponnarsankartractors.com node build.mjs
 ```
+
+## Call and WhatsApp counts
+
+Taps on Call, WhatsApp and the enquiry form are counted by `functions/` (Cloudflare Pages
+Functions) into a D1 database, and read at `/clicks`. Only daily totals are kept: no cookies,
+no addresses, nothing a visitor typed. GitHub Pages cannot run functions, so nothing is
+counted there.
+
+The Pages project's production settings hold the two things it needs: the D1 binding `CLICKS`
+(database `ponnarsankar-clicks`) and the secret `STATS_KEY`, which opens `/clicks`. To change
+the key, change the secret and publish again. `functions/schema.sql` creates the table.
+
+Publish from the repository root, so wrangler finds `functions/`.
 
 ## Build and preview
 

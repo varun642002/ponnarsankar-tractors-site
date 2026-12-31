@@ -43,6 +43,8 @@ export const localBusiness = {
   '@type': 'AutoPartsStore',
   '@id': `${ORIGIN}/#business`,
   name: business.name,
+  // the web address and older listings use this one, so searches for it still match
+  alternateName: 'Ponnar Sankar Tractors',
   url: `${ORIGIN}/`,
   image: `${ORIGIN}/assets/share-card.jpg`,
   logo: `${ORIGIN}/assets/apple-touch-icon.png`,

@@ -3,7 +3,7 @@
 // than invented.
 
 export const business = {
-  name: 'Ponnar Sankar Tractors',
+  name: 'Ponnar Sankar Tractor Spares',
   tagline: 'Since 1988',
   since: 1988,
   /* The one figure for how long the shop has traded, counted from `since`.
@@ -961,7 +961,7 @@ export const videos = [
 export const faqs = [
   {
     q: 'Where can I buy a VST Shakti power tiller in Namakkal?',
-    a: 'Ponnar Sankar Tractors is an authorised VST Shakti dealer with five branches across Namakkal, Tiruchirapalli and Karur districts. The head office is on the bypass road at Padamudipaalayam, Paramathi Velur, Namakkal 638 182. All four VST power tiller models are stocked, demonstrated on your own land and serviced from every branch.',
+    a: 'Ponnar Sankar Tractor Spares is an authorised VST Shakti dealer with five branches across Namakkal, Tiruchirapalli and Karur districts. The head office is on the bypass road at Padamudipaalayam, Paramathi Velur, Namakkal 638 182. All four VST power tiller models are stocked, demonstrated on your own land and serviced from every branch.',
   },
   {
     q: 'Which VST power tiller is right for a small farm?',

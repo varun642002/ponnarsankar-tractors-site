@@ -13,3 +13,6 @@ ta-missing.json
 
 # the build the browser tests make, with a local address in it
 .test-dist/
+
+# local Cloudflare runtime state
+.wrangler/

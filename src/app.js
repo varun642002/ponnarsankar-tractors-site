@@ -242,6 +242,33 @@
       restore();
     }
   });
+  /* ---------- counting taps ---------- */
+  // One note per tap on a Call or WhatsApp button, so the shop can see which
+  // pages bring work in. It says which button and which page, never who, and
+  // never anything typed. functions/api/click.js keeps the daily totals.
+  // A beacon outlives the page, which matters when the tap opens another app.
+  function count(kind, about) {
+    try {
+      navigator.sendBeacon('/api/click', JSON.stringify({
+        kind: kind,
+        about: about || '',
+        page: location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/'),
+      }));
+    } catch (err) { /* the button must work whether or not it is counted */ }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = a.getAttribute('href');
+    if (href.indexOf('tel:') === 0) return count('call', href.slice(4));
+    if (!/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) return;
+    // which machine: its own card on a range page, or the range's card
+    var model = a.closest('.model[id]');
+    var card = a.closest('.card');
+    var open = card && card.querySelector('.card-open');
+    count('whatsapp', model ? model.id : open ? open.getAttribute('href').split('/').pop().replace('.html', '') : '');
+  });
+
   /* ---------- enquiry form ---------- */
   // There is no server behind this. Rather than ask someone to copy text into
   // WhatsApp themselves, the form writes the message and opens a chat with the
@@ -272,7 +299,7 @@
       // picks up the phone knows before reading any of it whether this is a
       // sale or a machine standing in a field.
       var lines = [
-        fixing ? 'Repair or spares — Ponnar Sankar Tractors' : 'Enquiry for Ponnar Sankar Tractors',
+        fixing ? 'Repair or spares — Ponnar Sankar Tractor Spares' : 'Enquiry for Ponnar Sankar Tractor Spares',
         'Name: ' + name,
         'Phone: ' + phone,
       ];
@@ -298,6 +325,7 @@
       var to = (opt && opt.getAttribute('data-wa')) || form.getAttribute('data-wa') || '';
       var href = 'https://wa.me/' + to.replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(text);
 
+      count('enquiry');
       var win = window.open(href, '_blank', 'noopener');
       note.className = 'form-ok';
       if (win) {

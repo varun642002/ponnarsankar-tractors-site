@@ -92,7 +92,7 @@ Sitemap: ${ORIGIN}/sitemap.xml
 
 // A plain-text brief for the assistants that look for one. It repeats what
 // the pages already say; it is a front door, not a second set of facts.
-const llms = `# Ponnar Sankar Tractors
+const llms = `# Ponnar Sankar Tractor Spares
 
 > Authorised VST Shakti power tiller dealer and Gomadhi Engineering certified
 > partner in Paramathi Velur, Namakkal, Tamil Nadu, India. Selling, servicing
