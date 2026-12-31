@@ -1553,6 +1553,12 @@ test('call, WhatsApp and enquiry taps are counted, and carry nothing personal', 
     { url: '/api/click', kind: 'whatsapp', about: 'power-tiller', page: '/ta/products' },
   ]);
 
+  await page.goto('/branches.html');
+  await page.locator('.b-shop a[href*="wa.me"]').nth(1).click();
+  expect(await sent()).toEqual([
+    { url: '/api/click', kind: 'whatsapp', about: '+918807650277', page: '/branches' },
+  ]);
+
   await page.goto('/products/blades.html');
   await page.locator('.model a[href*="wa.me"]').first().click();
   await page.locator('#enquiry [name="name"]').fill('Someone Private');
@@ -1562,6 +1568,21 @@ test('call, WhatsApp and enquiry taps are counted, and carry nothing personal', 
     { url: '/api/click', kind: 'whatsapp', about: 'm-bull-power', page: '/products/blades' },
     { url: '/api/click', kind: 'enquiry', about: '', page: '/products/blades' },
   ]);
+});
+
+test('each shop on the branches page can be messaged on its own number', async ({ page }) => {
+  for (const path of ['/branches.html', '/ta/branches.html']) {
+    await page.goto(path);
+    const shops = await page.locator('.b-shop').evaluateAll((els) => els.map((s) => ({
+      call: s.querySelector('a[href^="tel:"]').getAttribute('href').replace(/\D/g, ''),
+      chat: [...s.querySelectorAll('a[href*="wa.me"]')].map((a) => new URL(a.href).pathname.slice(1)),
+    })));
+    expect(shops.length).toBe(5);
+    for (const s of shops) expect(s.chat, path).toEqual([s.call]);
+    // and it is the number the enquiry form would write to for that branch
+    const form = await page.locator('#f-branch option').evaluateAll((o) => o.map((x) => x.dataset.wa.replace(/\D/g, '')));
+    expect(shops.map((s) => s.call)).toEqual(form);
+  }
 });
 
 test('the counter keeps good taps, drops rubbish, and hides the totals', async () => {
