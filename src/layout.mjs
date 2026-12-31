@@ -132,6 +132,9 @@ export const SIZES = {
   rangeWide: '(min-width:1560px) 684px, (min-width:1300px) calc(50vw - 96px), (min-width:1000px) calc(50vw - 52px), calc(100vw - 36px)',
   range: '(min-width:1560px) 448px, (min-width:1300px) calc(33vw - 72px), (min-width:1000px) calc(33vw - 43px), calc(50vw - 26px)',
   half: '(min-width:1000px) 56vw, 100vw',
+  // the shop front and the two certificates on the about page
+  shop: '(min-width:1560px) 660px, (min-width:1000px) 46vw, calc(100vw - 36px)',
+  certHalf: '(min-width:1000px) 26vw, calc(50vw - 26px)',
 };
 
 /** Where the built site will be served from. build.mjs imports this so the
@@ -486,7 +489,7 @@ export const tickerBar = `<div class="ticker on-dark" role="complementary" aria-
 </div>`;
 
 /** Shared block: the inner-page header with breadcrumbs. */
-export function pageHead(depth, { title, lede, image, crumbs }) {
+export function pageHead(depth, { title, lede, image, crumbs, cls = '' }) {
   const p = up(depth);
   const trail = crumbs
     .map((c, i) =>
@@ -495,7 +498,7 @@ export function pageHead(depth, { title, lede, image, crumbs }) {
         : `<a href="${p + c.href}">${esc(c.label)}</a>`,
     )
     .join('<span>/</span>');
-  return `<section class="page-head on-dark">
+  return `<section class="page-head on-dark${cls ? ` ${cls}` : ''}">
   ${image ? img(image, { cls: 'page-head-img', prefix: p, sizes: SIZES.full, eager: true }) : ''}
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb">${trail}</nav>
