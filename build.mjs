@@ -16,7 +16,7 @@ import { guidesIndex, guidePage } from './src/pages/guides.mjs';
 import { notFound } from './src/pages/not-found.mjs';
 import { brochure } from './src/pages/brochure.mjs';
 import { ORIGIN } from './src/layout.mjs';
-import { searchRecords } from './src/search.mjs';
+import { line, searchRecords } from './src/search.mjs';
 import { walkHtml, translatable } from './src/i18n.mjs';
 import { ta, keepEnglish } from './src/ta.mjs';
 import { climbUrls, alternates, toggle, address, cleanLink, cleanLinks, TA } from './src/lang.mjs';
@@ -225,7 +225,7 @@ await writeFile(join(dist, 'app.js'), `${appJs}\n${searchJs}`);
 // The index the panel fetches the first time it opens. It is written from the
 // same data the pages are built from, so a result can never name a machine the
 // site no longer sells.
-const records = searchRecords.map((r) => ({ ...r, u: cleanLink(r.u) }));
+const records = searchRecords.map(({ parts, ...r }) => ({ ...r, u: cleanLink(r.u) }));
 await writeFile(join(dist, 'search.json'), JSON.stringify(records));
 
 /* The Tamil tree's own index, at /ta/search.json.
@@ -242,9 +242,29 @@ await writeFile(join(dist, 'search.json'), JSON.stringify(records));
    page may well type "rotavator" or a model number in Latin script, since that
    is what is written on the machine, and dropping them would make the Tamil
    search strictly worse than the English one. */
-const taSearch = records.map((r) => {
-  const out = { ...r };
-  for (const key of ['t', 's', 'k']) if (ta[r[key]]) out[key] = ta[r[key]];
+const plainText = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&middot;/g, '·')
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')
+  .replace(/\s+/g, ' ').trim();
+const searchTamil = (text) => {
+  const key = text.replace(/&/g, '&amp;');
+  const found = ta[key] ?? ta[text];
+  if (found) return plainText(found);
+  // running English with no translation is reported like any other gap
+  if (/(?<![\w-])[a-z]{3,}(?![\w-])/.test(text) && !keepEnglish.has(text)) {
+    const e = missing.get(text) || { n: 0, where: new Set() };
+    e.n++; e.where.add('search.json');
+    missing.set(text, e);
+  }
+  return text;
+};
+const taSearch = records.map((r, i) => {
+  const { parts } = searchRecords[i];
+  const out = {
+    ...r,
+    t: searchTamil(r.t),
+    s: line(parts.map((p) => (/\w/.test(p) ? searchTamil(p) : p)).join('')),
+    k: searchTamil(r.k),
+  };
   /* fold the English title and subtitle into the keywords, so a query in
      either language still reaches the record */
   out.x = [r.x, r.t, r.s].filter(Boolean).join(' ');

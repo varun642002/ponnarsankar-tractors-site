@@ -305,3 +305,75 @@ test('the Menu button opens the menu on a desktop, in both languages', async ({ 
     await expect(page.locator('#drawer')).toBeHidden();
   }
 });
+
+/* The words the scripts write are not in the HTML, so the build cannot
+ * translate them. Each was still English on a Tamil page until this test. */
+test('messages that appear while using a Tamil page are in Tamil', async ({ page }) => {
+  const tamil = /[\u0B80-\u0BFF]/;
+  // names and model numbers may stay in Latin script; ordinary words may not
+  const english = /(?<![\w-])[a-z]{3,}(?![\w-])/;
+  await page.addInitScript(() => {
+    window.__opened = [];
+    window.__allow = true;
+    window.open = (url) => { window.__opened.push(url); return window.__allow ? {} : null; };
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.resolve() } });
+  });
+
+  await page.goto('/ta/contact.html');
+  const copy = page.locator('.copy').first();
+  const before = await copy.innerText();
+  await copy.click();
+  await expect(copy).toHaveText('நகலானது');
+  await expect(copy).toHaveText(before, { timeout: 4000 });
+
+  const note = page.locator('#form-note');
+  const send = page.locator('#enquiry button[type="submit"]');
+  await page.fill('#f-name', 'முருகன்');
+  await page.fill('#f-phone', '9876543210');
+  for (const [mode, allow] of [['buy', true], ['buy', false], ['fix', true]]) {
+    await page.locator(`label[for="mode-${mode}"]`).click();
+    await page.evaluate((a) => { window.__allow = a; }, allow);
+    await send.click();
+    await expect(note).toContainText('9876543210');
+    const said = await note.innerText();
+    expect(said).toMatch(tamil);
+    expect(said, `${mode}: English in the form's message`).not.toMatch(english);
+    const sent = await page.evaluate(() => new URL(window.__opened.at(-1)).searchParams.get('text'));
+    expect(sent, `${mode}: English in the WhatsApp message`).not.toMatch(english);
+    expect(sent).toContain('முருகன்');
+  }
+
+  await page.keyboard.press('Escape');
+  await page.locator('#burger').click();
+  await page.locator('.drawer-search').click();
+  const hint = page.locator('#search-hint');
+  await page.locator('#search-input').fill('zzzz');
+  await expect(hint).toContainText('எதுவும் கிடைக்கவில்லை');
+  await page.locator('#search-input').fill('baler');
+  await expect(hint).toContainText('முடிவு');
+  await page.locator('#search-input').fill('');
+  await expect(hint).toHaveText(tamil);
+
+  await page.goto('/ta/index.html');
+  for (const [button, status] of [['#slide-next', '#slide-status'], ['#voice-next', '#voice-status']]) {
+    // a single review ships without controls
+    if (!(await page.locator(button).count())) continue;
+    await page.locator(button).evaluate((b) => b.click());
+    await expect(page.locator(status)).toHaveText(tamil);
+    expect(await page.locator(status).textContent()).not.toMatch(english);
+  }
+  for (const id of ['#slide-pause', '#voice-pause']) {
+    if (!(await page.locator(id).count())) continue;
+    for (let press = 0; press < 2; press++) {
+      await page.locator(id).evaluate((b) => b.click());
+      expect(await page.locator(id).getAttribute('aria-label')).toMatch(tamil);
+    }
+  }
+});
+
+test('every result in the Tamil search is described in Tamil', async ({ page }) => {
+  await page.goto('/ta/index.html');
+  const index = await page.evaluate(async () => (await fetch('search.json')).json());
+  expect(index.filter((r) => r.s && !/[\u0B80-\u0BFF]/.test(r.s)).map((r) => r.s)).toEqual([]);
+  expect(index.some((r) => 'parts' in r), 'the build-only field shipped').toBe(false);
+});

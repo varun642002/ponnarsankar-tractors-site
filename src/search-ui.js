@@ -21,7 +21,9 @@
   // box that cannot search. Reaching this line means it can.
   openBtns.forEach(function (b) { b.hidden = false; });
 
-  var REST = 'A machine, a size, a town or a question.';
+  var tamil = document.documentElement.lang === 'ta';
+  // the page ships the resting hint already in its own language
+  var REST = hint.textContent;
   var base = document.body.getAttribute('data-base') || '';
   var records = null;
   var loading = null;
@@ -41,7 +43,9 @@
 
   // A machine is more often what was meant than the page it happens to sit on,
   // so a tie between two equal matches is broken by what kind of thing it is.
-  var KINDS = { Machine: 0, Range: 1, Guide: 2, Question: 3, Branch: 4, Page: 5 };
+  var KINDS = tamil
+    ? { 'இயந்திரம்': 0, 'வகை': 1, 'வழிகாட்டி': 2, 'கேள்வி': 3, 'கிளை': 4, 'பக்கம்': 5 }
+    : { Machine: 0, Range: 1, Guide: 2, Question: 3, Branch: 4, Page: 5 };
 
   var score = function (r, words) {
     var title = r.t.toLowerCase();
@@ -105,10 +109,13 @@
     input.setAttribute('aria-expanded', shown.length ? 'true' : 'false');
 
     if (!shown.length) {
-      hint.textContent = 'Nothing matches that. Try a maker, a size, or a town.';
+      hint.textContent = tamil
+        ? 'எதுவும் கிடைக்கவில்லை. ஒரு நிறுவனம், ஒரு அளவு அல்லது ஒரு ஊரைத் தேடிப் பாருங்கள்.'
+        : 'Nothing matches that. Try a maker, a size, or a town.';
       return;
     }
-    hint.textContent = shown.length === 1 ? 'One match.' : shown.length + ' matches, best first.';
+    if (tamil) hint.textContent = shown.length === 1 ? 'ஒரு முடிவு.' : shown.length + ' முடிவுகள், மிகப் பொருத்தமானது முதலில்.';
+    else hint.textContent = shown.length === 1 ? 'One match.' : shown.length + ' matches, best first.';
     for (var j = 0; j < shown.length; j++) list.appendChild(row(shown[j][1], j));
   };
 
