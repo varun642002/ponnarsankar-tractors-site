@@ -1,15 +1,12 @@
 import {
   business, carousel, branchCount, branchWord, products, partners, districts, heroCredentials,
-  support, brandGroups, branches,
+  support, branches,
 } from '../data.mjs';
 import { esc, shell, img, SIZES } from '../layout.mjs';
 import { icon } from '../icons.mjs';
-import { localBusiness, quoteBlock, videoReviewBlock, faqSection, faqSchema } from '../components.mjs';
+import { localBusiness, quoteBlock, videoReviewBlock, faqSection, faqSchema, rangePhoto, makerList } from '../components.mjs';
 
-/* The ranges as photographs. Two of them carry a better picture here than on
-   their own card, because the card's own file is under 350px wide and would be
-   soft at this size. The first two run wide; the rest are three to a row. */
-const LARGE = { 'power-tiller': 'assets/tiller-95.webp', blades: 'assets/blade-bull-power-hd.png' };
+/* The ranges as photographs. The first two run wide; the rest are three to a row. */
 const ORDER = ['power-tiller', 'round-baler'];
 const ranges = [...products].sort((a, b) => {
   const at = (p) => (ORDER.includes(p.slug) ? ORDER.indexOf(p.slug) : p.slug === 'blades' ? 99 : 9);
@@ -17,18 +14,10 @@ const ranges = [...products].sort((a, b) => {
 });
 const rangePhotos = `<div class="h-ranges">${ranges
   .map((p, i) => `<a class="h-range${i < 2 ? ' is-wide' : ''}" href="products/${p.slug}.html">
-  <span class="h-pic">${img(LARGE[p.slug] ?? p.image, { alt: '', sizes: i < 2 ? SIZES.rangeWide : SIZES.range })}</span>
+  <span class="h-pic">${img(rangePhoto(p), { alt: '', sizes: i < 2 ? SIZES.rangeWide : SIZES.range })}</span>
   <h3>${esc(p.name)}</h3>
   <p>${esc(p.summary)}</p>
 </a>`)
-  .join('\n')}</div>`;
-
-const makers = `<div class="h-makers">${brandGroups
-  .map((b) => `<div class="h-maker">
-  <h3>${esc(b.maker)}</h3>
-  ${b.standing ? `<span class="seal">${esc(b.standing)}</span>` : ''}
-  <p>${esc(b.note)}</p>
-</div>`)
   .join('\n')}</div>`;
 
 const shops = `<ul class="h-shops">${branches
@@ -134,7 +123,7 @@ export function home(mode) {
       <h2>Who builds the machines we sell</h2>
       <p class="lede">Who built a machine tells you where its spares come from and who stands behind the warranty.</p>
     </div>
-    ${makers}
+    ${makerList()}
   </div>
 </section>
 

@@ -42,26 +42,17 @@ test('the products dropdown opens on hover and lists every machine', async ({ pa
   expect(await menu.locator('a').count()).toBeGreaterThanOrEqual(7);
 });
 
-test('a product card lifts and lights under the pointer', async ({ page }) => {
+test('the products page shows every range once, with a large photograph', async ({ page }) => {
   await page.goto('/products.html');
-  const card = page.locator('.card').first();
-  await card.scrollIntoViewIfNeeded();
-
-  const glow = () => card.evaluate((el) => getComputedStyle(el, '::after').opacity);
-  expect(await glow(), 'unlit until the pointer arrives').toBe('0');
-
-  await card.hover();
-  await expect.poll(glow, { message: 'the card should light up' }).toBe('1');
-  const lifted = await card.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).f);
-  expect(lifted, 'and lift off the page').toBeLessThan(-2);
-
-  // the light follows the pointer rather than sitting in the middle
-  const box = await card.boundingBox();
-  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
-  const a = await card.evaluate((el) => el.style.getPropertyValue('--mx'));
-  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * 0.8);
-  const b = await card.evaluate((el) => el.style.getPropertyValue('--mx'));
-  expect(a).not.toBe(b);
+  const hrefs = await page.locator('main .card-open').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(hrefs.length).toBe(8);
+  expect(new Set(hrefs).size, 'no range listed twice').toBe(8);
+  const widths = await page.locator('.p-range .h-pic').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+  expect(Math.min(...widths)).toBeGreaterThan(300);
+  // the links under the headline must each land on a section that is there
+  const jumps = await page.locator('.p-jump a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(jumps.length).toBe(4);
+  for (const id of jumps) await expect(page.locator(`section${id}`)).toHaveCount(1);
 });
 
 test('the enquiry form addresses the branch that was chosen', async ({ page }) => {
@@ -176,19 +167,19 @@ test('the header and footer crests actually render', async ({ page }) => {
 
 test('every machine card offers a price on WhatsApp, naming that machine', async ({ page }) => {
   await page.goto('/products.html');
-  const cards = page.locator('.grid > .card');
+  const cards = page.locator('.p-range');
   const n = await cards.count();
-  expect(n, 'one card per range').toBeGreaterThan(3);
+  expect(n, 'one block per range').toBe(8);
   for (let i = 0; i < n; i++) {
     const card = cards.nth(i);
-    const name = (await card.locator('h3').innerText()).split('\n')[0].trim();
+    const name = (await card.locator('.card-open').innerText()).split('\n')[0].trim();
     const href = await card.locator('.card-price').getAttribute('href');
     // the point of the button is that the branch does not have to ask which
     // machine was meant, so the name has to be in the message itself
     expect(decodeURIComponent(href), name).toContain(name);
     expect(href).toContain('wa.me/');
     // and it belongs in the card
-    await expect(card.locator('.card-foot .card-price')).toHaveCount(1);
+    await expect(card.locator('.p-foot .card-price')).toHaveCount(1);
   }
   // an anchor inside an anchor is invalid and its tap ambiguous, which is why
   // the card is a div with a stretched link rather than one big <a>
@@ -205,10 +196,10 @@ test('each job on the products page lists its ranges, with a true count', async 
   for (const id of ['soil', 'harvest', 'haulage']) {
     const sec = page.locator(`section#${id}`);
     await expect(sec, `#${id} must exist on the products page`).toHaveCount(1);
-    const rows = await sec.locator('.job-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    const rows = await sec.locator('.card-open').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
     expect(rows.length, `#${id} ranges`).toBeGreaterThan(0);
     linked.push(...rows);
-    total += Number((await sec.locator('.eyebrow').first().innerText()).match(/\d+/)[0]);
+    total += Number((await sec.locator('.p-count').innerText()).match(/\d+/)[0]);
   }
   expect(new Set(linked).size, 'no range listed under two jobs').toBe(linked.length);
   let models = 0;
@@ -295,9 +286,9 @@ test('a CSS aspect-ratio on an image is not overridden by its height attribute',
     expect(bad, `images ignoring their aspect-ratio on ${path}`).toEqual([]);
   }
 
-  // and the visible consequence: one row of cards, all the same height
+  // and the visible consequence: photographs side by side are the same height
   await page.goto('/products.html');
-  const heights = await page.locator('.card-img').evaluateAll((els) =>
+  const heights = await page.locator('.p-ranges--3 .h-pic').evaluateAll((els) =>
     els.map((e) => Math.round(e.getBoundingClientRect().height)),
   );
   expect(new Set(heights).size, `card image heights: ${heights.join(', ')}`).toBe(1);
@@ -416,30 +407,7 @@ test('the carousel controls are off the photograph but still reachable', async (
   await expect(page.locator('#slide-pause')).toHaveAttribute('aria-label', /play|resume/i);
 });
 
-test('the two rails scroll sideways and the crest is never squeezed', async ({ page }) => {
-  await page.goto('/products.html');
-
-  for (const [sel, what] of [
-    ['.grid', 'the range rail'],
-    ['.brands', 'the distributor rail'],
-  ]) {
-    const rail = await page.locator(sel).evaluate((el) => ({
-      overflowX: getComputedStyle(el).overflowX,
-      tabindex: el.getAttribute('tabindex'),
-      role: el.getAttribute('role'),
-      label: el.getAttribute('aria-label'),
-      // the things in the rail, not the rail's own children: the logo rail's
-      // scroll container holds one <ul>, and the marks are inside that
-      items: el.querySelectorAll('li, .card, .brand, article').length || el.children.length,
-    }));
-    expect(rail.overflowX, `${what} must scroll sideways`).toBe('auto');
-    // a scroll container that only a mouse can reach fails WCAG 2.1.1
-    expect(rail.tabindex, `${what} must be reachable from a keyboard`).toBe('0');
-    expect(rail.role, `${what} needs a role for that tab stop to make sense`).toBe('region');
-    expect(rail.label, `${what} needs a name`).toBeTruthy();
-    expect(rail.items, `${what} should hold something`).toBeGreaterThan(2);
-  }
-
+test('the crest is never squeezed', async ({ page }) => {
   await page.goto('/index.html');
   // the crest sits in a shrinking flex item, so it must opt out of max-width
   // 280 is below any phone, deliberately: the squeeze showed up first at the
@@ -473,7 +441,7 @@ test('no badge is ever drawn empty', async ({ page }) => {
     // border and padding, so an empty one still draws as a little blank
     // lozenge, which looks like a bug and says nothing.
     const blanks = await page.evaluate(() =>
-      ['.seal', '.chip', '.job-count', '.card-price', '.pill-link']
+      ['.seal', '.chip', '.card-price', '.pill-link']
         .flatMap((sel) => [...document.querySelectorAll(sel)])
         .filter((el) => !el.textContent.trim() && !el.querySelector('img,svg'))
         .map((el) => `${el.tagName}.${el.className}`),
@@ -484,11 +452,11 @@ test('no badge is ever drawn empty', async ({ page }) => {
 
 test('a range card opens its page wherever you click, except on the price', async ({ page }) => {
   await page.goto('/products.html');
-  const card = page.locator('.grid > .card').first();
+  const card = page.locator('.p-range').first();
   await card.scrollIntoViewIfNeeded();
 
   // the name is the link, and it stretches over the whole card
-  const href = await card.locator('h3 a.card-open').getAttribute('href');
+  const href = await card.locator('a.card-open').getAttribute('href');
   expect(href, 'the card must lead somewhere').toMatch(/^products\/[a-z-]+$/);
   await expect(card.locator('.pill-link'), 'the View details pill is gone').toHaveCount(0);
 
@@ -506,7 +474,7 @@ test('a range card opens its page wherever you click, except on the price', asyn
     );
 
   // empty space low in the card, and the photograph, both open the range
-  expect(await hit(box.x + box.width / 2, box.y + box.height * 0.75)).toBe('card');
+  expect(await hit(box.x + box.width / 2, box.y + box.height * 0.6)).toBe('card');
   expect(await hit(box.x + box.width / 2, box.y + 40)).toBe('card');
 
   // but the price button keeps its own tap
@@ -514,7 +482,7 @@ test('a range card opens its page wherever you click, except on the price', asyn
   expect(await hit(btn.x + btn.width / 2, btn.y + btn.height / 2)).toBe('price');
 
   // and clicking the card really navigates
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.75);
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.6);
   await page.waitForURL(/products\/[a-z-]+$/);
 });
 
@@ -1224,7 +1192,7 @@ test('the customer reviews show the machine they are about', async ({ page }) =>
 
   await page.goto('/products.html');
   const href = await page
-    .locator('.card h3 a, .product-card h3 a, a')
+    .locator('a')
     .evaluateAll(
       (as, name) =>
         as.find((a) => a.textContent.trim().toLowerCase() === name.toLowerCase())?.getAttribute('href'),
@@ -1578,9 +1546,9 @@ test('call, WhatsApp and enquiry taps are counted, and carry nothing personal', 
   ]);
 
   await page.goto('/ta/products');
-  await page.locator('.card .card-price').first().click();
+  await page.locator('.p-range .card-price').first().click();
   expect(await sent()).toEqual([
-    { url: '/api/click', kind: 'whatsapp', about: 'blades', page: '/ta/products' },
+    { url: '/api/click', kind: 'whatsapp', about: 'power-tiller', page: '/ta/products' },
   ]);
 
   await page.goto('/products/blades.html');

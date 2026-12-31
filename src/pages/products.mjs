@@ -1,93 +1,71 @@
-import { business, products, countWord, waAbout, useCases, useCaseCount, branchCount } from '../data.mjs';
+import { business, products, countWord, waAbout, useCases, useCaseCount, branchCount, support } from '../data.mjs';
 import { esc, enquiryPanel, pageHead, shell, img, SIZES, ORIGIN, modelId } from '../layout.mjs';
-import { badgeStrip, productCards, supportTiles, brandBlocks, specChips, breadcrumbSchema } from '../components.mjs';
+import { rangeBlock, makerList, supportTiles, breadcrumbSchema } from '../components.mjs';
 
 /* -------------------------------------------------------- products index */
 
 const rangeWord = countWord(products.length);
 
+const bySlug = (slug) => products.find((p) => p.slug === slug);
+
 export function productsIndex() {
+  const blades = bySlug('blades');
   const body = `${pageHead(0, {
     title: 'Our products',
     lede: `${rangeWord[0].toUpperCase()}${rangeWord.slice(1)} ranges of farm machinery, all stocked, demonstrated on your own land and serviced from the branch you bought them from.`,
     image: 'assets/hero-cultivator.webp',
     crumbs: [{ label: 'Home', href: 'index.html' }, { label: 'Products' }],
+    cls: 'a-head',
   })}
 
-<section class="band">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Equipment range</p>
-        <h2>Choose a range to see every model and its specifications</h2>
-      </div>
-      <p class="lede">We are authorised dealers for VST Tillers Tractors and Gomadhi Engineering, and we build the cultivators, tippers and tankers ourselves.</p>
-    </div>
-    ${productCards()}
-  </div>
-</section>
+<div class="home">
+<nav class="p-jump on-dark" aria-label="Jump to a kind of work">
+  <div class="wrap">${useCases.map((u) => `<a href="#${u.slug}">${esc(u.title)}</a>`).join('\n')}
+    <a href="#${blades.slug}">${esc(blades.name)}</a></div>
+</nav>
 
 ${useCases
   .map(
-    (u) => `<section class="band band-tight" id="${u.slug}">
+    (u, i) => `<section class="h-band${i % 2 ? ' h-tint' : ''}" id="${u.slug}">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">${useCaseCount(u)} models</p>
-        <h2>${esc(u.title)}</h2>
-      </div>
-      <p class="lede">${esc(u.body)}</p>
+    <div class="h-head">
+      <h2>${esc(u.title)}</h2>
+      <div><p class="lede">${esc(u.body)}</p><p class="p-count">${useCaseCount(u)} models</p></div>
     </div>
-    <div class="job-rows">${u.ranges
-      .map((slug) => products.find((p) => p.slug === slug))
-      .map(
-        (p) => `<a class="job-row glass" href="products/${p.slug}.html">
-  ${img(p.image, { cls: 'job-row-img', alt: esc(p.name), sizes: SIZES.thumb })}
-  <div>
-    <h3>${esc(p.name)}<span class="ta">${p.ta}</span></h3>
-    <p>${esc(p.summary)}</p>
-    ${specChips(p.models[0])}
-  </div>
-  <span class="pill-link">${p.models.length} model${p.models.length > 1 ? 's' : ''} &rarr;</span>
-</a>`,
-      )
+    <div class="p-ranges p-ranges--${u.ranges.length}">${u.ranges
+      .map((slug) => rangeBlock(bySlug(slug), { sizes: u.ranges.length < 3 ? SIZES.rangeWide : SIZES.rangeThird }))
       .join('\n')}</div>
   </div>
 </section>`,
   )
   .join('\n')}
 
-<section class="band" id="brands">
+<section class="h-band h-tint" id="${blades.slug}">
+  <div class="wrap p-ranges--1">${rangeBlock(blades, { level: 2, sizes: SIZES.rangeWide })}</div>
+</section>
+
+<section class="h-band" id="brands">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Who builds them</p>
-        <h2>Two makers we are appointed by, and one workshop that is ours</h2>
-      </div>
+    <div class="h-head">
+      <h2>Two makers we are appointed by, and one workshop that is ours</h2>
       <p class="lede">Knowing who built a machine tells you where its spares come from and who stands behind the warranty.</p>
     </div>
-    ${brandBlocks()}
+    ${makerList({ links: true })}
   </div>
 </section>
 
-<section class="band"><div class="wrap">${badgeStrip}</div></section>
-
-<section class="band">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Support</p>
-        <h2>Bought here, serviced here</h2>
-      </div>
-      <p class="lede">Every machine we sell is installed, demonstrated and serviced by the branch it came from.</p>
-    </div>
-    ${supportTiles}
+<section class="h-care p-support on-dark">
+  ${img('assets/hero-tiller.webp', { cls: 'h-care-img', alt: '', sizes: SIZES.half })}
+  <div class="h-care-copy">
+    <h2>Bought here, serviced here</h2>
+    <ul>${support.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('\n')}</ul>
   </div>
 </section>
 
-<section class="band">
+<section class="h-band">
   <div class="wrap">${enquiryPanel(0, 'Not sure which machine fits your land?')}</div>
-</section>`;
+</section>
+</div>`;
 
   return shell({
     current: 'products',

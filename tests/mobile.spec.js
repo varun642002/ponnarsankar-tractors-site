@@ -63,7 +63,7 @@ for (const path of PAGES) {
           getComputedStyle(el, '::after').position === 'absolute' &&
           getComputedStyle(el, '::after').inset === '0px';
         if (stretched) {
-          const box = el.closest('.card, .brand, .job, .dist');
+          const box = el.closest('.p-range, .h-maker, .job, .dist');
           if (box) r = box.getBoundingClientRect();
         }
         if (r.height < 44) out.push(`${measured} ${Math.round(r.height)}px`);

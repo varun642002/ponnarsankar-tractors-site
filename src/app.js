@@ -211,20 +211,6 @@ const say = (en, ta) => (document.documentElement.lang === 'ta' ? ta : en);
     start();
   }
 
-  /* ---------- a light under the pointer on the cards ---------- */
-  // One listener on the document rather than two per card: there are fourteen
-  // of them on the products page. Fine pointers only — on a touch screen the
-  // light would land wherever the last tap was and stay there.
-  if (!stillness && window.matchMedia('(pointer:fine)').matches) {
-    document.addEventListener('pointermove', function (e) {
-      var card = e.target && e.target.closest ? e.target.closest('.card') : null;
-      if (!card) return;
-      var r = card.getBoundingClientRect();
-      card.style.setProperty('--mx', Math.round(((e.clientX - r.left) / r.width) * 100) + '%');
-      card.style.setProperty('--my', Math.round(((e.clientY - r.top) / r.height) * 100) + '%');
-    }, { passive: true });
-  }
-
   /* ---------- copy a phone number ---------- */
   function selectText(btn) {
     var span = btn.parentNode.querySelector('.tel-num');
@@ -273,9 +259,9 @@ const say = (en, ta) => (document.documentElement.lang === 'ta' ? ta : en);
     var href = a.getAttribute('href');
     if (href.indexOf('tel:') === 0) return count('call', href.slice(4));
     if (!/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) return;
-    // which machine: its own card on a range page, or the range's card
+    // which machine: its own card on a range page, or the range's block
     var model = a.closest('.model[id]');
-    var card = a.closest('.card');
+    var card = a.closest('.p-range');
     var open = card && card.querySelector('.card-open');
     count('whatsapp', model ? model.id : open ? open.getAttribute('href').split('/').pop().replace('.html', '') : '');
   });
