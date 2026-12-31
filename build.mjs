@@ -19,10 +19,13 @@ import { ORIGIN } from './src/layout.mjs';
 import { searchRecords } from './src/search.mjs';
 import { walkHtml, translatable } from './src/i18n.mjs';
 import { ta, keepEnglish } from './src/ta.mjs';
-import { climbUrls, alternates, toggle, address, TA } from './src/lang.mjs';
+import { climbUrls, alternates, toggle, address, cleanLink, cleanLinks, TA } from './src/lang.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const dist = join(here, 'dist');
+// The browser tests build with a local SITE_ORIGIN, so they build somewhere
+// else (SITE_DIST). They once shared dist/, and a dist/ left behind by a test
+// run was uploaded by hand: the live site then named 127.0.0.1 as its address.
+const dist = join(here, process.env.SITE_DIST || 'dist');
 // ORIGIN comes from src/layout.mjs, which also writes it into og:image, so the
 // sitemap, the canonical links and the share card cannot point at two places.
 // Override when deploying elsewhere:
@@ -124,7 +127,7 @@ ${[
   ['Branch addresses and directions', 'branches.html'],
   ['About the business', 'about.html'],
   ['Contact', 'contact.html'],
-].map(([label, path]) => `- [${label}](${ORIGIN}/${path})`).join('\n')}
+].map(([label, path]) => `- [${label}](${address(ORIGIN, path)})`).join('\n')}
 
 ## Notes
 - Prices are quoted, not published: they move with model, attachments and subsidy.
@@ -190,17 +193,17 @@ for (const [path, html] of pages) {
   const d = depthOf(path);
   await writeFile(
     join(dist, path),
-    withAddress(html, path).replaceAll('<!--LANG-->', toggle('en', path, d)),
+    cleanLinks(withAddress(html, path).replaceAll('<!--LANG-->', toggle('en', path, d)), ORIGIN),
   );
   await mkdir(dirname(join(dist, TA, path)), { recursive: true });
   await writeFile(
     join(dist, TA, path),
-    withAddress(toTamil(html, path, d), `${TA}/${path}`),
+    cleanLinks(withAddress(toTamil(html, path, d), `${TA}/${path}`), ORIGIN),
   );
 }
 // Served for any unknown path, so it is not in the sitemap and its links are
 // resolved against the deploy's base path rather than the path that was typed.
-await writeFile(join(dist, '404.html'), notFound(new URL(ORIGIN + '/').pathname));
+await writeFile(join(dist, '404.html'), cleanLinks(notFound(new URL(ORIGIN + '/').pathname), ORIGIN));
 await writeFile(join(dist, 'index.artifact.html'), home('fragment'));
 await writeFile(join(dist, 'sitemap.xml'), sitemap);
 await writeFile(join(dist, 'robots.txt'), robots),
@@ -222,7 +225,8 @@ await writeFile(join(dist, 'app.js'), `${appJs}\n${searchJs}`);
 // The index the panel fetches the first time it opens. It is written from the
 // same data the pages are built from, so a result can never name a machine the
 // site no longer sells.
-await writeFile(join(dist, 'search.json'), JSON.stringify(searchRecords));
+const records = searchRecords.map((r) => ({ ...r, u: cleanLink(r.u) }));
+await writeFile(join(dist, 'search.json'), JSON.stringify(records));
 
 /* The Tamil tree's own index, at /ta/search.json.
 
@@ -238,7 +242,7 @@ await writeFile(join(dist, 'search.json'), JSON.stringify(searchRecords));
    page may well type "rotavator" or a model number in Latin script, since that
    is what is written on the machine, and dropping them would make the Tamil
    search strictly worse than the English one. */
-const taSearch = searchRecords.map((r) => {
+const taSearch = records.map((r) => {
   const out = { ...r };
   for (const key of ['t', 's', 'k']) if (ta[r[key]]) out[key] = ta[r[key]];
   /* fold the English title and subtitle into the keywords, so a query in

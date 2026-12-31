@@ -479,7 +479,7 @@ test('a range card opens its page wherever you click, except on the price', asyn
 
   // the name is the link, and it stretches over the whole card
   const href = await card.locator('h3 a.card-open').getAttribute('href');
-  expect(href, 'the card must lead somewhere').toMatch(/^products\/.+\.html$/);
+  expect(href, 'the card must lead somewhere').toMatch(/^products\/[a-z-]+$/);
   await expect(card.locator('.pill-link'), 'the View details pill is gone').toHaveCount(0);
 
   const box = await card.boundingBox();
@@ -505,7 +505,7 @@ test('a range card opens its page wherever you click, except on the price', asyn
 
   // and clicking the card really navigates
   await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.75);
-  await page.waitForURL(/products\/.+\.html/);
+  await page.waitForURL(/products\/[a-z-]+$/);
 });
 
 test('the header stays on one row, crest and all, at every width', async ({ page }) => {
@@ -973,12 +973,12 @@ test('search finds a machine by its name, its size and its maker', async ({ page
   // a model number
   let hits = await ask('165');
   expect(hits[0].title, 'the 165 is not the first answer for "165"').toContain('165');
-  expect(hits[0].href).toContain('products/power-tiller.html#');
+  expect(hits[0].href).toContain('products/power-tiller#');
 
   // a fitment size, which only the variant tables carry
   hits = await ask('14.5');
   expect(hits.length, 'no blade found for a hole size we stock').toBeGreaterThan(2);
-  for (const h of hits) expect(h.href).toContain('products/blades.html#');
+  for (const h of hits) expect(h.href).toContain('products/blades#');
 
   // a maker's name
   hits = await ask('gomadhi');
@@ -1503,4 +1503,50 @@ test('a jump to a section lands below the sticky header, not behind it', async (
     expect(Math.abs(parseInt(measured, 10) - box.height), 'measured height is stale')
       .toBeLessThanOrEqual(2);
   }
+});
+
+/* The live site once named 127.0.0.1 as its own address, and /contact.html
+   redirects to /contact, so every address handed out has to be the short one. */
+test('links, canonicals and the sitemap use addresses without .html', async ({ page }) => {
+  for (const path of ['/', '/products', '/products/rotavator', '/guides', '/brochure', '/ta/', '/ta/about']) {
+    const res = await page.goto(path);
+    expect(res.status(), path).toBe(200);
+    const long = await page.evaluate((here) => [
+      ...[...document.querySelectorAll('a[href], link[rel=canonical], link[rel=alternate]')]
+        .map((a) => a.getAttribute('href'))
+        .filter((h) => /\.html([?#]|$)/.test(h) && (!/^https?:/.test(h) || h.startsWith(here))),
+      ...[...document.querySelectorAll('script[type="application/ld+json"]')]
+        .flatMap((s) => s.textContent.match(/[^"]*\.html/g) || []),
+    ], new URL(page.url()).origin);
+    expect(long, path).toEqual([]);
+  }
+  const xml = await (await page.request.get('/sitemap.xml')).text();
+  expect(xml).not.toContain('.html');
+});
+
+test('the counts on the pages agree with the lists behind them', async ({ page }) => {
+  const years = new Date().getFullYear() - 1988;
+  await page.goto('/about');
+  const about = await page.locator('main').innerText();
+  expect(about).toContain('Five locations');
+  expect(about).toContain(`${years} years of experience`);
+  await page.goto('/');
+  await expect(page.locator('.plate')).toContainText(`${years} years`);
+  const ranges = await page.locator('.grid > .card').count();
+  expect(ranges).toBe(8);
+  await page.goto('/products');
+  await expect(page.locator('.page-head .lede')).toContainText('Eight ranges');
+});
+
+test('an enquiry never names a machine nobody chose', async ({ page }) => {
+  await page.goto('/contact');
+  await expect(page.locator('#f-machine option:checked')).toHaveText('Select a machine');
+  for (const id of ['#f-name', '#f-phone']) await expect(page.locator(id)).toHaveAttribute('required', '');
+  await page.evaluate(() => { window.open = () => null; });
+  await page.fill('#f-name', 'Murugan');
+  await page.click('#enquiry button[type="submit"]');
+  await expect(page.locator('#f-phone')).toBeFocused();
+  await page.fill('#f-phone', '9876543210');
+  await page.click('#enquiry button[type="submit"]');
+  await expect(page.locator('#form-note')).toContainText('Machine: not decided yet');
 });

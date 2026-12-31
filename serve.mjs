@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = join(dirname(fileURLToPath(import.meta.url)), 'dist');
+const root = join(dirname(fileURLToPath(import.meta.url)), process.env.SITE_DIST || 'dist');
 const port = Number(process.env.PORT || 4321);
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -23,14 +23,16 @@ const types = {
 
 createServer(async (req, res) => {
   const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const file = join(root, normalize(path === '/' ? '/index.html' : path));
+  const file = join(root, normalize(path));
   if (!file.startsWith(root)) {
     res.writeHead(403).end('forbidden');
     return;
   }
   try {
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' });
+    // as the host does it: /about is about.html, /ta/ is ta/index.html
+    const found = path.endsWith('/') ? join(file, 'index.html') : extname(file) ? file : `${file}.html`;
+    const body = await readFile(found);
+    res.writeHead(200, { 'content-type': types[extname(found)] || 'application/octet-stream' });
     res.end(body);
   } catch {
     // Match the host: unknown paths get 404.html with a 404 status.

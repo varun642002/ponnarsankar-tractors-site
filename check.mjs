@@ -48,8 +48,20 @@ const resolveRef = (page, ref) => {
   const joined = posix.join(dir === '.' ? '' : dir, clean.replace(/^\//, ''));
   const path = normalize(joined).split('\\').join('/');
   // a link to a directory is served by its index.html
-  return path.endsWith('/') ? path + 'index.html' : path;
+  if (path === '.' || path === './') return 'index.html';
+  if (path.endsWith('/')) return path + 'index.html';
+  // pages are linked without .html, the way the host serves them
+  return posix.extname(path) ? path : path + '.html';
 };
+
+// 0. a local address anywhere means this build was made for a test or preview.
+//    It went live once: canonical links, the sitemap and the share image all
+//    named a machine nobody else can reach.
+for (const f of present) {
+  if (!/\.(html|xml|txt|json|js|css)$/.test(f)) continue;
+  const local = /(127\.0\.0\.1|localhost|0\.0\.0\.0)(:\d+)?/.exec(await readFile(join(dist, f), 'utf8'));
+  if (local) fail(f, `contains the local address ${local[0]} — rebuild with: node build.mjs`);
+}
 
 const attrs = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
 
@@ -186,7 +198,7 @@ if (!home) {
   const expected = new Set(
     pages
       .filter((p) => p !== '404.html')
-      .map((p) => home + p.replace(/(^|\/)index\.html$/, '$1')),
+      .map((p) => home + p.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '')),
   );
   for (const want of expected) if (!locs.includes(want)) fail('sitemap.xml', `does not list ${want}`);
   for (const got of locs) if (!expected.has(got)) fail('sitemap.xml', `lists something unexpected: ${got}`);

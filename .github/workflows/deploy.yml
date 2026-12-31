@@ -97,12 +97,13 @@ jobs:
             echo "ready=true" >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID is not set, so the live site was not updated."
+            [ -n "$TOKEN" ] || echo "::warning::LIVE SITE NOT UPDATED: the repository secret CLOUDFLARE_API_TOKEN is missing or empty."
+            [ -n "$ACCOUNT" ] || echo "::warning::LIVE SITE NOT UPDATED: the repository secret CLOUDFLARE_ACCOUNT_ID is missing or empty."
           fi
 
       - name: Build the site
         if: steps.creds.outputs.ready == 'true'
-        run: node build.mjs
+        run: node build.mjs && node check.mjs
 
       - name: Publish to Cloudflare Pages
         if: steps.creds.outputs.ready == 'true'

@@ -850,6 +850,8 @@ tr:last-child td{border-bottom:0}
 .form{display:grid;gap:14px;min-width:0}
 .field{display:grid;gap:7px;min-width:0}
 .field label{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--on-field-soft);padding-left:16px}
+.field label .req{letter-spacing:0;text-transform:none}
+.field [aria-invalid="true"]{border-color:var(--amber-bright)}
 .field input,.field select,.field textarea{
   font-family:var(--body);font-size:15px;color:var(--on-field);
   background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);

@@ -68,7 +68,7 @@ export function home(mode) {
     <!-- A dt/dd pair only means anything inside a dl. These were in plain
          divs, so four figures and their labels were read out as loose text. -->
     <dl class="plate">
-      <div class="glass-dark"><dt>${business.decadesTrading}</dt><dd>In business</dd></div>
+      <div class="glass-dark"><dt>${business.yearsTrading} years</dt><dd>In business</dd></div>
       <div class="glass-dark"><dt>${branchCount} branches</dt><dd>Across Tamil Nadu</dd></div>
       <div class="glass-dark"><dt>${products.length} ranges</dt><dd>Of farm machinery</dd></div>
       <div class="glass-dark"><dt>${partners.length} dealerships</dt><dd>${partners.map((x) => x.name.split(' ')[0]).join(' and ')}</dd></div>

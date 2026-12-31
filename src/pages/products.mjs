@@ -1,13 +1,15 @@
-import { business, products, waAbout, useCases, useCaseCount, branchCount } from '../data.mjs';
+import { business, products, countWord, waAbout, useCases, useCaseCount, branchCount } from '../data.mjs';
 import { esc, enquiryPanel, pageHead, shell, img, SIZES, ORIGIN, modelId } from '../layout.mjs';
 import { badgeStrip, productCards, supportTiles, brandBlocks, specChips, breadcrumbSchema } from '../components.mjs';
 
 /* -------------------------------------------------------- products index */
 
+const rangeWord = countWord(products.length);
+
 export function productsIndex() {
   const body = `${pageHead(0, {
     title: 'Our products',
-    lede: 'Seven ranges of farm machinery, all stocked, demonstrated on your own land and serviced from the branch you bought them from.',
+    lede: `${rangeWord[0].toUpperCase()}${rangeWord.slice(1)} ranges of farm machinery, all stocked, demonstrated on your own land and serviced from the branch you bought them from.`,
     image: 'assets/hero-cultivator.webp',
     crumbs: [{ label: 'Home', href: 'index.html' }, { label: 'Products' }],
   })}
