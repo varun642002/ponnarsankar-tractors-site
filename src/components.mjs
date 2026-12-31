@@ -178,16 +178,6 @@ export const videoReviewBlock = `<div class="vreviews" tabindex="0" role="region
   )
   .join('\n')}</div>`;
 
-export const supportTiles = `<div class="tiles tiles--support">${support
-  .map(
-    (s) => `<div class="tile glass">
-  <p class="num">${esc(s.kicker)}</p>
-  <h3>${esc(s.title)}</h3>
-  <p>${esc(s.body)}</p>
-</div>`,
-  )
-  .join('\n')}</div>`;
-
 /* Customers, one at a time. The left of the old panel was empty, so each
    review now shows the machine it is about — the picture comes from that
    range's own entry, so it cannot show a baler beside a word about a tiller.

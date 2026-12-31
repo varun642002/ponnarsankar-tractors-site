@@ -383,7 +383,7 @@ test('every result in the Tamil search is described in Tamil', async ({ page }) 
 test('no Tamil heading breaks in the middle of a word', async ({ page }) => {
   for (const width of [320, 390, 1366]) {
     await page.setViewportSize({ width, height: 800 });
-    for (const path of ['/ta/about', '/ta/products', '/ta/subsidy', '/ta/contact', '/ta/branches']) {
+    for (const path of ['/ta/about', '/ta/products', '/ta/subsidy', '/ta/contact', '/ta/branches', '/ta/products/power-tiller', '/ta/products/cultivator', '/ta/products/blades', '/ta/products/tipper']) {
       await page.goto(path);
       const cut = await page.evaluate(() => {
         const out = [];

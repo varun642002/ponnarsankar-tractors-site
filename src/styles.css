@@ -638,11 +638,6 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 
 /* ---------- stats / why ---------- */
 
-.tiles{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
-.tile{border-radius:var(--r-lg);padding:26px 24px;display:grid;gap:10px;align-content:start;min-width:0;transition:transform .36s var(--spring),border-color .2s ease}
-.tile:hover{transform:translateY(-5px);border-color:var(--amber)}
-.tile h3{font-size:21px}
-.tile p{font-size:15.5px;color:var(--ink-soft)}
 .num{
   font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--amber);text-transform:uppercase;
   justify-self:start;padding:6px 13px;border-radius:var(--r-pill);
@@ -690,42 +685,7 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 .on-dark .copy{color:var(--on-field-soft);border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08)}
 .on-dark .copy:hover{border-color:var(--amber-bright);color:var(--amber-bright)}
 
-/* ---------- product detail ---------- */
-.product-layout{display:grid;gap:24px}
-@media (min-width:980px){.product-layout{grid-template-columns:250px 1fr;gap:34px;align-items:start}}
-.side{border-radius:var(--r-lg);padding:14px;display:grid;gap:4px;min-width:0}
-@media (min-width:980px){.side{position:sticky;top:110px}}
-.side h2{font-family:var(--mono);font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-soft);padding:8px 16px 10px}
-.side a{
-  text-decoration:none;font-size:15.5px;padding:10px 16px;border-radius:var(--r-pill);
-  border:1px solid transparent;transition:background .18s ease,border-color .18s ease,color .18s ease;
-}
-.side a:hover{background:var(--glass-strong);border-color:var(--line)}
-.side a[aria-current="page"]{
-  background:linear-gradient(180deg,var(--fill),var(--fill-deep));color:var(--fill-ink);font-weight:600;
-}
-.model{border-radius:var(--r-lg);padding:clamp(20px,3vw,34px);display:grid;gap:22px;min-width:0;margin-bottom:18px}
-@media (min-width:840px){.model{grid-template-columns:320px 1fr;align-items:start;gap:30px}}
-.model-media{margin:0;padding:14px;border-radius:var(--r-md);background:var(--glass-strong);border:1px solid var(--line);min-width:0}
-.model-media img{width:100%;aspect-ratio:4/3;object-fit:contain;border-radius:12px}
-.model-info{display:grid;gap:16px;min-width:0;align-content:start}
-/* grid items default to min-width:auto, which lets the wide spec table stretch the page */
-.model-info > *{min-width:0}
-.model-top{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline;justify-content:space-between}
-.model h3{font-size:clamp(24px,3.2vw,34px)}
-.maker{
-  font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);
-  padding:6px 13px;border-radius:var(--r-pill);border:1px solid rgba(250,204,21,.45);white-space:nowrap;
-}
-.model p{color:var(--ink-soft);font-size:15.5px;max-width:68ch}
-.spec-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
-.spec-pills div{
-  display:flex;align-items:baseline;gap:10px;min-width:0;
-  padding:9px 16px;border-radius:var(--r-pill);
-  background:var(--glass-strong);border:1px solid var(--line);
-}
-.spec-pills dt{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft);margin:0}
-.spec-pills dd{margin:0;font-family:var(--display);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+/* ---------- tables ---------- */
 .table-scroll{overflow-x:auto;border-radius:var(--r-md);border:1px solid var(--line)}
 table{border-collapse:collapse;width:100%;min-width:520px;font-size:15px}
 th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line)}
@@ -948,7 +908,7 @@ main:focus{outline:none}
   .copy,.chip{display:inline-flex;align-items:center;font-size:12px}
   .copy{padding:0 14px}
   .side h2,th{font-size:12px}
-  .foot a,.side a,.nav-menu a,.drawer a,.link-row .pill-link,.crumbs a{
+  .foot a,.nav-menu a,.drawer a,.link-row .pill-link,.crumbs a{
     min-height:44px;display:flex;align-items:center;
   }
   /* a dot large enough to hit, with the bar drawn inside the target */
@@ -962,7 +922,7 @@ main:focus{outline:none}
   .dot[aria-selected="true"]::before{background:var(--fill);border-color:var(--fill)}
   /* the smallest labels sit at the legibility floor on a phone */
   .soon span,.foot-bottom{font-size:12px}
-  .num,.maker,.seal,.spec-pills dt,.field label,.foot h3,.seo-block > summary,
+  .num,.maker,.seal,.field label,.foot h3,.seo-block > summary,
   .terms span,.terms span i,.plate dd,.crumbs,.note,
   .on-request{font-size:12px}
   .form-note{font-size:12.5px}
@@ -1050,8 +1010,6 @@ main:focus{outline:none}
 /* ===================================================== model groups */
 /* A range whose models fit different machines is split under headings, so
    you can find your own machine without reading past everyone else's. */
-.model-group{display:grid;gap:16px;margin-bottom:34px}
-.model-group:last-child{margin-bottom:0}
 .group-head{
   display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;
   font-size:20px;margin:0;padding-bottom:10px;border-bottom:2px solid var(--amber);
@@ -1406,9 +1364,6 @@ main:focus{outline:none}
   /* the whole card is the link, so an arrow is enough to say so */
   .video-info .eyebrow{display:none}
 
-  .tiles{gap:10px}
-  .tile{padding:16px 18px;gap:6px}
-  .tiles--support .num{display:none}
 
   /* the dealership points repeat the support section just above */
   .voice-pic img{height:150px}
@@ -1422,37 +1377,18 @@ main:focus{outline:none}
   .foot ul{gap:0}
   .foot a{padding-inline:6px}
 
-  /* the other ranges, as one row to push along */
-  .side{position:relative;display:flex;overflow-x:auto;padding:8px;gap:6px}
-  .side h2{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
-  .side a{flex:none;white-space:nowrap}
-
-  /* a blade: small picture beside the name, then its sizes */
-  .model--part{grid-template-columns:92px 1fr;gap:12px;padding:14px;margin-bottom:0;align-items:center}
-  .model-group{gap:12px}
-  .model--part .model-info{display:contents}
-  .model--part > .model-media{padding:5px;grid-row:1}
-  .model--part .model-info > *{grid-column:1/-1}
-  .model--part .model-info > .model-top{grid-column:2;grid-row:1;gap:6px}
-  .model--part h3{font-size:22px}
-  .model--part .said,.model--part .table-cap,.model--part .model-enquire{display:none}
-  /* the heading over the group already says what these fit */
-  .model--part .spec-pills > div:first-child{display:none}
-  .model--part .spec-pills div{padding:5px 13px}
-  .model--part .spec-pills dd{font-size:16px}
-  .model--part .btn{width:100%;justify-content:center}
   /* All the figures at once, with no sideways scroll: hole and centre
      distance are the two that decide the fit, and centre was off-screen.
      Each size is its name over a row of four figures. Type is dropped
      because it is the same down the column and in the label just above. */
-  .sizes table{display:block;min-width:0;font-size:14px}
-  .sizes :is(thead,tbody){display:block}
-  .sizes tr{display:grid;grid-template-columns:1fr 1fr 1.3fr .8fr;gap:1px 8px;padding:8px 12px;border-bottom:1px solid var(--line);position:relative}
-  .sizes tbody tr:last-child{border-bottom:0}
-  .sizes :is(th,td){padding:0;border:0;min-width:0}
-  .sizes th{white-space:normal;letter-spacing:0;text-transform:none;font-size:12px;line-height:1.3;align-self:end;overflow-wrap:anywhere}
-  .sizes th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .sizes td:first-child{grid-column:1/-1;font-size:15px}
+  .fold table{display:block;min-width:0;font-size:14px}
+  .fold :is(thead,tbody){display:block}
+  .fold tr{display:grid;grid-template-columns:1fr 1fr 1.3fr .8fr;gap:1px 8px;padding:8px 12px;border-bottom:1px solid var(--line);position:relative}
+  .fold tbody tr:last-child{border-bottom:0}
+  .fold :is(th,td){padding:0;border:0;min-width:0}
+  .fold th{white-space:normal;letter-spacing:0;text-transform:none;font-size:12px;line-height:1.3;align-self:end;overflow-wrap:anywhere}
+  .fold th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .fold td:first-child{grid-column:1/-1;font-size:15px}
   .sizes :is(th,td):nth-child(2){display:none}
 }
 /* Tamil words run longer than English ones and do not break, so two columns
@@ -1461,11 +1397,9 @@ main:focus{outline:none}
   .plate,.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* half a row is too narrow for the longest word in the promises */
   :lang(ta) .foot-grid a{font-size:14px}
-  .model--part .maker{padding-inline:10px;letter-spacing:.06em}
 }
 @media (max-width:350px){
   :lang(ta) .foot-grid{grid-template-columns:minmax(0,1fr)}
-  .model--part .maker{white-space:normal}
 }
 
 /* ================================================= home page, below the hero */
@@ -1763,3 +1697,78 @@ html[lang="ta"] .a-head h1{max-width:16em}
 }
 html[lang="ta"] .b-shop h3{font-size:21px}
 html[lang="ta"] .b-main h3{font-size:clamp(21px,2.2vw,29px)}
+
+/* ======================================================= machine pages */
+/* One machine to a row: a large photograph, then its figures in a plain
+   list. Fourteen blades are a list to scan, so those sit two to a row. */
+.m-head .lede{max-width:58ch}
+.m-ranges .wrap{gap:0 28px}
+.m-ranges a[aria-current]{color:var(--amber-bright)}
+.m-list{padding-top:clamp(30px,3.6vw,54px)}
+.m-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;margin-bottom:18px}
+.home .m-top h2{font-size:clamp(20px,1.9vw,26px);color:var(--field)}
+.m-top a,.m-enquire{display:inline-flex;align-items:center;min-height:44px;font-weight:600;color:var(--field)}
+.model{display:grid;gap:22px;min-width:0;padding-block:clamp(26px,3.4vw,48px);border-top:1px solid var(--line);scroll-margin-top:var(--head-h,90px)}
+.model-media{margin:0;padding:14px;border-radius:var(--r-md);background:#fff;border:1px solid var(--line);min-width:0;align-self:start}
+/* scale-down: some makers' photographs are small, and are not blown up */
+.model-media img{display:block;width:100%;aspect-ratio:4/3;object-fit:scale-down}
+.model-info{display:grid;gap:18px;min-width:0;align-content:start}
+.model-info > *,.model > .fold{min-width:0}
+.model h3{font-size:clamp(28px,3vw,42px)}
+.model-info > p{color:var(--ink-soft);max-width:60ch}
+.maker{color:var(--ink-soft);font-size:15px}
+.m-specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px;margin:0}
+.m-specs div{padding:9px 0;border-top:1px solid var(--line)}
+.m-specs dt{color:var(--ink-soft);font-size:14px}
+.m-specs dd{margin:0;font-weight:600;font-size:18px;line-height:1.35;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+html[lang="ta"] .m-specs dd{font-size:16px}
+.model .cta-row{align-items:center;gap:8px 24px;margin-top:0}
+.table-cap{font-weight:600;margin-bottom:10px}
+@media (min-width:840px){
+  .model:not(.model--part){grid-template-columns:5fr 6fr;gap:28px clamp(30px,4.4vw,60px)}
+  .model > .fold{grid-column:1/-1}
+}
+
+.model-group + .model-group{margin-top:clamp(40px,5vw,72px)}
+.group-note{color:var(--ink-soft);max-width:70ch;margin-top:12px}
+.m-parts{display:grid;gap:0 clamp(28px,4vw,56px)}
+.model--part{grid-template-columns:130px minmax(0,1fr);gap:12px 18px;align-items:center;align-content:start;padding-block:24px}
+.model--part .model-info{display:contents}
+.model--part .model-media{padding:6px;grid-row:1/3;align-self:center}
+.model--part .model-info > *{grid-column:1/-1}
+.model--part .model-info > .model-top{grid-column:2;grid-row:1}
+.model--part h3{font-size:27px}
+.model--part :is(.said,.table-cap){display:none}
+/* the heading over the group already says what these fit */
+.model--part .m-specs > div:first-child{display:none}
+.model--part .model-top{align-self:end}
+.model--part .m-specs{grid-column:2;grid-row:2;align-self:start;display:flex;flex-wrap:wrap;gap:0 18px}
+.model--part .m-specs div{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;padding:0;border:0}
+.model--part .m-specs dd{font-size:16px}
+.sizes table{min-width:0}
+.sizes :is(th,td){padding:9px 10px}
+.sizes th{white-space:normal;letter-spacing:.02em;text-transform:none;font-family:var(--body);font-size:13px;line-height:1.3;vertical-align:bottom}
+.sizes td{white-space:nowrap}
+.sizes td:first-child{white-space:normal}
+@media (min-width:1100px){.m-parts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:719px){
+  /* the other ranges, as one row to push along */
+  .m-ranges .wrap{flex-wrap:nowrap;overflow-x:auto;gap:0 22px;padding-block:4px}
+  .m-ranges a{flex:none;white-space:nowrap}
+  .model{gap:16px}
+  .model-info{gap:14px}
+  .m-specs{gap:0 18px}
+  .m-specs div{padding:6px 0}
+  .m-specs dd{font-size:16px}
+  .model--part{grid-template-columns:92px minmax(0,1fr);gap:10px 14px;padding-block:18px}
+  .model--part h3{font-size:23px}
+  .model--part .btn{width:100%;justify-content:center}
+  .sizes :is(th,td){padding:0}
+  .m-ranges a[aria-current]{order:-1}
+  /* what each size is for is a phrase, so it takes its own line */
+  .fold:not(.sizes) tr{grid-template-columns:1.2fr 1fr .8fr}
+  .fold:not(.sizes) :is(th,td):nth-child(5){grid-column:1/-1}
+  html[lang="ta"] .m-specs dd{font-size:14.5px}
+}
+html[lang="ta"] .model h3{font-size:clamp(21px,2.2vw,30px)}
+html[lang="ta"] .model--part h3{font-size:20px}

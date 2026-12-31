@@ -114,9 +114,9 @@ export const SIZES = {
   card: '300px',
   // the review videos are portrait phone footage on a sideways rail
   vreview: '232px',
-  model: '(min-width:840px) 292px, calc(100vw - 92px)',
-  // on a long range a phone draws the part small, beside its name
-  part: '(min-width:840px) 292px, (min-width:720px) calc(100vw - 92px), 80px',
+  model: '(min-width:1200px) 492px, (min-width:840px) 40vw, calc(100vw - 66px)',
+  // on a long range the part is drawn small, beside its name
+  part: '(min-width:720px) 130px, 84px',
   // the job rows draw a small square beside the text, never more than 150px
   // Thumbnails are deliberately under-served: tapping one opens the lightbox,
   // which loads the largest variant, so the grid does not need full density.
