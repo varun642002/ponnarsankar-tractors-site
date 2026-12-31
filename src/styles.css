@@ -1,6 +1,6 @@
 /* Contents
    tokens · layout helpers · glass primitives · header · mobile drawer
-   carousel hero · page header · section heads · badges · cards · stats
+   carousel hero · page header · section heads · stats
    quote · branches · product detail · gallery · forms
    social rail · footer · mobile rail · tamil · phone overrides
 
@@ -620,78 +620,7 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 .sec-head h2{font-size:clamp(32px,4.6vw,50px)}
 .sec-head .lede{margin-top:0}
 
-/* ---------- badges ---------- */
-.badges{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
-.badge{
-  display:flex;align-items:center;gap:14px;padding:14px 20px 14px 14px;
-  border-radius:var(--r-pill);min-width:0;
-}
-.badge i{
-  width:40px;height:40px;flex:none;border-radius:var(--r-pill);display:grid;place-items:center;
-  background:linear-gradient(180deg,var(--fill),var(--fill-deep));color:var(--fill-ink);
-  font-style:normal;font-family:var(--display);font-weight:800;font-size:15px;
-}
-.badge b{display:block;font-family:var(--display);font-size:18px;letter-spacing:.02em}
-.badge span{font-family:var(--mono);font-size:11.5px;color:var(--ink-soft);line-height:1.5;display:block;margin-top:2px}
-
 /* ---------- cards ---------- */
-/* The ranges run sideways rather than wrapping onto rows: one rail you push
-   along, which is how a shelf of machines reads. It is a real scroll
-   container, so it keeps the trackpad, the touch swipe, the scrollbar and
-   shift+wheel for free — and carries tabindex and a label in the markup so a
-   keyboard can scroll it too, which a bare overflow box cannot. */
-.grid{
-  display:flex;gap:18px;overflow-x:auto;overflow-y:visible;
-  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
-  /* room for the cards' hover lift and shadow, which a clipped box would cut */
-  padding:8px 4px 18px;margin:-8px -4px -18px;
-  scroll-padding-inline:4px;
-}
-.grid > .card{flex:0 0 clamp(265px,78vw,320px);scroll-snap-align:start}
-@media (min-width:760px){.grid > .card{flex-basis:300px}}
-.grid::-webkit-scrollbar{height:8px}
-.grid::-webkit-scrollbar-thumb{background:var(--line-strong,rgba(3,97,70,.3));border-radius:99px}
-.grid:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
-.card{
-  position:relative;
-  border-radius:var(--r-lg);padding:9px;overflow:hidden;text-decoration:none;
-  display:flex;flex-direction:column;min-width:0;
-  transition:transform .4s var(--spring),box-shadow .4s var(--settle),border-color .22s ease;
-}
-.card:hover{transform:translateY(-7px) scale(1.012);box-shadow:var(--shadow-lift);border-color:var(--amber)}
-/* a warm light that follows the pointer across the card; app.js writes the
-   two coordinates, and the card is lit only while the pointer is on it */
-.card::after{
-  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  opacity:0;transition:opacity .3s ease;
-  background:radial-gradient(230px circle at var(--mx,50%) var(--my,50%),rgba(250,204,21,.22),transparent 72%);
-}
-.card{position:relative}
-.card:hover::after{opacity:1}
-.card:active{transform:translateY(-2px) scale(.995);transition-duration:.1s}
-.card-media{display:block;overflow:hidden;border-radius:var(--r-md);min-width:0}
-/* 16/7 rather than 16/10: the photograph was taking the top third of the
-   card and pushing the name, the summary and the chips down. The machine
-   still reads at this height, and the words arrive sooner. */
-.card-img{aspect-ratio:16/7;max-width:100%;width:100%;display:block;object-fit:cover;background:var(--paper-2);transition:transform .55s var(--settle)}
-.card:hover .card-img{transform:scale(1.08)}
-/* The card is a shelf label: enough to recognise the machine and ask the
-   price. Two chips, two model names and a summary held to two lines keep
-   every card the same modest height instead of one per range. */
-.card-body .tagline{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
-  overflow:hidden;margin-bottom:2px;
-}
-.card-body{padding:13px 12px 12px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
-.card h3{font-size:21px;line-height:1.14}
-.card .ta{display:block;font-family:var(--tamil);font-size:14px;font-weight:500;color:var(--ink-soft);margin-top:3px;line-height:1.3}
-.tags{list-style:none;margin:0;padding:9px 0 0;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line)}
-.tags li{
-  font-family:var(--mono);font-size:12.5px;color:var(--ink-soft);
-  padding:6px 12px;border-radius:var(--r-pill);
-  background:var(--glass-strong);border:1px solid var(--line);min-width:0;
-}
-.card-foot{margin-top:auto;padding-top:4px}
 .tagline{font-size:14.5px;color:var(--ink-soft)}
 .pill-link{
   display:inline-flex;align-items:center;gap:7px;justify-self:start;
@@ -1050,117 +979,10 @@ main:focus{outline:none}
   /* the smallest labels sit at the legibility floor on a phone */
   .soon span,.foot-bottom{font-size:12px}
   .num,.maker,.seal,.spec-pills dt,.field label,.foot h3,.seo-block > summary,
-  .terms span,.terms span i,.plate dd,.badge span,.crumbs,.note,
+  .terms span,.terms span i,.plate dd,.crumbs,.note,
   .on-request,.hours{font-size:12px}
   .form-note{font-size:12.5px}
 }
-
-/* ============================================================ spec chips */
-/* The two or three figures a buyer compares first. Set in the mono face so
-   numbers line up down a column of cards, and kept visually lighter than the
-   model names underneath so the eye still reads the name first. */
-.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
-.chips li{
-  display:inline-flex;align-items:baseline;gap:6px;min-width:0;
-  font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--ink);
-  padding:5px 11px;border-radius:var(--r-pill);
-  background:rgba(250,204,21,.16);border:1px solid rgba(234,179,8,.45);
-}
-.chips li span{font-weight:400;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-soft)}
-
-/* ====================================================== card + get price */
-/* A card is one big link, so the enquiry button cannot live inside it. The
-   two are siblings in a wrapper that stretches to the grid row height. */
-/* Both calls to action sit in the card's foot. "View details" stretches an
-   invisible layer across the whole card so the card still reads as one big
-   target; the price button is lifted above that layer so its own tap wins. */
-/* No "View details" pill: the card's own name is the link, and it stretches
-   an invisible layer across the whole card, so the card opens wherever you
-   tap it. That saved the pill's row and reads less like a form. */
-.card-foot{display:flex;gap:10px;align-items:center}
-.card-foot .card-price{flex:none;margin-left:0;width:100%}
-.card h3 .card-open{color:inherit;text-decoration:none}
-.card h3 .card-open:hover{color:var(--field-deep)}
-/* The card is a shelf label, not the page: recognise the machine, see a
-   figure or two, ask the price. Everything here is about keeping all eight
-   the same modest height instead of one tall card per wordy range. */
-.card .tagline{
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-}
-/* These wrap. They used to be one scrolled row, to stop a range with long
-   spec values making its card the tallest — but that was a horizontal
-   scroller nested inside the card rail, and no keyboard could reach it to
-   see the chips that had scrolled out of sight. Wrapping costs 36px on the
-   tallest card, which in a rail where every card already matches the tallest
-   costs nothing else. */
-.card .chips{gap:6px;flex-wrap:wrap;padding-bottom:2px}
-.card .chips li{padding:5px 10px;font-size:11px;flex:none;white-space:nowrap}
-.card .tags li{padding:6px 11px;font-size:12px}
-
-.card-open::after{content:"";position:absolute;inset:0;z-index:0}
-/* Kept to one line and sized to its words. Full width at the button's normal
-   size wrapped "Get quotation on WhatsApp" onto two rows and made the card
-   bottom-heavy; the mark says which app it opens, so the words need not. */
-.card-price{
-  position:relative;z-index:1;margin-left:auto;
-  gap:7px;padding:9px 15px;font-size:13px;white-space:nowrap;
-}
-.card-price .icon{width:16px;height:16px}
-
-/* ========================================================= job rows */
-/* a job's ranges, listed one per row with the photograph beside the text */
-.job-rows{display:grid;gap:12px}
-.job-row{
-  display:grid;grid-template-columns:120px 1fr auto;gap:18px;align-items:center;
-  border-radius:var(--r-lg);padding:14px 20px 14px 14px;text-decoration:none;min-width:0;
-  transition:transform .34s var(--spring),border-color .22s ease,box-shadow .34s var(--settle);
-}
-.job-row:hover{transform:translateX(6px);border-color:var(--amber);box-shadow:var(--shadow-lift)}
-.job-row-img{
-  /* height is pinned, not left to aspect-ratio: the global img rule sets
-     height:auto, which lets the grid row stretch the picture into a tall
-     strip when the text beside it runs long */
-  width:120px;height:90px;object-fit:cover;border-radius:var(--r-md);
-  background:var(--paper-2);display:block;align-self:start;
-}
-.job-row h3{font-size:21px}
-.job-row .ta{display:inline-block;font-family:var(--tamil);font-size:14px;font-weight:500;color:var(--ink-soft);margin-left:10px}
-.job-row p{font-size:14.5px;color:var(--ink-soft);margin:5px 0 9px}
-.job-row>div{min-width:0}
-@media (max-width:719px){
-  .job-row{grid-template-columns:84px 1fr;gap:13px;padding:12px}
-  .job-row-img{width:84px;height:63px}
-  .job-row .pill-link{grid-column:1/-1}
-  .job-row .ta{display:block;margin:5px 0 0}
-}
-
-/* ============================================================== brands */
-/* the distributor cards run sideways like the ranges and the logo strip, so
-   the section is one rail you push along instead of a block that reflows */
-.brands{
-  display:flex;gap:16px;overflow-x:auto;overflow-y:visible;
-  scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;
-  /* room for the cards' hover lift, which a clipped box would cut off */
-  padding:6px 4px 16px;margin:-6px -4px -16px;scroll-padding-inline:4px;
-}
-.brands > .brand{flex:0 0 clamp(272px,80vw,330px);scroll-snap-align:start}
-@media (min-width:760px){.brands > .brand{flex-basis:330px}}
-.brands::-webkit-scrollbar{height:8px}
-.brands::-webkit-scrollbar-thumb{background:rgba(3,97,70,.28);border-radius:99px}
-.brands:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
-.brand{border-radius:var(--r-lg);padding:26px 24px;display:grid;gap:13px;align-content:start;min-width:0;height:auto;transition:transform .36s var(--spring),border-color .2s ease}
-.brand:hover{transform:translateY(-5px);border-color:var(--amber)}
-.brand-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between}
-.brand-head h3{font-size:24px}
-.brand-ranges{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-.brand-ranges a{
-  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
-  padding:10px 0;text-decoration:none;color:var(--ink);font-weight:600;
-  border-bottom:1px solid var(--line);transition:color .18s ease,padding-left .28s var(--spring);
-}
-.brand-ranges li:last-child a{border-bottom:0}
-.brand-ranges a:hover{color:var(--amber);padding-left:7px}
-.brand-ranges a span{font-family:var(--mono);font-size:12px;font-weight:400;color:var(--ink-soft);white-space:nowrap}
 
 /* =============================================================== video */
 /* A facade: a photograph and a button. app.js swaps in the iframe on click,
@@ -1621,11 +1443,8 @@ main:focus{outline:none}
 .model-group{scroll-margin-top:calc(var(--head-h,90px) + 14px)}
 @media (max-width:719px){
   /* four facts and four promises, two to a row */
-  .plate,.badges{grid-template-columns:1fr 1fr;gap:9px}
+  .plate{grid-template-columns:1fr 1fr;gap:9px}
   .plate > div{padding:11px 8px}
-  .badge{border-radius:var(--r-md);padding:12px;gap:8px;align-items:start}
-  .badge i{display:none}
-  .badge b{font-size:16px}
 
   /* the whole card is the link, so an arrow is enough to say so */
   .video-info .eyebrow{display:none}
@@ -1692,9 +1511,8 @@ main:focus{outline:none}
 /* Tamil words run longer than English ones and do not break, so two columns
    need smaller type to hold them, and a narrow phone goes back to one. */
 @media (max-width:719px){
-  .plate,.badges,.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plate,.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* half a row is too narrow for the longest word in the promises */
-  :lang(ta) .badges{grid-template-columns:minmax(0,1fr)}
   :lang(ta) .foot-grid a{font-size:14px}
   .model--part .maker{padding-inline:10px;letter-spacing:.06em}
 }
@@ -1856,3 +1674,67 @@ html[lang="ta"] .a-vow blockquote{font-size:clamp(21px,2.6vw,34px);line-height:1
 html[lang="ta"] .a-why h3,html[lang="ta"] .a-certs h3{font-size:19px}
 html[lang="ta"] .a-fact span{font-size:14px}
 @media (max-width:719px){html[lang="ta"] .a-fact span{font-size:12.5px;line-height:1.45}}
+
+/* ================================================= products page */
+/* One list, by the work each machine does. Every range appears once. */
+.p-jump{background:var(--field)}
+.p-jump .wrap{display:flex;flex-wrap:wrap;gap:0 34px;padding-block:10px}
+.p-jump a{display:inline-flex;align-items:center;min-height:44px;color:var(--on-field);font-weight:600;text-decoration:none}
+.p-jump a:hover{color:var(--amber-bright);text-decoration:underline;text-underline-offset:5px}
+.p-count{margin-top:6px;font-weight:600;color:var(--field)}
+.p-ranges{display:grid;gap:44px 24px}
+.p-range{position:relative;display:flex;flex-direction:column;min-width:0}
+.p-range:hover .h-pic img{transform:scale(1.035)}
+.p-copy{display:flex;flex-direction:column;flex:1;padding-top:16px}
+.p-copy h3{font-size:30px}
+.p-copy .card-open{color:inherit;text-decoration:none}
+.card-open::after{content:"";position:absolute;inset:0;z-index:0}
+.p-range:hover .card-open{text-decoration:underline;text-decoration-color:var(--fill);text-decoration-thickness:4px;text-underline-offset:5px}
+.p-copy > p{color:var(--ink-soft);max-width:52ch}
+.p-copy > .ta{font-family:var(--tamil);font-size:15px;margin:2px 0 8px}
+.p-copy > .p-model{margin-top:16px;font-weight:600;color:var(--ink)}
+.p-model + .p-specs{margin-top:8px}
+.p-specs{margin:16px 0 20px}
+.p-specs div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
+.p-specs div:last-child{border-bottom:1px solid var(--line)}
+.p-specs dt{color:var(--ink-soft)}
+.p-specs dd{margin:0;font-weight:600;text-align:right}
+.p-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-top:auto}
+.card-price{position:relative;z-index:1}
+.p-more{font-weight:600;color:var(--field)}
+.h-site{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;font-weight:600;color:var(--field)}
+@media (min-width:720px){.p-ranges{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){
+  .p-ranges--3{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .p-ranges--2 .h-pic{aspect-ratio:3/2}
+  .p-ranges--1 .p-range{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+}
+html[lang="ta"] .p-copy h3{font-size:22px}
+html[lang="ta"] .p-copy > .ta{display:none}
+/* On a phone the photograph sits beside the name and the three figures run
+   across, so eight machines do not become eight screens. */
+@media (max-width:719px){
+  .p-ranges{gap:0}
+  .p-range,.p-ranges--1 .p-range{display:grid;grid-template-columns:38% minmax(0,1fr);gap:0 14px;padding:18px 0;border-top:1px solid var(--line);align-content:start;grid-template-rows:auto auto 1fr}
+  .p-ranges--1 .p-range{border-top:0;padding:0}
+  .p-copy{display:contents}
+  .p-range .h-pic{grid-row:1/4;align-self:start;aspect-ratio:1}
+  .p-copy h3,.p-copy h2{font-size:24px}
+  .p-copy > .ta{margin:0 0 4px}
+  .p-copy > p{font-size:15px;line-height:1.42}
+  .p-specs{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0}
+  .p-specs div,.p-specs div:last-child{display:block;padding:0;border:0}
+  .p-specs dt{font-size:13px}
+  .p-specs dd{text-align:left;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+  .p-copy > .p-model{grid-column:1/-1;margin-top:12px}
+  .p-model + .p-specs{margin-top:4px}
+  .p-foot{grid-column:1/-1}
+  html[lang="ta"] .p-foot{gap:8px}
+  html[lang="ta"] .p-foot .btn{font-size:13px;padding-inline:12px}
+  html[lang="ta"] .p-more{font-size:14px}
+  .p-ranges--1 .p-specs{grid-template-columns:2fr 1fr 1fr}
+  html[lang="ta"] .p-copy h3{margin-bottom:5px}
+  .p-support .h-care-img{display:none}
+  html[lang="ta"] .p-copy h3,html[lang="ta"] .p-copy h2{font-size:19px;line-height:1.3}
+  html[lang="ta"] .p-specs dd{font-size:13.5px}
+}

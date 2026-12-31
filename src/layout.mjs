@@ -118,7 +118,6 @@ export const SIZES = {
   // on a long range a phone draws the part small, beside its name
   part: '(min-width:840px) 292px, (min-width:720px) calc(100vw - 92px), 80px',
   // the job rows draw a small square beside the text, never more than 150px
-  thumb: '150px',
   // Thumbnails are deliberately under-served: tapping one opens the lightbox,
   // which loads the largest variant, so the grid does not need full density.
   certificate: '(min-width:720px) 46vw, calc(100vw - 76px)',
@@ -131,6 +130,8 @@ export const SIZES = {
   // first two run full width and the rest sit two to a row
   rangeWide: '(min-width:1560px) 684px, (min-width:1300px) calc(50vw - 96px), (min-width:1000px) calc(50vw - 52px), calc(100vw - 36px)',
   range: '(min-width:1560px) 448px, (min-width:1300px) calc(33vw - 72px), (min-width:1000px) calc(33vw - 43px), calc(50vw - 26px)',
+  // the same three, but one to a row on a phone and a tablet
+  rangeThird: '(min-width:1560px) 448px, (min-width:1300px) calc(33vw - 72px), (min-width:1000px) calc(33vw - 43px), calc(100vw - 36px)',
   half: '(min-width:1000px) 56vw, 100vw',
   // the shop front and the two certificates on the about page
   shop: '(min-width:1560px) 660px, (min-width:1000px) 46vw, calc(100vw - 36px)',

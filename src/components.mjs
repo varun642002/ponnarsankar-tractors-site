@@ -1,6 +1,6 @@
 /** Fragments shared by more than one page. */
 import {
-  business, badges, support, testimonials, videoReviews, products, branches, branchWord,
+  business, support, testimonials, videoReviews, products, branches, branchWord,
   productOfferings, brandGroups, videos, waAbout,
   faqs,
 } from './data.mjs';
@@ -88,75 +88,45 @@ export const localBusiness = {
     })),
 };
 
-export const badgeStrip = `<div class="badges">${badges
-  .map(
-    (b, i) => `<div class="badge glass">
-  <i>${String(i + 1).padStart(2, '0')}</i>
-  <span><b>${esc(b.title)}</b><span>${esc(b.note)}</span></span>
-</div>`,
-  )
-  .join('\n')}</div>`;
+/* Two ranges have a better picture than the one in their own entry, whose
+   file is under 350px wide and would be soft at the size these pages use. */
+const LARGE = { 'power-tiller': 'assets/tiller-95.webp', blades: 'assets/blade-bull-power-hd.png' };
+export const rangePhoto = (p) => LARGE[p.slug] ?? p.image;
 
-// The three figures a buyer compares first — engine, width, tractor size —
-// taken from the model's own spec list. Printed on the card so two machines
-// can be weighed against each other without opening both pages.
-export const specChips = (model, limit = 3) =>
-  model.specs && model.specs.length
-    ? `<ul class="chips">${model.specs
-        .slice(0, limit)
-        .map(([k, v]) => `<li><span>${esc(k)}</span>${esc(v)}</li>`)
-        .join('')}</ul>`
-    : '';
+const modelCount = (n) => `${n} model${n > 1 ? 's' : ''}`;
 
-// A card is a link, so the enquiry button cannot sit inside it: a button
-// within an anchor is invalid and a tap would open whichever the browser
-// guessed. Card and button are siblings in a wrapper instead.
-export const productCards = (depth = 0) =>
-  `<div class="grid" role="region" aria-label="Our ranges, scroll sideways for more" tabindex="0">${products
-    .map(
-      // The card is a div, not a link. Both the details link and the price
-      // button live inside it, and an anchor inside an anchor is invalid, so
-      // "View details" stretches a transparent layer over the whole card to
-      // keep it clickable end to end; the price button sits above that layer.
-      (p) => `<div class="card glass">
-  <span class="card-media">${img(p.image, { cls: 'card-img', alt: esc(p.name), sizes: SIZES.card })}</span>
-  <div class="card-body">
-    <h3><a class="card-open" href="products/${p.slug}.html">${esc(p.name)}</a><span class="ta">${p.ta}</span></h3>
-    <p class="tagline">${esc(p.summary)}</p>
-    ${specChips(p.models[0], 2)}
-    <ul class="tags">${p.models
-      .slice(0, 2)
-      .map((m) => `<li>${esc(m.name.replace(/^(VST Shakti |Gomadhi |Tractor )/, ''))}</li>`)
-      .join('\n')}</ul>
-    <div class="card-foot">
+/* One range on the products page: photograph, the figures a buyer compares
+   first, and two ways on. The name is the link and stretches over the whole
+   block; the price button sits above that layer, because an anchor inside an
+   anchor is invalid. The figures are the first model's, so where there are
+   more models it is named above them. `level` is the heading the outline needs at that spot. */
+export const rangeBlock = (p, { level = 3, sizes = SIZES.range } = {}) => `<div class="p-range">
+  <span class="h-pic">${img(rangePhoto(p), { alt: '', sizes })}</span>
+  <div class="p-copy">
+    <h${level}><a class="card-open" href="products/${p.slug}.html">${esc(p.name)}</a></h${level}>
+    <p class="ta">${p.ta}</p>
+    <p>${esc(p.summary)}</p>
+    ${p.models.length > 1 ? `<p class="p-model">${esc(p.models[0].name)}</p>` : ''}
+    <dl class="p-specs">${(p.models[0].specs ?? [])
+      .slice(0, 3)
+      .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
+      .join('')}</dl>
+    <div class="p-foot">
       <a class="btn btn-amber card-price" href="${waAbout(p.name)}" target="_blank" rel="noopener">${icon('whatsapp')}Get quotation</a>
+      <span class="p-more">${modelCount(p.models.length)} &rarr;</span>
     </div>
   </div>
-</div>`,
-    )
-    .join('\n')}</div>`;
+</div>`;
 
-// Grouped by who built the machine. Three names, and one of them is ours.
-export const brandBlocks = (depth = 0) =>
-  `<div class="brands" role="region" aria-label="The makers we deal with, scroll sideways for more" tabindex="0">${brandGroups
-    .map(
-      (b) => `<article class="brand glass">
-  <div class="brand-head">
-    <h3>${esc(b.maker)}</h3>
-    ${b.standing ? `<span class="seal">${esc(b.standing)}</span>` : ''}
-  </div>
-  ${b.note ? `<p class="tagline">${esc(b.note)}</p>` : ''}
-  <ul class="brand-ranges">${b.ranges
-    .map(
-      (p) => `<li><a href="${depth ? '' : ''}products/${p.slug}.html">${esc(p.name)}<span>${
-        p.models.length
-      } model${p.models.length > 1 ? 's' : ''}</span></a></li>`,
-    )
-    .join('')}</ul>
-  ${b.site ? `<a class="pill-link" href="${b.site}" target="_blank" rel="noopener">About ${esc(b.maker)} &rarr;</a>` : ''}
-</article>`,
-    )
-    .join('\n')}</div>`;
+// Who built the machine. Four names, and one of them is ours.
+export const makerList = ({ links = false } = {}) => `<div class="h-makers">${brandGroups
+  .map((b) => `<div class="h-maker">
+  <h3>${esc(b.maker)}</h3>
+  ${b.standing ? `<span class="seal">${esc(b.standing)}</span>` : ''}
+  <p>${esc(b.note)}</p>
+  ${links && b.site ? `<a class="h-site" href="${b.site}" target="_blank" rel="noopener">About ${esc(b.maker)} &rarr;</a>` : ''}
+</div>`)
+  .join('\n')}</div>`;
 
 // The player is not loaded until it is wanted. A YouTube iframe costs about
 // half a megabyte and sets cookies; almost nobody presses play, so the page

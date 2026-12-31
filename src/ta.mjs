@@ -23,6 +23,8 @@
 import { business } from './data.mjs';
 
 export const ta = {
+  "14 models &rarr;": "14 மாடல்கள் &rarr;",
+  "Jump to a kind of work": "வேலை வகைக்குச் செல்லுங்கள்",
   "The shop at Paramathi Velur, with machines standing outside": "பரமத்தி வேலூரில் உள்ள கடை, வெளியே இயந்திரங்கள் நிற்கின்றன",
   "Open full size": "முழு அளவில் திறக்க",
   "Find your machine": "உங்களுக்கான இயந்திரத்தைக் கண்டறியுங்கள்",
