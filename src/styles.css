@@ -1,7 +1,7 @@
 /* Contents
    tokens · layout helpers · glass primitives · header · mobile drawer
    carousel hero · page header · section heads · badges · cards · stats
-   partners · quote · branches · product detail · gallery · forms
+   quote · branches · product detail · gallery · forms
    social rail · footer · mobile rail · tamil · phone overrides
 
    Phone overrides live at the end and are the last word on a small screen. */
@@ -725,13 +725,6 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
   background:var(--glass-strong);border:1px solid var(--line);
 }
 
-/* ---------- partners ---------- */
-.partners{display:grid;gap:18px}
-@media (min-width:900px){.partners{grid-template-columns:1fr 1fr}}
-.partner{border-radius:var(--r-lg);padding:30px 28px;display:grid;gap:16px;align-content:start;min-width:0}
-.partner-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.partner h3{font-size:27px}
-.partner-logo{max-height:32px;width:auto;object-fit:contain}
 .seal{
   font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;
   background:linear-gradient(180deg,rgba(250,204,21,.22),rgba(250,204,21,.1));
@@ -1129,24 +1122,7 @@ main:focus{outline:none}
 }
 .card-price .icon{width:16px;height:16px}
 
-/* ========================================================= job router */
-.jobs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
-.job{
-  position:relative;border-radius:var(--r-lg);padding:26px 24px;text-decoration:none;
-  display:grid;gap:11px;align-content:start;min-width:0;
-  transition:transform .4s var(--spring),box-shadow .4s var(--settle),border-color .22s ease;
-}
-.job:hover{transform:translateY(-6px);box-shadow:var(--shadow-lift);border-color:var(--amber)}
-.job h3{font-size:25px}
-.job .ta{display:block;font-family:var(--tamil);font-size:14.5px;font-weight:500;color:var(--ink-soft);margin-top:5px;line-height:1.4}
-.job p{font-size:15.5px;color:var(--ink-soft)}
-.job-count{
-  justify-self:start;font-family:var(--mono);font-size:11.5px;letter-spacing:.09em;
-  text-transform:uppercase;color:var(--ink);padding:5px 12px;border-radius:var(--r-pill);
-  background:rgba(250,204,21,.22);border:1px solid rgba(234,179,8,.5);
-}
-.job .pill-link{margin-top:4px}
-
+/* ========================================================= job rows */
 /* a job's ranges, listed one per row with the photograph beside the text */
 .job-rows{display:grid;gap:12px}
 .job-row{
@@ -1394,6 +1370,10 @@ main:focus{outline:none}
    beside MENU and ENQUIRE at that width. */
 @media (max-width:430px){.mark-logo{height:48px}}
 @media (max-width:365px){.mark-logo{height:37px}}
+/* the Tamil buttons are wider, and clipped the name on most phones */
+@media (max-width:530px){html[lang="ta"] .site-head .mark-logo{height:44px}}
+@media (max-width:430px){html[lang="ta"] .site-head .mark-logo{height:37px}}
+@media (max-width:335px){html[lang="ta"] .head-row :is(.chip,.head-call){padding-inline:4px}}
 
 /* ------------------------------------------- a mark drawn for a dark ground */
 /* Some makers publish their mark knocked out in white. On this site's pale
@@ -1662,16 +1642,7 @@ main:focus{outline:none}
   .badge i{display:none}
   .badge b{font-size:16px}
 
-  .job{padding:16px 18px;gap:7px}
-  .jobs{gap:10px}
-  .job h3{font-size:22px}
-  .job .tags{display:none}
   /* the whole card is the link, so an arrow is enough to say so */
-  .job .pill-link{display:none}
-  .job-count::after{content:" \2192" / ""}
-  .job h3 .ta{margin-top:2px}
-  .job-count{position:absolute;top:16px;right:16px}
-  .job h3{padding-right:92px}
   .video-info .eyebrow{display:none}
   .branch.area .btn{padding-inline:16px}
 
@@ -1680,9 +1651,6 @@ main:focus{outline:none}
   .tiles--support .num{display:none}
 
   /* the dealership points repeat the support section just above */
-  .partners{gap:10px}
-  .partner{padding:18px;gap:11px}
-  .partner .checks{display:none}
   .voice-pic img{height:150px}
 
   /* name and directions share a row; the district is in the address */
@@ -1749,3 +1717,107 @@ main:focus{outline:none}
   :lang(ta) .foot-grid{grid-template-columns:minmax(0,1fr)}
   .model--part .maker{white-space:normal}
 }
+
+/* ================================================= home page, below the hero */
+/* Large photographs and plain lists in place of rows of small glass cards. */
+.h-band{padding-block:clamp(48px,6.4vw,100px)}
+.h-tint{background:var(--paper-2)}
+.h-head{display:grid;gap:12px;margin-bottom:clamp(24px,3vw,40px)}
+@media (min-width:900px){.h-head{grid-template-columns:1.2fr .8fr;align-items:end;gap:48px}}
+.home h2{font-size:clamp(33px,4.3vw,56px)}
+.home h2 em{font-style:normal}
+.h-head .lede{margin:0}
+
+.h-ranges{display:grid;gap:32px 24px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.h-range{grid-column:span 2;text-decoration:none;min-width:0}
+.h-range.is-wide{grid-column:span 3}
+.h-pic{display:block;overflow:hidden;border-radius:var(--r-md);background:#E4E5E4;aspect-ratio:4/3}
+.is-wide .h-pic{aspect-ratio:3/2}
+.h-pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease}
+.h-range:hover img{transform:scale(1.035)}
+.h-range h3{margin:16px 0 5px;font-size:27px}
+.is-wide h3{font-size:36px}
+.h-range p{color:var(--ink-soft);max-width:48ch}
+.h-range:hover h3{text-decoration:underline;text-decoration-color:var(--fill);text-decoration-thickness:4px;text-underline-offset:5px}
+
+.h-care{background:var(--field-deep);color:var(--on-field);display:grid}
+.h-care-img{width:100%;height:clamp(230px,56vw,460px);object-fit:cover;object-position:58% 50%}
+.h-care-copy{padding:clamp(36px,5vw,84px) max(18px,5vw)}
+.h-care ul{list-style:none;margin:26px 0 0;padding:0;max-width:600px}
+.h-care li{padding:16px 0;border-top:1px solid rgba(255,255,255,.22)}
+.h-care h3{font-size:22px;margin-bottom:4px}
+.h-care li p{color:var(--on-field-soft)}
+@media (min-width:1000px){
+  .h-care{grid-template-columns:1.25fr 1fr}
+  .h-care-img{height:100%}
+  .h-care-copy{padding-right:max(40px,6vw)}
+}
+
+.h-makers{display:grid;gap:30px;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr))}
+.h-maker{border-top:3px solid var(--field);padding-top:18px;min-width:0}
+.h-maker h3{font-size:27px;margin-bottom:10px}
+.h-maker p{color:var(--ink-soft);margin-top:10px}
+
+.h-say{display:grid;gap:34px}
+.h-say > *{min-width:0}
+.h-say .voices{padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.h-say .voice{grid-template-columns:1fr;gap:20px}
+.h-say .voice-pic{width:220px;max-width:100%}
+.h-say .voice-pic img{height:140px}
+.h-say blockquote{font-size:clamp(25px,2.5vw,36px);line-height:1.18}
+@media (min-width:1000px){.h-say{grid-template-columns:5fr 7fr;align-items:center;gap:60px}}
+
+.h-shops{list-style:none;margin:0;padding:0}
+.h-shops li{display:grid;grid-template-columns:3fr 4fr 2.4fr 1.8fr;gap:8px 24px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}
+.h-shops li:last-child{border-bottom:1px solid var(--line)}
+.h-shops li > *{min-width:0}
+.h-shops h3{font-size:25px}
+.h-shops small{font-size:14.5px;color:var(--ink-soft)}
+.h-shops address{font-style:normal;color:var(--ink-soft)}
+.h-shops a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+.h-tel{text-decoration:none;font-size:19px;color:var(--field)}
+.h-map{font-size:15px}
+@media (max-width:860px){
+  .h-shops li{grid-template-columns:minmax(0,1fr) auto}
+  .h-shops li > div{grid-column:1/-1}
+  .h-shops address{grid-column:1/-1}
+}
+
+.home #faq{padding-top:0;padding-bottom:clamp(48px,6.4vw,100px)}
+@media (min-width:1000px){
+  .home #faq > .wrap{display:grid;grid-template-columns:4fr 8fr;gap:60px;align-items:start}
+  .home #faq .sec-head{grid-template-columns:1fr;margin:0}
+}
+.home .faq{max-width:none;gap:0;border-bottom:1px solid var(--line)}
+.home .faq-item{background:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.home .faq-item > summary{padding-inline:0}
+.home .faq-item > summary h3{font-size:20px}
+.home .faq-item > p{padding-inline:0;font-size:16px}
+
+.h-end{position:relative;isolation:isolate;overflow:hidden;background:#1C130D;color:var(--on-field);padding-block:clamp(56px,8vw,120px)}
+.h-end-img{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;opacity:.55}
+.h-end h2{max-width:16ch}
+
+/* The four facts under the hero, larger and without their pills. */
+.plate > div{background:none;border:0;box-shadow:none;border-radius:0;text-align:left;padding:4px 0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.plate dt{font-size:clamp(26px,2.7vw,38px)}
+.hero{border-radius:0;background:var(--field)}
+
+@media (max-width:999px){
+  .h-ranges{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
+  .h-range{grid-column:auto}
+  .h-range.is-wide{grid-column:1/-1}
+}
+@media (max-width:719px){
+  .plate > div{padding:4px 0}
+  .h-range h3{font-size:23px;margin-top:12px}
+  .h-range p{font-size:15px;line-height:1.45}
+}
+html[lang="ta"] .home h2{font-size:clamp(23px,2.9vw,38px);line-height:1.26}
+html[lang="ta"] .h-range h3,html[lang="ta"] .h-maker h3,html[lang="ta"] .h-shops h3{font-size:20px}
+html[lang="ta"] .is-wide h3{font-size:clamp(21px,2vw,27px)}
+html[lang="ta"] .h-care h3,html[lang="ta"] .home .faq-item > summary h3{font-size:18px}
+html[lang="ta"] .h-say blockquote{font-size:clamp(20px,1.9vw,26px);line-height:1.4}
+html[lang="ta"] .h-end h2{max-width:22em}
+html[lang="ta"] .plate dt{font-size:clamp(19px,2vw,27px)}
+@media (prefers-reduced-motion:reduce){.h-pic img{transition:none}.h-range:hover img{transform:none}}

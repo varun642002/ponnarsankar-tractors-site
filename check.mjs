@@ -155,8 +155,10 @@ try {
     mdash: '—', ndash: '–', rarr: '→', larr: '←', times: '×',
     ldquo: '“', rdquo: '”', copy: '©', hellip: '…' };
   const missing = new Map();
-  for (const page of pages) {
-    const html = await readFile(join(dist, page), 'utf8');
+  // app.js writes words onto the page too, and only its Tamil can be new
+  const scripted = (await readFile(join(dist, 'app.js'), 'utf8')).replace(/[^\u0B80-\u0BFF]/g, '');
+  for (const page of [...pages, 'app.js']) {
+    const html = page === 'app.js' ? scripted : await readFile(join(dist, page), 'utf8');
     const text = html
       .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
       .replace(/<[^>]+>/g, ' ')

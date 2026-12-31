@@ -1,6 +1,6 @@
 import { business, stats, whyUs, partners, branchWord } from '../data.mjs';
 import { esc, pageHead, shell, img, SIZES } from '../layout.mjs';
-import { localBusiness, breadcrumbSchema, videoReviewBlock } from '../components.mjs';
+import { localBusiness, breadcrumbSchema, videoReviewBlock, videoBlock } from '../components.mjs';
 
 export function about() {
   const body = `${pageHead(0, {
@@ -100,6 +100,19 @@ export function about() {
       <p class="lede">Filmed at the branches, by us. Nothing is scripted and nothing is cut. Press one to play it; none of them downloads until you do.</p>
     </div>
     ${videoReviewBlock}
+  </div>
+</section>
+
+<section class="band" id="watch">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow">See it working</p>
+        <h2>The machines in the field, not on a brochure</h2>
+      </div>
+      <p class="lede">From our own channel. Nothing loads until you press play.</p>
+    </div>
+    ${videoBlock}
   </div>
 </section>
 

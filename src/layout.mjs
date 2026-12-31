@@ -127,6 +127,11 @@ export const SIZES = {
   // close to full width on a phone, measured at 312px and 300px
   review: '(max-width:760px) calc(100vw - 78px), 300px',
   logo: '230px',
+  // the home page's range photographs: two across, then three; on a phone the
+  // first two run full width and the rest sit two to a row
+  rangeWide: '(min-width:1560px) 684px, (min-width:1300px) calc(50vw - 96px), (min-width:1000px) calc(50vw - 52px), calc(100vw - 36px)',
+  range: '(min-width:1560px) 448px, (min-width:1300px) calc(33vw - 72px), (min-width:1000px) calc(33vw - 43px), calc(50vw - 26px)',
+  half: '(min-width:1000px) 56vw, 100vw',
 };
 
 /** Where the built site will be served from. build.mjs imports this so the
@@ -356,7 +361,7 @@ export function branchGrid() {
   <address>${b.address.map(esc).join(',<br>')}</address>
   <div class="tel">${b.phones.map(telRow).join('\n')}</div>
   ${b.note ? `<p class="note">${esc(b.note)}</p>` : ''}
-  <a class="pill-link" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>
+  ${b.maps ? `<a class="pill-link" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>` : ''}
 </article>`,
     )
     .join('\n');

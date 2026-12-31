@@ -72,7 +72,9 @@ export const branches = [
     kicker: 'Branch · Karur',
     address: ['Koattaimedu, Manapaarai Road', 'Kulithalai, Karur — 639 104'],
     phones: [{ display: '+91 88075 96277', raw: '+918807596277' }],
-    maps: 'https://maps.app.goo.gl/7ue6hmGhNGVBZBYz9',
+    // The pin we had lands about 3.7 km from the shop, so no directions are
+    // offered until the right link is supplied.
+    maps: null,
   },
 ];
 

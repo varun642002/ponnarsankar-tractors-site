@@ -23,6 +23,11 @@
 import { business } from './data.mjs';
 
 export const ta = {
+  "Find your machine": "உங்களுக்கான இயந்திரத்தைக் கண்டறியுங்கள்",
+  "Every range is demonstrated on your own land before you buy, with spares held at every branch.": "வாங்கும் முன் உங்கள் நிலத்திலேயே இயந்திரத்தை இயக்கிக் காட்டுவோம். உதிரி பாகங்கள் எல்லாக் கிளைகளிலும் இருப்பில் உள்ளன.",
+  "We look after it once you own it": "வாங்கிய பிறகும் நாங்கள் கவனித்துக் கொள்கிறோம்",
+  "Write an enquiry": "விசாரணை அனுப்புங்கள்",
+  "VST Shakti 130 DI power tiller": "VST Shakti 130 DI பவர் டில்லர்",
   "&larr;": "&larr;",
   "&ldquo;They helped me choose the right power tiller and answered all my questions — even after I bought it.&rdquo;": "&ldquo;சரியான பவர் டில்லரைத் தேர்ந்தெடுக்க அவர்கள் உதவினார்கள், என் கேள்விகள் எல்லாவற்றுக்கும் பதில் சொன்னார்கள் — வாங்கிய பிறகும் கூட.&rdquo;",
   "&rarr;": "&rarr;",
@@ -857,6 +862,14 @@ export const ta = {
   "VST Shakti · Engine 16 HP": "VST Shakti · என்ஜின் 16 HP",
   "VST Tillers Tractors dealership certificate": "VST Tillers Tractors டீலர்ஷிப் சான்றிதழ்",
   "VST and Gomadhi": "VST மற்றும் Gomadhi",
+  // the search panel only
+  "All 8 ranges, from power tillers to rotavator blades": "பவர் டில்லர் முதல் ரோட்டவேட்டர் கத்திகள் வரை, 8 வகைகளும்",
+  "About us": "எங்களைப் பற்றி",
+  "The shop, the makers we carry and how we work": "எங்கள் கடை, நாங்கள் விற்கும் நிறுவனங்கள், எங்கள் வேலை முறை",
+  "All 5 branches with addresses and directions": "5 கிளைகளின் முகவரிகளும் வழிகாட்டுதலும்",
+  "Advice": "ஆலோசனை",
+  "Guides written from the figures on our own product pages": "எங்கள் தயாரிப்புப் பக்கங்களின் அளவுகளைக் கொண்டு எழுதிய வழிகாட்டிகள்",
+  "Phone, WhatsApp and the enquiry form": "தொலைபேசி, வாட்ஸ்அப், விசாரணைப் படிவம்",
 };
 
 /* Units that are deliberately left in English: a brand name, a model number,

@@ -22,14 +22,16 @@ import { modelId } from './layout.mjs';
      x  words to match on that are not worth showing */
 /* The line under a title is one line in the panel, so a lede written for a
    page is cut to something that fits rather than wrapping to five rows. */
-const line = (s) => {
+export const line = (s) => {
   const text = String(s ?? '').trim();
   if (text.length <= 118) return text;
   const cut = text.slice(0, 118);
   return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[,;:.]$/, '')}…`;
 };
 
-const rec = (t, s, u, k, x = '') => ({ t, s: line(s), u, k, ...(x ? { x } : {}) });
+/* `parts` never ships. It keeps the line's whole text, piece by piece, because
+   the Tamil index has to translate it before it is cut to length. */
+const rec = (t, s, u, k, x = '', parts = [s]) => ({ t, s: line(s), u, k, ...(x ? { x } : {}), parts });
 
 /* ------------------------------------------------------------ the pages */
 const pages = [
@@ -102,6 +104,7 @@ const models = products.flatMap((p) => {
       ]
         .filter(Boolean)
         .join(' '),
+      spec ? [p.name, ' · ', spec[0], ' ', spec[1]] : [p.name],
     );
   });
 });
@@ -118,7 +121,9 @@ const faqRecords = faqs.map((f) => rec(f.q, f.a, 'index.html#faq', 'Question'));
 
 /* --------------------------------------------------------- the branches */
 const branchRecords = branches.map((b) =>
-  rec(b.name, b.address.join(', '), 'branches.html', 'Branch', b.phones.map((t) => t.display).join(' ')),
+  rec(b.name, b.address.join(', '), 'branches.html', 'Branch', b.phones.map((t) => t.display).join(' '),
+    // the pages set an address over two lines, and that is how it is translated
+    [b.address.join(',<br>')]),
 );
 
 export const searchRecords = [

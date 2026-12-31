@@ -1,3 +1,7 @@
+/* Words a script writes are not in the HTML, so the build's Tamil dictionary
+   never sees them. Each one is given in both languages where it is written. */
+const say = (en, ta) => (document.documentElement.lang === 'ta' ? ta : en);
+
 /* Tell the stylesheet how tall the sticky header actually is, so a jump to a
    #section lands below it rather than behind it. It is measured rather than
    guessed because the header's height moves with the viewport width and again
@@ -52,7 +56,7 @@
   if (burger && drawer) {
     // the button's own word is already in the page's language
     var menuWord = burger.textContent;
-    var closeWord = root.lang === 'ta' ? 'மூடு' : 'Close';
+    var closeWord = say('Close', 'மூடு');
     var setDrawer = function (open) {
       // hang the panel under the bar, wherever the ticker above has left it
       if (open) drawer.style.top = Math.round(burger.closest('header').getBoundingClientRect().bottom + 6) + 'px';
@@ -154,7 +158,7 @@
       if (announce && status) {
         var label = slides[index].querySelector('.eyebrow');
         status.textContent =
-          'Slide ' + (index + 1) + ' of ' + slides.length +
+          say('Slide ' + (index + 1) + ' of ' + slides.length, 'படம் ' + (index + 1) + ' / ' + slides.length) +
           (label ? ': ' + label.textContent.trim() : '');
       }
     };
@@ -177,7 +181,9 @@
       var PAUSE = '<svg width="13" height="13" viewBox="0 0 14 14" aria-hidden="true" focusable="false"><rect x="2" y="1" width="3.5" height="12" fill="currentColor"/><rect x="8.5" y="1" width="3.5" height="12" fill="currentColor"/></svg>';
       var renderPause = function () {
         pauseBtn.innerHTML = paused ? PLAY : PAUSE;
-        pauseBtn.setAttribute('aria-label', paused ? 'Play the slideshow' : 'Pause the slideshow');
+        pauseBtn.setAttribute('aria-label', paused
+          ? say('Play the slideshow', 'படக்காட்சியை இயக்கு')
+          : say('Pause the slideshow', 'படக்காட்சியை நிறுத்து'));
       };
       renderPause();
       pauseBtn.addEventListener('click', function () {
@@ -228,16 +234,16 @@
     var sel = window.getSelection();
     sel.removeAllRanges();
     sel.addRange(range);
-    btn.textContent = 'Selected';
+    btn.textContent = say('Selected', 'தேர்வானது');
   }
   document.addEventListener('click', function (e) {
     var btn = e.target && e.target.closest ? e.target.closest('.copy') : null;
     if (!btn) return;
     var value = btn.getAttribute('data-copy');
-    var restore = function () { setTimeout(function () { btn.textContent = 'Copy'; }, 1800); };
+    var restore = function () { setTimeout(function () { btn.textContent = say('Copy', 'நகலெடு'); }, 1800); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(value).then(function () {
-        btn.textContent = 'Copied';
+        btn.textContent = say('Copied', 'நகலானது');
         btn.classList.add('is-done');
         setTimeout(function () { btn.classList.remove('is-done'); }, 500);
         restore();
@@ -291,9 +297,8 @@
       form.elements.phone.setAttribute('aria-invalid', String(!phone));
       if (!name || !phone) {
         note.className = 'form-note';
-        note.textContent = document.documentElement.lang === 'ta'
-          ? 'நாங்கள் உங்களைத் திரும்ப அழைக்க, உங்கள் பெயரையும் தொலைபேசி எண்ணையும் எழுதுங்கள்.'
-          : 'Add your name and phone number so we can call you back.';
+        note.textContent = say('Add your name and phone number so we can call you back.',
+          'நாங்கள் உங்களைத் திரும்ப அழைக்க, உங்கள் பெயரையும் தொலைபேசி எண்ணையும் எழுதுங்கள்.');
         (name ? form.elements.phone : form.elements.name).focus();
         return;
       }
@@ -304,22 +309,24 @@
       // picks up the phone knows before reading any of it whether this is a
       // sale or a machine standing in a field.
       var lines = [
-        fixing ? 'Repair or spares — Ponnar Sankar Tractor Spares' : 'Enquiry for Ponnar Sankar Tractor Spares',
-        'Name: ' + name,
-        'Phone: ' + phone,
+        fixing
+          ? say('Repair or spares — Ponnar Sankar Tractor Spares', 'பழுது அல்லது உதிரி பாகம் — பொன்னர் சங்கர் டிராக்டர் ஸ்பேர்ஸ்')
+          : say('Enquiry for Ponnar Sankar Tractor Spares', 'விசாரணை — பொன்னர் சங்கர் டிராக்டர் ஸ்பேர்ஸ்'),
+        say('Name: ', 'பெயர்: ') + name,
+        say('Phone: ', 'தொலைபேசி: ') + phone,
       ];
       if (fixing) {
         var own = String(d.get('own') || '').trim();
         var fault = String(d.get('fault') || '').trim();
-        lines.push('Machine: ' + (own || 'not stated'));
-        if (fault) lines.push('Fault: ' + fault);
-        lines.push('Branch: ' + branch);
-        lines.push('Can bring it in: ' + d.get('bring'));
+        lines.push(say('Machine: ', 'இயந்திரம்: ') + (own || say('not stated', 'குறிப்பிடவில்லை')));
+        if (fault) lines.push(say('Fault: ', 'பழுது: ') + fault);
+        lines.push(say('Branch: ', 'கிளை: ') + branch);
+        lines.push(say('Can bring it in: ', 'கொண்டு வர முடியுமா: ') + d.get('bring'));
       } else {
         var extra = String(d.get('message') || '').trim();
-        lines.push('Machine: ' + (d.get('machine') || 'not decided yet'));
-        lines.push('Branch: ' + branch);
-        if (extra) lines.push('Details: ' + extra);
+        lines.push(say('Machine: ', 'இயந்திரம்: ') + (d.get('machine') || say('not decided yet', 'இன்னும் முடிவு செய்யவில்லை')));
+        lines.push(say('Branch: ', 'கிளை: ') + branch);
+        if (extra) lines.push(say('Details: ', 'விவரம்: ') + extra);
       }
       var text = lines.join('\n');
 
@@ -334,12 +341,18 @@
       var win = window.open(href, '_blank', 'noopener');
       note.className = 'form-ok';
       if (win) {
-        note.textContent = 'Opening WhatsApp with your ' + (fixing ? 'repair request' : 'enquiry') +
-          ' to ' + branch + '. Press send there and we will call you back.\n\n' + text;
+        note.textContent = say(
+          'Opening WhatsApp with your ' + (fixing ? 'repair request' : 'enquiry') +
+            ' to ' + branch + '. Press send there and we will call you back.',
+          branch + ' கிளைக்கான உங்கள் ' + (fixing ? 'பழுது கோரிக்கையுடன்' : 'விசாரணையுடன்') +
+            ' வாட்ஸ்அப் திறக்கிறது. அங்கே அனுப்பு பொத்தானை அழுத்துங்கள்; நாங்கள் உங்களை அழைக்கிறோம்.'
+        ) + '\n\n' + text;
       } else {
         // a blocked popup must not lose what they typed
-        note.textContent = 'Your browser blocked the WhatsApp window. ' +
-          'Copy this and send it to ' + to + ':\n\n' + text;
+        note.textContent = say(
+          'Your browser blocked the WhatsApp window. Copy this and send it to ' + to + ':',
+          'உங்கள் பிரவுசர் வாட்ஸ்அப்பைத் திறக்க விடவில்லை. இதை நகலெடுத்து ' + to + ' என்ற எண்ணுக்கு அனுப்புங்கள்:'
+        ) + '\n\n' + text;
       }
     });
   }
@@ -358,7 +371,7 @@
       frame.src =
         'https://www.youtube-nocookie.com/embed/' + box.dataset.video + '?autoplay=1&rel=0';
       // the button says "Play: <name>"; the frame is the video itself
-      frame.title = box.dataset.title || 'Video';
+      frame.title = box.dataset.title || say('Video', 'காணொளி');
       frame.allow = 'accelerometer; autoplay; encrypted-media; picture-in-picture';
       frame.allowFullscreen = true;
       frame.loading = 'lazy';
@@ -422,7 +435,7 @@
       // a live region that fires by itself every few seconds talks over the
       // page the visitor is actually reading.
       if (announce && vStatus) {
-        vStatus.textContent = 'Review ' + (vIndex + 1) + ' of ' + voices.length;
+        vStatus.textContent = say('Review ' + (vIndex + 1) + ' of ' + voices.length, 'கருத்து ' + (vIndex + 1) + ' / ' + voices.length);
       }
     };
   
@@ -447,7 +460,9 @@
       pauseV.addEventListener('click', function () {
         vPaused = !vPaused;
         pauseV.setAttribute('aria-pressed', vPaused);
-        pauseV.setAttribute('aria-label', vPaused ? 'Play the reviews' : 'Pause the reviews');
+        pauseV.setAttribute('aria-label', vPaused
+          ? say('Play the reviews', 'கருத்துகளை இயக்கு')
+          : say('Pause the reviews', 'கருத்துகளை நிறுத்து'));
         pauseV.innerHTML = vPaused ? '&#9654;' : '&#10073;&#10073;';
         if (vPaused) vStop(); else vStart();
       });

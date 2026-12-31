@@ -1,12 +1,44 @@
 import {
   business, carousel, branchCount, branchWord, products, partners, districts, heroCredentials,
+  support, brandGroups, branches,
 } from '../data.mjs';
-import { esc, branchGrid, enquiryPanel, shell, img, SIZES } from '../layout.mjs';
+import { esc, shell, img, SIZES } from '../layout.mjs';
 import { icon } from '../icons.mjs';
-import {
-  localBusiness, badgeStrip, productCards, supportTiles, partnerCards, quoteBlock,
-  useCaseCards, brandBlocks, videoBlock, videoReviewBlock, faqSection, faqSchema,
-} from '../components.mjs';
+import { localBusiness, quoteBlock, videoReviewBlock, faqSection, faqSchema } from '../components.mjs';
+
+/* The ranges as photographs. Two of them carry a better picture here than on
+   their own card, because the card's own file is under 350px wide and would be
+   soft at this size. The first two run wide; the rest are three to a row. */
+const LARGE = { 'power-tiller': 'assets/tiller-95.webp', blades: 'assets/blade-bull-power-hd.png' };
+const ORDER = ['power-tiller', 'round-baler'];
+const ranges = [...products].sort((a, b) => {
+  const at = (p) => (ORDER.includes(p.slug) ? ORDER.indexOf(p.slug) : p.slug === 'blades' ? 99 : 9);
+  return at(a) - at(b);
+});
+const rangePhotos = `<div class="h-ranges">${ranges
+  .map((p, i) => `<a class="h-range${i < 2 ? ' is-wide' : ''}" href="products/${p.slug}.html">
+  <span class="h-pic">${img(LARGE[p.slug] ?? p.image, { alt: '', sizes: i < 2 ? SIZES.rangeWide : SIZES.range })}</span>
+  <h3>${esc(p.name)}</h3>
+  <p>${esc(p.summary)}</p>
+</a>`)
+  .join('\n')}</div>`;
+
+const makers = `<div class="h-makers">${brandGroups
+  .map((b) => `<div class="h-maker">
+  <h3>${esc(b.maker)}</h3>
+  ${b.standing ? `<span class="seal">${esc(b.standing)}</span>` : ''}
+  <p>${esc(b.note)}</p>
+</div>`)
+  .join('\n')}</div>`;
+
+const shops = `<ul class="h-shops">${branches
+  .map((b) => `<li>
+  <div><h3>${esc(b.name)}</h3><small>${esc(b.kicker)}</small></div>
+  <address>${b.address.map(esc).join(',<br>')}</address>
+  <a class="h-tel" href="tel:${esc(b.phones[0].raw)}">${esc(b.phones[0].display)}</a>
+  ${b.maps ? `<a class="h-map" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>` : ''}
+</li>`)
+  .join('\n')}</ul>`;
 
 export function home(mode) {
   // The hero carries three things that do not change from slide to slide: who
@@ -77,119 +109,70 @@ export function home(mode) {
 </section>
 
 
-<section class="band-tight"><div class="wrap">${badgeStrip}</div></section>
-
-<section class="band" id="jobs">
+<div class="home">
+<section class="h-band" id="equipment">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">By the job</p>
-        <h2>What job do you need a machine for?</h2>
-      </div>
-      <p class="lede">Tell us the work and we will take you to the machines that do it. If you already know the range you want, the full list is below.</p>
+    <div class="h-head">
+      <h2>Find your machine</h2>
+      <p class="lede">Every range is demonstrated on your own land before you buy, with spares held at every branch.</p>
     </div>
-    ${useCaseCards()}
+    ${rangePhotos}
   </div>
 </section>
 
-<section class="band" id="equipment">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Equipment range</p>
-        <h2>Everything from first tillage to the last bale</h2>
-      </div>
-      <p class="lede">Each range is stocked with genuine VST and Gomadhi models, demonstrated on your own land before you buy, and backed by spares held at every branch.</p>
-    </div>
-    ${productCards()}
+<section class="h-care on-dark" id="support">
+  ${img('assets/tiller-130.webp', { cls: 'h-care-img', alt: 'VST Shakti 130 DI power tiller', sizes: SIZES.half })}
+  <div class="h-care-copy">
+    <h2>We look after it once you own it</h2>
+    <ul>${support.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('\n')}</ul>
   </div>
 </section>
 
-<section class="band band-dark" id="support">
+<section class="h-band" id="brands">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">After-sales support</p>
-        <h2>A machine is only as good as the service behind it</h2>
-      </div>
-      <p class="lede">Downtime in the middle of a season costs more than the repair. Every branch keeps trained mechanics and the parts they need on the shelf.</p>
-    </div>
-    ${supportTiles}
-  </div>
-</section>
-
-<section class="band" id="partners">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Authorised dealerships</p>
-        <h2>Certificates on the wall, not just claims on a page</h2>
-      </div>
-      <p class="lede">Both dealership certificates are held at the head office and shown in full on the about page.</p>
-    </div>
-    ${partnerCards}
-  </div>
-</section>
-
-<section class="band" id="brands">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Who builds them</p>
-        <h2>Who builds the machines we sell</h2>
-      </div>
+    <div class="h-head">
+      <h2>Who builds the machines we sell</h2>
       <p class="lede">Who built a machine tells you where its spares come from and who stands behind the warranty.</p>
     </div>
-    ${brandBlocks()}
+    ${makers}
   </div>
 </section>
 
-<section class="band band-dark" id="watch">
+<section class="h-band h-tint" id="customer-films">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">See it working</p>
-        <h2>The machines in the field, not on a brochure</h2>
-      </div>
-      <p class="lede">From our own channel. Nothing loads until you press play.</p>
-    </div>
-    ${videoBlock}
-  </div>
-</section>
-
-<section class="band"><div class="wrap">${quoteBlock}</div></section>
-
-<section class="band band-dark" id="customer-films">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">On film</p>
-        <h2>Customers who bought here, <em>in their own words</em></h2>
-      </div>
+    <div class="h-head">
+      <h2>Customers who bought here, <em>in their own words</em></h2>
       <p class="lede">Filmed at the branches. Nothing is scripted and nothing is cut. None of them downloads until you press play.</p>
     </div>
-    ${videoReviewBlock}
+    <div class="h-say">${quoteBlock}${videoReviewBlock}</div>
   </div>
 </section>
 
-<section class="band" id="branches">
+<section class="h-band" id="branches">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Branch network</p>
-        <h2>${branchWord[0].toUpperCase() + branchWord.slice(1)} branches, one phone call away</h2>
-      </div>
+    <div class="h-head">
+      <h2>${branchWord[0].toUpperCase() + branchWord.slice(1)} branches, one phone call away</h2>
       <p class="lede">Sales, spares and service at every location. Call ahead and we will keep the machine you want ready to look at.</p>
     </div>
-    ${branchGrid()}
+    ${shops}
+    <p class="hours">${esc(business.hours)}</p>
   </div>
 </section>
 
 ${faqSection(0)}
 
-<section class="band" id="contact">
-  <div class="wrap">${enquiryPanel(0, 'Tell us what you farm, we will tell you what fits')}</div>
-</section>`;
+<section class="h-end on-dark" id="contact">
+  ${img('assets/hero-cultivator.webp', { cls: 'h-end-img', sizes: SIZES.full })}
+  <div class="wrap">
+    <h2>Tell us what you farm, we will tell you what fits</h2>
+    <p class="lede">Send an enquiry or simply call the head office. We answer in Tamil and English, Monday to Saturday.</p>
+    <div class="cta-row">
+      <a class="btn btn-amber" href="tel:${esc(phone.raw)}">${icon('phone')}${esc(phone.display)}</a>
+      <a class="btn btn-glass" href="contact.html">Write an enquiry</a>
+    </div>
+  </div>
+</section>
+</div>`;
 
   return shell({
     mode,

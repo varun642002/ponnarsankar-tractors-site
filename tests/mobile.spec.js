@@ -284,6 +284,7 @@ test('fonts are self-hosted and each weight is its own shape', async ({ page }) 
   expect(ink.plex[1], 'Plex 600 heavier than 400').toBeGreaterThan(ink.plex[0]);
 
   // Tamil must come from the Tamil font, not a fallback
+  await page.goto('/products.html');
   const tamil = page.locator('.ta').first();
   await expect(tamil).toHaveText(/[஀-௿]/);
   const family = await tamil.evaluate((el) => getComputedStyle(el).fontFamily);
