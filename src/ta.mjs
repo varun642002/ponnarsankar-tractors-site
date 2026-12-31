@@ -553,6 +553,7 @@ export const ta = {
   "Power tillers from VST Tillers Tractors, held in stock with genuine spares and factory-trained service.": "VST Tillers Tractors நிறுவனத்தின் பவர் டில்லர்கள் — அசல் உதிரி பாகங்களுடனும் தொழிற்சாலை பயிற்சி பெற்ற சேவையுடனும் இருப்பில்.",
   "Power tillers, rotavators, round balers, cultivators, tippers, tankers, mulchers and blades. Authorised VST and Gomadhi dealer in Namakkal.": "பவர் டில்லர், ரோட்டவேட்டர், ரவுண்ட் பேலர், கலப்பை, டிப்பர், டேங்கர், மல்ச்சர், கத்திகள். நாமக்கலில் அங்கீகரிக்கப்பட்ட VST மற்றும் Gomadhi விற்பனையாளர்.",
   "Power tillers<span>3 blades</span>": "பவர் டில்லர்கள்<span>3 கத்திகள்</span>",
+  "Blades by machine": "இயந்திர வாரியாகக் கத்திகள்",
   "Power weeders": "பவர் களையெடுப்பான்கள்",
   "Power weeders<span>1 blade</span>": "பவர் களையெடுப்பான்கள்<span>1 கத்தி</span>",
   "Preparing the soil": "மண்ணைத் தயார் செய்தல்",

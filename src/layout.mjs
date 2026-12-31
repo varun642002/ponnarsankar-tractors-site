@@ -115,6 +115,8 @@ export const SIZES = {
   // the review videos are portrait phone footage on a sideways rail
   vreview: '232px',
   model: '(min-width:840px) 292px, calc(100vw - 92px)',
+  // on a long range a phone draws the part small, beside its name
+  part: '(min-width:840px) 292px, (min-width:720px) calc(100vw - 92px), 80px',
   // the job rows draw a small square beside the text, never more than 150px
   thumb: '150px',
   // Thumbnails are deliberately under-served: tapping one opens the lightbox,
@@ -366,7 +368,9 @@ export function branchGrid() {
 }
 
 /** Shared block: the enquiry panel, used on the home and contact pages. */
-export function enquiryPanel(depth, heading) {
+/* On a phone the panel is the form: the numbers and address beside it are in
+   the footer directly below, so only the contact page repeats them there. */
+export function enquiryPanel(depth, heading, { details = false } = {}) {
   // Opens on a prompt, not on the first range: an untouched list used to send
   // "Machine: Blades" on behalf of people who had never chosen blades.
   const machineOptions = '<option value="">Select a machine</option>\n' + products
@@ -381,17 +385,17 @@ export function enquiryPanel(depth, heading) {
     )
     .join('\n');
 
-  return `<div class="panel-dark glass-dark on-dark">
+  return `<div class="panel-dark glass-dark on-dark${details ? '' : ' panel-brief'}">
   <div class="two-col">
     <div>
       <p class="eyebrow">Enquiries</p>
       <h2>${heading}</h2>
       <p class="lede">Send an enquiry or simply call the head office. We answer in Tamil and English, Monday to Saturday.</p>
       <div class="tel" style="margin-top:26px">${business.phones.map(telRow).join('\n')}</div>
-      <p class="form-note" style="margin-top:18px;padding-left:0">${business.address.lines.join(', ')}</p>
+      <p class="form-note panel-address" style="margin-top:18px;padding-left:0">${business.address.lines.join(', ')}</p>
       <div class="cta-row">
         <a class="btn btn-amber" href="${business.whatsapp}" target="_blank" rel="noopener">Message on WhatsApp</a>
-        <a class="btn btn-glass" href="${business.maps}" target="_blank" rel="noopener">Get directions</a>
+        <a class="btn btn-glass panel-map" href="${business.maps}" target="_blank" rel="noopener">Get directions</a>
       </div>
     </div>
     <form class="form" id="enquiry" data-wa="${esc(business.phones[0].raw)}" novalidate>
