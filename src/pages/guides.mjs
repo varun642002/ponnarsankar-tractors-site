@@ -1,6 +1,6 @@
-import { business, guides, products, branchCount } from '../data.mjs';
-import { esc, enquiryPanel, pageHead, shell, ORIGIN } from '../layout.mjs';
-import { localBusiness, breadcrumbSchema } from '../components.mjs';
+import { business, guides, products } from '../data.mjs';
+import { esc, enquiryPanel, pageHead, shell, ORIGIN, SIZES } from '../layout.mjs';
+import { localBusiness, breadcrumbSchema, rangeBlock } from '../components.mjs';
 
 /* Advice pages. These exist because the questions they answer are the ones
    asked at the counter every week, and because a farmer searching for "which
@@ -8,14 +8,9 @@ import { localBusiness, breadcrumbSchema } from '../components.mjs';
    answer. Each guide is its own page with its own URL: a guide folded into
    another page cannot be found, linked or quoted on its own. */
 
-const card = (g, depth) => {
-  const p = depth ? '../'.repeat(depth) : '';
-  return `<article class="guide-card glass">
-  <h3><a href="${p}guides/${g.slug}.html">${esc(g.title)}</a></h3>
-  <p>${esc(g.lede)}</p>
-  <p class="guide-meta">${g.sections.length} parts \u00b7 Read in a few minutes</p>
-</article>`;
-};
+const guideList = (list, prefix = '') => `<ul class="s-guides">${list
+  .map((g) => `<li class="s-guide"><h3><a href="${prefix}guides/${g.slug}.html">${esc(g.title)}</a></h3><p>${esc(g.lede)}</p></li>`)
+  .join('\n')}</ul>`;
 
 /* ------------------------------------------------------------ the index */
 
@@ -25,33 +20,24 @@ export function guidesIndex() {
     lede: 'What we end up explaining in person, written down. Every figure here is one we publish on a product page \u2014 where there is no figure, the guide says so rather than inventing one.',
     image: 'assets/hero-tiller.webp',
     crumbs: [{ label: 'Home', href: 'index.html' }, { label: 'Advice' }],
+    cls: 'a-head',
   })}
 
-<section class="band">
+<div class="home">
+<section class="h-band">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">${guides.length} guides</p>
-        <h2>Work out what you need before you spend</h2>
-      </div>
+    <div class="h-head">
+      <h2>Work out what you need before you spend</h2>
       <p class="lede">None of this is a sales pitch. Two of these guides will talk you out of a purchase if it is the wrong one.</p>
     </div>
-    <div class="guide-grid">${guides.map((g) => card(g, 0)).join('\n')}</div>
+    ${guideList(guides)}
   </div>
 </section>
 
-<section class="band band-dark">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Still not sure</p>
-        <h2>Ask at any of our ${branchCount} branches</h2>
-      </div>
-      <p class="lede">${esc(business.hours)}</p>
-    </div>
-    ${enquiryPanel(0, 'Tell us the land and the crop, and we will tell you the machine')}
-  </div>
-</section>`;
+<section class="h-band h-tint">
+  <div class="wrap">${enquiryPanel(0, 'Tell us the land and the crop, and we will tell you the machine')}</div>
+</section>
+</div>`;
 
   return shell({
     current: 'guides',
@@ -81,93 +67,86 @@ export function guidesIndex() {
 
 export function guidePage(guide) {
   const sections = guide.sections
-    .map((s) => {
-      const paras = (s.p || []).map((t) => `<p>${esc(t)}</p>`).join('\n');
+    .map((s, i) => {
+      const paras = (s.p || []).map((t) => `<p>${esc(t)}</p>`);
       const list = s.list
         ? `<ul class="guide-list">${s.list.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
         : '';
+      // the list belongs to the paragraph that introduces it; what follows
+      // refers back to "those lists"
+      if (list) paras.splice(1, 0, list);
       const table = s.table
-        ? `<div class="table-scroll" role="region" aria-label="${esc(s.title ?? 'Table')}, scroll sideways for more" tabindex="0">
-    <table>
-      <thead><tr>${s.table.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-      <tbody>${s.table.rows
-        .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
+        ? `<div class="fold g-table"><div class="table-scroll" role="region" aria-label="${esc(s.h)}, scroll sideways for more" tabindex="0">
+    ${/* roles spelled out: a phone lays these rows out as a grid */ ''}<table role="table">
+      <thead role="rowgroup"><tr role="row">${s.table.head.map((h) => `<th role="columnheader">${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody role="rowgroup">${s.table.rows
+        .map((r) => `<tr role="row">${r.map((c) => `<td role="cell">${esc(c)}</td>`).join('')}</tr>`)
         .join('\n')}</tbody>
     </table>
-  </div>
-  ${s.table.note ? `<p class="note">${esc(s.table.note)}</p>` : ''}`
+  </div></div>
+  ${s.table.note ? `<p class="g-note">${esc(s.table.note)}</p>` : ''}`
         : '';
-      return `<section class="guide-section">
+      return `<section class="guide-section" id="part-${i + 1}">
   <h2>${esc(s.h)}</h2>
-  ${paras}
-  ${list}
+  ${paras.join('\n')}
   ${table}
 </section>`;
     })
     .join('\n');
 
+  const contents = `<nav class="g-contents" aria-labelledby="g-contents-title">
+  <p id="g-contents-title">In this guide</p>
+  <ol>${guide.sections.map((s, i) => `<li><a href="#part-${i + 1}">${esc(s.h)}</a></li>`).join('\n')}</ol>
+</nav>`;
+
   // A guide that gives no way to act on it wastes the reader's time, so each
   // one ends at the ranges it was actually about.
-  const related = guide.related
-    .map((slug) => products.find((p) => p.slug === slug))
-    .filter(Boolean)
-    .map(
-      (p) => `<a class="pill-link" href="../products/${p.slug}.html">${esc(p.name)}</a>`,
-    )
-    .join('\n');
-
-  const others = guides
-    .filter((g) => g.slug !== guide.slug)
-    .slice(0, 3)
-    .map((g) => card(g, 1))
-    .join('\n');
+  const related = guide.related.map((slug) => products.find((p) => p.slug === slug)).filter(Boolean);
+  const banner = guide.related[0] === 'power-tiller' ? 'tiller' : 'cultivator';
 
   const body = `${pageHead(1, {
     title: esc(guide.title),
     lede: esc(guide.lede),
-    image: 'assets/hero-tiller.webp',
+    image: `assets/hero-${banner}.webp`,
     crumbs: [
       { label: 'Home', href: 'index.html' },
       { label: 'Advice', href: 'guides.html' },
       { label: 'This guide' },
     ],
+    cls: 'a-head g-head',
   })}
 
-<section class="band">
-  <div class="wrap wrap-prose">
-    ${sections}
-    <p class="guide-source">${esc(guide.source)}</p>
-    ${related ? `<div class="guide-related">
-      <p class="eyebrow">What this guide is about</p>
-      <div class="pill-row">${related}</div>
-    </div>` : ''}
+<div class="home">
+<section class="h-band">
+  <div class="wrap g-layout">
+    ${contents}
+    <div class="g-text">
+      ${sections}
+      <p class="guide-source">${esc(guide.source)}</p>
+    </div>
   </div>
 </section>
 
-<section class="band band-dark">
+<section class="h-band h-tint">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Ask a person</p>
-        <h2>We would rather answer it than have you guess</h2>
-      </div>
-      <p class="lede">${esc(business.hours)}</p>
-    </div>
-    ${enquiryPanel(1, 'Tell us the land and the crop')}
+    <h2 class="g-title">What this guide is about</h2>
+    <div class="guide-related${related.length > 1 ? ' p-ranges' : ''} p-ranges--${related.length}">${related
+      .map((p) => rangeBlock(p, { sizes: related.length < 3 ? SIZES.rangeWide : SIZES.rangeThird, prefix: '../' }))
+      .join('\n')}</div>
   </div>
 </section>
 
-<section class="band">
+<section class="h-band g-more">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">More advice</p>
-        <h2>Other things worth knowing first</h2>
-      </div>
-    </div>
-    <div class="guide-grid">${others}</div>
+    <h2 class="g-title">Other things worth knowing first</h2>
+    ${guideList(guides.filter((g) => g.slug !== guide.slug), '../')}
   </div>
-</section>`;
+</section>
+
+<section class="h-band g-ask">
+  <div class="wrap">${enquiryPanel(1, 'Tell us the land and the crop')}</div>
+</section>
+</div>`;
 
   return shell({
     depth: 1,

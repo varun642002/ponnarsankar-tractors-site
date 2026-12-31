@@ -23,6 +23,8 @@
 import { business } from './data.mjs';
 
 export const ta = {
+  "The four, side by side, scroll sideways for more": "நான்கும், அருகருகே, மேலும் பார்க்க பக்கவாட்டில் நகர்த்துங்கள்",
+  "In this guide": "இந்த வழிகாட்டியில்",
   "14 models &rarr;": "14 மாடல்கள் &rarr;",
   "Jump to a kind of work": "வேலை வகைக்குச் செல்லுங்கள்",
   "The shop at Paramathi Velur, with machines standing outside": "பரமத்தி வேலூரில் உள்ள கடை, வெளியே இயந்திரங்கள் நிற்கின்றன",
@@ -668,7 +670,6 @@ export const ta = {
   "Suits": "ஏற்றது",
   "Support": "சேவை",
   "TNAGRISNET — the state farm scheme portal": "TNAGRISNET — மாநில விவசாயத் திட்டங்களுக்கான இணையதளம்",
-  "Table, scroll sideways for more": "அட்டவணை, மேலும் பார்க்க பக்கவாட்டில் நகர்த்துங்கள்",
   "Tailgate": "பின் கதவு",
   "Tamil Nadu Farm Machinery Subsidy 2026 | How to Apply": "தமிழ்நாடு விவசாய இயந்திர மானியம் 2026 | எப்படி விண்ணப்பிப்பது",
   "Tank": "தொட்டி",

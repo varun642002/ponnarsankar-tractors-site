@@ -458,6 +458,27 @@ test('every blade shows its fitting sizes without scrolling sideways', async ({ 
   }
 });
 
+test('the guide that compares the tillers fits its table on a phone', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 700 });
+    for (const path of ['/guides/choosing-a-power-tiller', '/ta/guides/choosing-a-power-tiller']) {
+      await page.goto(path);
+      const over = await page.locator('.g-table .table-scroll').evaluate((t) => t.scrollWidth - t.clientWidth);
+      expect(over, `${path} at ${width}px`).toBeLessThanOrEqual(1);
+      // a one-word label on two lines has been cut in the middle
+      const cut = await page.locator('.g-table :is(th:not(:first-child), td)').evaluateAll((cells) => cells
+        .filter((c) => !/[\s-]/.test(c.textContent.trim()) && c.textContent.trim())
+        .filter((c) => {
+          const r = document.createRange();
+          r.selectNodeContents(c);
+          return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1;
+        })
+        .map((c) => c.textContent));
+      expect(cut, `${path} at ${width}px`).toEqual([]);
+    }
+  }
+});
+
 /* The two-to-a-row boxes held every English word and not every Tamil one,
    and it showed first on the narrowest phones. */
 test('nothing runs off the side of a 320px phone', async ({ page }) => {
