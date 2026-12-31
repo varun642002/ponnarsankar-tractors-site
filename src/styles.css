@@ -1633,3 +1633,94 @@ main:focus{outline:none}
 @media (max-width:520px){
   .vreview,.vreview-play,.vreview video{width:min(68vw,250px)}
 }
+
+/* ================================================= shorter phone pages */
+/* The home page ran to eighteen phone screens and the blades page to
+   twenty-seven, mostly cards stacked one to a row with room to spare. What
+   is tightened here is space and repetition; every figure stays in view.
+   A desktop keeps the roomier layout. */
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.jump-note{margin:0 0 20px}
+.model-group{scroll-margin-top:calc(var(--head-h,90px) + 14px)}
+@media (max-width:719px){
+  /* four facts and four promises, two to a row */
+  .plate,.badges{grid-template-columns:1fr 1fr;gap:9px}
+  .plate > div{padding:11px 8px}
+  .badge{border-radius:var(--r-md);padding:12px;gap:8px;align-items:start}
+  .badge i{display:none}
+  .badge b{font-size:16px}
+
+  .job{padding:16px 18px;gap:7px}
+  .jobs{gap:10px}
+  .job h3{font-size:22px}
+  .job .tags{display:none}
+  /* the whole card is the link, so an arrow is enough to say so */
+  .job .pill-link{display:none}
+  .job-count::after{content:" \2192" / ""}
+  .job h3 .ta{margin-top:2px}
+  .job-count{position:absolute;top:16px;right:16px}
+  .job h3{padding-right:92px}
+  .video-info .eyebrow{display:none}
+  .branch.area .btn{padding-inline:16px}
+
+  .tiles{gap:10px}
+  .tile{padding:16px 18px;gap:6px}
+  .tiles--support .num{display:none}
+
+  /* the dealership points repeat the support section just above */
+  .partners{gap:10px}
+  .partner{padding:18px;gap:11px}
+  .partner .checks{display:none}
+  .voice-pic img{height:150px}
+
+  /* name and directions share a row; the district is in the address */
+  .branch-grid{gap:10px}
+  .branch{padding:16px 18px;gap:8px 12px}
+  .branch:not(.area){display:flex;flex-wrap:wrap;align-items:center}
+  .branch:not(.area) > *{order:2;flex:0 0 100%}
+  .branch:not(.area) > h3{order:0;flex:1 1 0;min-width:min-content}
+  .branch:not(.area) > .pill-link{order:1;flex:none;white-space:nowrap}
+  .branch:not(.head):not(.area) > .num{display:none}
+  .branch.head > .num{flex:none}
+
+  .panel-brief .tel,.panel-brief .panel-address,.panel-brief .panel-map{display:none}
+
+  .foot-grid{grid-template-columns:1fr 1fr;gap:24px 10px}
+  .foot-grid > :first-child,.foot-grid > :last-child{grid-column:1/-1}
+  .foot-grid > :last-child ul{grid-template-columns:1fr 1fr;justify-items:start}
+  .foot ul{gap:0}
+  .foot a{padding-inline:6px}
+
+  /* the other ranges, as one row to push along */
+  .side{position:relative;display:flex;overflow-x:auto;padding:8px;gap:6px}
+  .side h2{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0 0 0 0)}
+  .side a{flex:none;white-space:nowrap}
+
+  /* a blade: small picture beside the name, then its sizes */
+  .model--part{grid-template-columns:92px 1fr;gap:12px;padding:14px;margin-bottom:0;align-items:center}
+  .model-group{gap:12px}
+  .model--part .model-info{display:contents}
+  .model--part > .model-media{padding:5px;grid-row:1}
+  .model--part .model-info > *{grid-column:1/-1}
+  .model--part .model-info > .model-top{grid-column:2;grid-row:1;gap:6px}
+  .model--part h3{font-size:22px}
+  .model--part .said,.model--part .table-cap,.model--part .model-enquire{display:none}
+  /* the heading over the group already says what these fit */
+  .model--part .spec-pills > div:first-child{display:none}
+  .model--part .spec-pills div{padding:5px 13px}
+  .model--part .spec-pills dd{font-size:16px}
+  .model--part .btn{width:100%;justify-content:center}
+  /* All the figures at once, with no sideways scroll: hole and centre
+     distance are the two that decide the fit, and centre was off-screen.
+     Each size is its name over a row of four figures. Type is dropped
+     because it is the same down the column and in the label just above. */
+  .sizes table{display:block;min-width:0;font-size:14px}
+  .sizes :is(thead,tbody){display:block}
+  .sizes tr{display:grid;grid-template-columns:1fr 1fr 1.3fr .8fr;gap:1px 8px;padding:8px 12px;border-bottom:1px solid var(--line);position:relative}
+  .sizes tbody tr:last-child{border-bottom:0}
+  .sizes :is(th,td){padding:0;border:0;min-width:0}
+  .sizes th{white-space:normal;letter-spacing:0;text-transform:none;font-size:12px;line-height:1.3;align-self:end;overflow-wrap:anywhere}
+  .sizes th:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .sizes td:first-child{grid-column:1/-1;font-size:15px}
+  .sizes :is(th,td):nth-child(2){display:none}
+}

@@ -216,8 +216,12 @@ export function productPage(product) {
     .join('\n')}
 </nav>`;
 
+  // A long range is a list to scan, not a page per part, so on a phone its
+  // cards close up: a small picture, and no sentence the card above also says.
+  const many = product.models.length > COMPARABLE.max;
   const rendered = product.models
-    .map((m) => {
+    .map((m, i) => {
+      const said = many && product.models.slice(0, i).some((o) => o.body === m.body);
       const specs = m.specs && m.specs.length
         ? `<dl class="spec-pills">${m.specs
             .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
@@ -244,18 +248,18 @@ export function productPage(product) {
               v.centre || '\u2014',
               v.weight || '\u2014',
             ]),
-            note: 'Figures as published by Bull Agro Implements. Bring the old blade or the machine model to the counter and we will check the fit against it.',
           }
         : null;
 
       const table = (m.table || variants)
-        ? ((t) => `<div>
-  <p class="num" style="margin-bottom:12px">${esc(t.caption)}</p>
+        ? ((t) => `<div${m.variants ? ' class="sizes"' : ''}>
+  <p class="num table-cap" style="margin-bottom:12px">${esc(t.caption)}</p>
   <div class="table-scroll" role="region" aria-label="${esc(t.caption)}, scroll sideways for more" tabindex="0">
-    <table>
-      <thead><tr>${t.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead>
-      <tbody>${t.rows
-        .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`)
+    ${/* roles spelled out: a phone lays these rows out as a grid, and some
+          screen readers stop calling it a table once display changes */ ''}<table role="table">
+      <thead role="rowgroup"><tr role="row">${t.head.map((h) => `<th role="columnheader">${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody role="rowgroup">${t.rows
+        .map((r) => `<tr role="row">${r.map((c) => `<td role="cell">${esc(c)}</td>`).join('')}</tr>`)
         .join('\n')}</tbody>
     </table>
   </div>
@@ -265,22 +269,22 @@ export function productPage(product) {
 
       // The id is what site search deep-links to, so it comes from the shared
       // modelId rule rather than being spelled out again here.
-      return `<article class="model glass" id="${modelId(m.name)}">
+      return `<article class="model glass${many ? ' model--part' : ''}" id="${modelId(m.name)}">
   ${m.image ? `<figure class="model-media">
-    ${img(m.image, { alt: esc(m.name), sizes: SIZES.model, prefix: '../' })}
+    ${img(m.image, { alt: esc(m.name), sizes: many ? SIZES.part : SIZES.model, prefix: '../' })}
   </figure>` : ''}
   <div class="model-info">
     <div class="model-top">
       <h3>${esc(m.name)}</h3>
       <span class="maker">${esc(m.maker)}</span>
     </div>
-    <p>${esc(m.body)}</p>
+    <p${said ? ' class="said"' : ''}>${esc(m.body)}</p>
     ${specs}
     ${features}
     ${table}
     <div class="cta-row" style="margin-top:4px">
       <a class="btn btn-amber" href="${waAbout(m.name)}" target="_blank" rel="noopener">Get price on WhatsApp</a>
-      <a class="btn btn-glass" href="../contact.html">Send an enquiry</a>
+      <a class="btn btn-glass model-enquire" href="../contact.html">Send an enquiry</a>
     </div>
   </div>
 </article>`;
@@ -295,18 +299,26 @@ export function productPage(product) {
   // same thing are left as one list, with no heading to read past.
   const fitOf = (m) => (m.specs || []).find(([k]) => k === 'Fits')?.[1] || '';
   const order = [...new Set(product.models.map(fitOf))];
+  const grouped = order.length > 1 && order.every(Boolean);
   const groups =
-    order.length > 1 && order.every(Boolean)
+    grouped
       ? order
-          .map((fit) => {
+          .map((fit, n) => {
             const inGroup = product.models.filter((m) => fitOf(m) === fit);
-            return `<section class="model-group">
+            return `<section class="model-group" id="fits-${n + 1}">
   <h2 class="group-head">${esc(fit)}<span>${inGroup.length} ${inGroup.length > 1 ? 'blades' : 'blade'}</span></h2>
   ${inGroup.map((m) => cards.get(m)).join('\n')}
 </section>`;
           })
           .join('\n')
       : models;
+  // straight to your own machine, instead of past everyone else's blades
+  const jump = grouped
+    ? `<nav class="jump" aria-label="Blades by machine">${order
+        .map((fit, n) => `<a class="pill-link" href="#fits-${n + 1}">${esc(fit)}</a>`)
+        .join('')}</nav>
+      <p class="note jump-note">Figures as published by Bull Agro Implements. Bring the old blade or the machine model to the counter and we will check the fit against it.</p>`
+    : '';
 
   const body = `${pageHead(1, {
     title: esc(product.name),
@@ -324,6 +336,7 @@ export function productPage(product) {
     ${side}
     <div>
       <p class="eyebrow">${esc(product.maker)} &middot; ${product.models.length} model${product.models.length > 1 ? 's' : ''}</p>
+      ${jump}
       ${groups}
     </div>
   </div>

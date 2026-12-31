@@ -427,3 +427,32 @@ for (const path of ['/index.html', '/products/power-tiller.html', '/products/bla
   });
 }
 });
+
+/* The home page was once eighteen phone screens and the blades page twenty-
+   seven. The limits leave room for a new section or a few more blades, not
+   for going back to that. */
+test('the long pages stay a reasonable length on a phone', async ({ page }) => {
+  const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+  await page.goto('/');
+  expect(await height(), 'home').toBeLessThan(13000);
+  await page.goto('/products/blades');
+  expect(await height(), 'blades').toBeLessThan(13000);
+});
+
+test('every blade shows its fitting sizes without scrolling sideways', async ({ page }) => {
+  for (const path of ['/products/blades', '/ta/products/blades']) {
+    await page.goto(path);
+    const r = await page.evaluate(() => [...document.querySelectorAll('.sizes .table-scroll')].map((t) => ({
+      name: t.closest('.model').querySelector('h3').textContent,
+      over: t.scrollWidth - t.clientWidth,
+      columns: [...t.querySelectorAll('th')].filter((h) => h.offsetParent).length,
+    })));
+    expect(r.length).toBe(13);
+    for (const t of r) {
+      expect(t.over, `${path} ${t.name}: sizes run off the card`).toBeLessThanOrEqual(1);
+      expect(t.columns, `${path} ${t.name}: size, thickness, hole, centre, weight`).toBe(5);
+    }
+    const jumps = await page.locator('.jump a').evaluateAll((as) => as.map((a) => !!document.querySelector(a.getAttribute('href'))));
+    expect(jumps, `${path}: jump links`).toEqual([true, true, true]);
+  }
+});

@@ -52,7 +52,7 @@ export function contact() {
   })}
 
 <section class="band">
-  <div class="wrap">${enquiryPanel(0, 'Tell us what you farm, we will tell you what fits')}</div>
+  <div class="wrap">${enquiryPanel(0, 'Tell us what you farm, we will tell you what fits', { details: true })}</div>
 </section>
 
 <section class="band">

@@ -213,7 +213,7 @@ export const videoReviewBlock = `<div class="vreviews" tabindex="0" role="region
   )
   .join('\n')}</div>`;
 
-export const supportTiles = `<div class="tiles">${support
+export const supportTiles = `<div class="tiles tiles--support">${support
   .map(
     (s) => `<div class="tile glass">
   <p class="num">${esc(s.kicker)}</p>
