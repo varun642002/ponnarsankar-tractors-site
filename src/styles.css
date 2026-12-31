@@ -1650,8 +1650,13 @@ html[lang="ta"] .a-head h1{max-width:16em}
 .b-main address{color:var(--on-field);margin-bottom:0}
 .b-main .h-tel{color:var(--on-field);font-size:clamp(25px,2.4vw,32px)}
 .b-main .h-tel:hover{color:var(--amber-bright)}
-.b-main .btn{justify-self:start}
-@media (min-width:1000px){.b-main{grid-template-columns:1.5fr 1fr auto;gap:40px}}
+.b-go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin-top:8px}
+.b-main .b-go{margin-top:0;gap:12px}
+@media (min-width:1000px){
+  .b-main{grid-template-columns:1.5fr 1fr auto;gap:40px}
+  .b-main .b-go{flex-direction:column;align-items:stretch}
+  .b-main .btn{justify-content:center}
+}
 .b-shops{display:grid;gap:36px 28px;margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
 .b-shops .b-shop{border-top:3px solid var(--field);padding-top:16px;min-width:0}
 .b-area{background:var(--field-deep)}

@@ -10,6 +10,9 @@ export function branchesPage() {
   const phones = (b) => b.phones
     .map((p) => `<a class="h-tel" href="tel:${esc(p.raw)}">${esc(p.display)}</a>`)
     .join('\n');
+  // the shop's own number, the same one the enquiry form writes to
+  const chat = (b, cls) =>
+    `<a class="btn ${cls}" href="https://wa.me/${b.phones[0].raw.replace(/\D/g, '')}?${business.whatsapp.split('?')[1]}" target="_blank" rel="noopener">${icon('whatsapp')}WhatsApp</a>`;
   const body = `${pageHead(0, {
     title: 'Our branches',
     lede: 'Visit us at any of our locations across Namakkal, Trichy and Karur districts.',
@@ -30,14 +33,16 @@ export function branchesPage() {
       <div><h3>${esc(head.name)}</h3><p class="b-kind">${esc(head.kicker)}</p>
       <address>${head.address.map(esc).join(',<br>')}</address></div>
       <div>${phones(head)}</div>
-      <a class="btn btn-amber" href="${head.maps}" target="_blank" rel="noopener">${icon('map')}Get directions</a>
+      <div class="b-go">${chat(head, 'btn-amber')}
+      <a class="btn btn-glass" href="${head.maps}" target="_blank" rel="noopener">${icon('map')}Get directions</a></div>
     </article>
     <div class="b-shops">${rest
       .map((b) => `<article class="b-shop">
       <h3>${esc(b.name)}</h3><p class="b-kind">${esc(b.kicker)}</p>
       <address>${b.address.map(esc).join(',<br>')}</address>
       ${phones(b)}
-      ${b.maps ? `<a class="h-map" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>` : ''}
+      <div class="b-go">${chat(b, 'btn-amber')}
+      ${b.maps ? `<a class="h-map" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>` : ''}</div>
     </article>`)
       .join('\n')}</div>
   </div>

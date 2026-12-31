@@ -263,7 +263,9 @@ const say = (en, ta) => (document.documentElement.lang === 'ta' ? ta : en);
     var model = a.closest('.model[id]');
     var card = a.closest('.p-range');
     var open = card && card.querySelector('.card-open');
-    count('whatsapp', model ? model.id : open ? open.getAttribute('href').split('/').pop().replace('.html', '') : '');
+    // a shop's own chat button is counted under that shop's number
+    var shop = a.closest('.b-shop') && '+' + href.match(/\d+/)[0];
+    count('whatsapp', model ? model.id : open ? open.getAttribute('href').split('/').pop().replace('.html', '') : shop || '');
   });
 
   /* ---------- enquiry form ---------- */
