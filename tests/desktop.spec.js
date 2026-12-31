@@ -240,7 +240,7 @@ test('the video loads nothing from YouTube until it is played', async ({ page })
 test('the subsidy page states the documents and does not promise a grant', async ({ page }) => {
   await page.goto('/subsidy.html');
   await expect(page.locator('.doc-list li')).toHaveCount(10);
-  await expect(page.locator('.tile')).toHaveCount(4);
+  await expect(page.locator('ol.s-steps > li')).toHaveCount(4);
   const text = (await page.locator('main').innerText()).toLowerCase();
   // it describes a government scheme; claiming an outcome, or a number of
   // farmers helped, would be a promise the dealership cannot make
@@ -1127,7 +1127,7 @@ test('the head bar carries only the crest, Menu, the language chip and Enquire',
 
 test('the advice guides live on the subsidy page now', async ({ page }) => {
   await page.goto('/subsidy.html');
-  const cards = page.locator('#advice .guide-card');
+  const cards = page.locator('#advice .s-guide');
   await expect(cards, 'the guides did not come across to the subsidy page').toHaveCount(5);
 
   // they belong below the part that says the department decides, not above it

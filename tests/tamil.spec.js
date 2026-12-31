@@ -377,3 +377,32 @@ test('every result in the Tamil search is described in Tamil', async ({ page }) 
   expect(index.filter((r) => r.s && !/[\u0B80-\u0BFF]/.test(r.s)).map((r) => r.s)).toEqual([]);
   expect(index.some((r) => 'parts' in r), 'the build-only field shipped').toBe(false);
 });
+
+/* A long Tamil word in a narrow column is cut in the middle rather than
+   overflowing, so the sideways-scroll test never sees it. */
+test('no Tamil heading breaks in the middle of a word', async ({ page }) => {
+  for (const width of [320, 390, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of ['/ta/about', '/ta/products', '/ta/subsidy']) {
+      await page.goto(path);
+      const cut = await page.evaluate(() => {
+        const out = [];
+        for (const h of document.querySelectorAll('main h1, main h2, main h3')) {
+          const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+          while (walk.nextNode()) {
+            const n = walk.currentNode;
+            for (const m of n.data.matchAll(/\S+/g)) {
+              if (m[0].includes('-')) continue;
+              const r = document.createRange();
+              r.setStart(n, m.index);
+              r.setEnd(n, m.index + m[0].length);
+              if (new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) out.push(m[0]);
+            }
+          }
+        }
+        return out;
+      });
+      expect(cut, `${path} at ${width}px`).toEqual([]);
+    }
+  }
+});
