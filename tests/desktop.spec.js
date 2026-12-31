@@ -760,7 +760,7 @@ test('the questions are answered in the markup and in the schema', async ({ page
 test('every guide is a real page, with Article markup and a stated source', async ({ page }) => {
   await page.goto('/guides.html');
   const slugs = await page.evaluate(() =>
-    [...document.querySelectorAll('.guide-card h3 a')].map((a) => a.getAttribute('href')));
+    [...document.querySelectorAll('.s-guide h3 a')].map((a) => a.getAttribute('href')));
   expect(slugs.length, 'guides listed on the index').toBeGreaterThanOrEqual(5);
 
   for (const href of slugs) {
@@ -772,12 +772,15 @@ test('every guide is a real page, with Article markup and a stated source', asyn
         words: (s.textContent.match(/\S+/g) || []).length,
       })),
       source: document.querySelector('.guide-source')?.textContent.trim() || '',
-      related: document.querySelectorAll('.guide-related .pill-link').length,
+      contents: [...document.querySelectorAll('.g-contents a')].map((a) =>
+        document.querySelector(a.getAttribute('href'))?.querySelector('h2').textContent === a.textContent),
+      related: document.querySelectorAll('.guide-related .p-range .card-open').length,
       ld: [...document.querySelectorAll('script[type="application/ld+json"]')]
         .map((s) => JSON.parse(s.textContent)),
     }));
     expect(r.h1, `${href}: not exactly one H1`).toBe(1);
     expect(r.sections.length, `${href}: too few sections`).toBeGreaterThanOrEqual(4);
+    expect(r.contents, `${href}: the contents list and the parts disagree`).toEqual(r.sections.map(() => true));
     for (const s of r.sections) {
       expect(s.h.length, `${href}: a section with no heading`).toBeGreaterThan(5);
       // a "guide" of three sentences is a stub, and reads like one

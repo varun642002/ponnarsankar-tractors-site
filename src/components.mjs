@@ -100,10 +100,10 @@ const modelCount = (n) => `${n} model${n > 1 ? 's' : ''}`;
    block; the price button sits above that layer, because an anchor inside an
    anchor is invalid. The figures are the first model's, so where there are
    more models it is named above them. `level` is the heading the outline needs at that spot. */
-export const rangeBlock = (p, { level = 3, sizes = SIZES.range } = {}) => `<div class="p-range">
-  <span class="h-pic">${img(rangePhoto(p), { alt: '', sizes })}</span>
+export const rangeBlock = (p, { level = 3, sizes = SIZES.range, prefix = '' } = {}) => `<div class="p-range">
+  <span class="h-pic">${img(rangePhoto(p), { alt: '', sizes, prefix })}</span>
   <div class="p-copy">
-    <h${level}><a class="card-open" href="products/${p.slug}.html">${esc(p.name)}</a></h${level}>
+    <h${level}><a class="card-open" href="${prefix}products/${p.slug}.html">${esc(p.name)}</a></h${level}>
     <p class="ta">${p.ta}</p>
     <p>${esc(p.summary)}</p>
     ${p.models.length > 1 ? `<p class="p-model">${esc(p.models[0].name)}</p>` : ''}
