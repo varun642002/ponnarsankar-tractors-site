@@ -236,6 +236,27 @@ for (const t of testimonials) {
   }
 }
 
+// 11. no English sentence left on a Tamil page. The build counts strings with
+// no translation, but a sentence put on the keep-as-English list by mistake is
+// not counted, and one sat on the power tiller page that way. So this reads
+// the finished pages: names and model numbers pass, running English does not.
+for (const file of files.filter((f) => /^ta[\\/].*\.html$/.test(relative(dist, f)))) {
+  const page = (await readFile(file, 'utf8')).replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+  const texts = [
+    ...[...page.matchAll(/>([^<]+)</g)].map((m) => m[1]),
+    ...[...page.matchAll(/\s(?:alt|title|aria-label|placeholder|data-title)="([^"]+)"/g)].map((m) => m[1]),
+  ];
+  for (const text of new Set(texts)) {
+    const t = text.replace(/&\w+;/g, ' ').trim();
+    if (/[\u0B80-\u0BFF]/.test(t)) continue;
+    // two ordinary lower-case words, or one among three or more words
+    const plain = t.match(/(?<![\w./@-])[a-z]{3,}(?![\w./@-])/g) || [];
+    if (plain.length >= 2 || (plain.length && t.split(/\s+/).length >= 3 && !/^[\d\s–-]+ton$/.test(t))) {
+      fail(relative(dist, file), `English left on a Tamil page: "${t.slice(0, 80)}"`);
+    }
+  }
+}
+
 if (problems.length) {
   console.error(`check failed — ${problems.length} problem(s):\n`);
   for (const p of problems) console.error('  ' + p);

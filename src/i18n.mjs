@@ -33,7 +33,7 @@ const VOID = new Set([
   'param', 'source', 'track', 'wbr',
 ]);
 /* Attributes a reader sees or hears. */
-const ATTRS = ['alt', 'title', 'aria-label', 'placeholder'];
+const ATTRS = ['alt', 'title', 'aria-label', 'placeholder', 'data-title'];
 /* `content` is prose only on these; not on charset, viewport or image sizes. */
 const PROSE_META = /(name="description"|property="og:(title|description|image:alt)")/;
 
@@ -118,9 +118,15 @@ const onlyLinks = (node) =>
   node.children.some((c) => c.type === 'el' && c.name === 'a')
   && node.children.every((c) => (c.type === 'el' ? c.name === 'a' : !c.value.trim()));
 
+/* A card heading carries the Tamil name in a span after the English one. The
+   pair read as "already Tamil" and the English half was never looked up. */
+const hasTamilTwin = (node) =>
+  node.children.some((c) => c.type === 'el' && /\sclass="ta"/.test(c.open));
+
 const hasBlockChild = (node) =>
   node.children.some((c) => c.type === 'el' && BLOCK.has(c.name))
   || onlyLinks(node)
+  || hasTamilTwin(node)
   || !onlyTextLevel(node);
 
 function walk(node, visit) {

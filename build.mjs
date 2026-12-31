@@ -100,7 +100,7 @@ const llms = `# Ponnar Sankar Tractor Spares
 
 Five branches serve Namakkal, Tiruchirapalli and Karur districts:
 Paramathi Velur (head office), Myalampatti, Manapaarai, Thuraiyur, Kulithalai.
-Open Monday to Saturday, 9:00 AM to 6:00 PM. Closed Sundays.
+Open Monday to Saturday, 9:00 AM to 7:00 PM. Closed Sundays.
 Phone +91 90423 50451 and +91 94434 24552. WhatsApp +91 93445 35277.
 
 ## What is sold
