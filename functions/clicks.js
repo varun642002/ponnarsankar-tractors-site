@@ -53,7 +53,7 @@ var s=el('div',undefined,out);s.className='sum';
 if(!j.byDay.length)el('p','No taps in this period yet.',out).style.marginTop='16px';
 function of(k){return j.byAbout.filter(function(r){return r.kind===k}).map(function(r){return[r.label,r.n]})}
 table('Which number was called',['Branch','Taps'],of('call'));
-table('What WhatsApp was asked about',['Machine or range','Taps'],of('whatsapp'));
+table('What WhatsApp was asked about',['Machine, range or shop','Taps'],of('whatsapp'));
 table('Which page they were on',['Page','Taps'],j.byPage.map(function(r){return[r.page==='/'?'Home':r.page==='/ta/'?'Home (Tamil)':r.page,r.n]}));
 table('Day by day',['Day','Call','WhatsApp','Enquiry'],Object.keys(by).map(function(d){return[d.split('-').reverse().join('-'),by[d].call,by[d].whatsapp,by[d].enquiry]}))})
 }).catch(function(){out.textContent='The totals could not be loaded. Try again in a minute.'})}
