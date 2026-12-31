@@ -710,7 +710,7 @@ export const products = [
         maker: 'Ponnar Sankar Manufacturing',
         body: 'A durable box-type hydraulic tipper trailer for tractors, suited to farming, construction and rural transport. Designed for quick unloading of soil, sand, crops and manure.',
         specs: [
-          ['Load capacity', '3 – 5 ton'],
+          ['Load capacity', '3 – 5 tonnes'],
           ['Tractor', '35 – 75 HP'],
           ['Body', 'Box-type steel'],
           ['Tipping', 'Hydraulic'],

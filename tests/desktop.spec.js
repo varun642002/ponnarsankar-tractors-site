@@ -615,7 +615,7 @@ test('every machine on every range page carries real specifications', async ({ p
     const models = await page.evaluate(() =>
       [...document.querySelectorAll('.model')].map((m) => ({
         name: m.querySelector('h3')?.textContent.trim(),
-        pairs: [...m.querySelectorAll('.spec-pills div')].map((d) => [
+        pairs: [...m.querySelectorAll('.m-specs div')].map((d) => [
           d.querySelector('dt')?.textContent.trim(),
           d.querySelector('dd')?.textContent.trim(),
         ]),
@@ -1240,7 +1240,7 @@ for (const slug of ['power-tiller', 'cultivator', 'tipper']) {
         cards.map((c) => [
           c.querySelector('h3').textContent.trim(),
           Object.fromEntries(
-            [...c.querySelectorAll('.spec-pills > div')].map((d) => [
+            [...c.querySelectorAll('.m-specs > div')].map((d) => [
               d.querySelector('dt').textContent.trim(),
               d.querySelector('dd').textContent.trim(),
             ]),

@@ -1,6 +1,7 @@
 import { business, products, countWord, waAbout, useCases, useCaseCount, branchCount, support } from '../data.mjs';
 import { esc, enquiryPanel, pageHead, shell, img, SIZES, ORIGIN, modelId } from '../layout.mjs';
-import { rangeBlock, makerList, supportTiles, breadcrumbSchema } from '../components.mjs';
+import { rangeBlock, makerList, breadcrumbSchema } from '../components.mjs';
+import { icon } from '../icons.mjs';
 
 /* -------------------------------------------------------- products index */
 
@@ -146,13 +147,10 @@ const comparison = (product) => {
         .join('\n')}`
       : '';
 
-  return `<section class="band band-soft" id="compare">
+  return `<section class="h-band h-tint" id="compare">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Side by side</p>
-        <h2>Which one do you want?</h2>
-      </div>
+    <div class="h-head">
+      <h2>Which one do you want?</h2>
       <p class="lede">The same figures as above, in one table, with the ones that actually
       separate these machines first.</p>
     </div>
@@ -184,24 +182,24 @@ const comparison = (product) => {
 };
 
 export function productPage(product) {
-  const side = `<nav class="side glass" aria-label="Product ranges">
-  <h2>All ranges</h2>
-  ${products
+  const ranges = `<nav class="p-jump m-ranges on-dark" aria-label="Product ranges">
+  <div class="wrap">${products
     .map(
       (p) =>
         `<a href="${p.slug}.html"${p.slug === product.slug ? ' aria-current="page"' : ''}>${esc(p.name)}</a>`,
     )
-    .join('\n')}
+    .join('\n')}</div>
 </nav>`;
 
-  // A long range is a list to scan, not a page per part, so on a phone its
-  // cards close up: a small picture, and no sentence the card above also says.
+  // A long range is a list to scan, not a page per part, so its entries close
+  // up: a small picture beside the name, and a sentence shared by several of
+  // them is said once over the group instead of on each.
   const many = product.models.length > COMPARABLE.max;
   const rendered = product.models
-    .map((m, i) => {
-      const said = many && product.models.slice(0, i).some((o) => o.body === m.body);
+    .map((m) => {
+      const said = many && product.models.filter((o) => o.body === m.body).length > 1;
       const specs = m.specs && m.specs.length
-        ? `<dl class="spec-pills">${m.specs
+        ? `<dl class="m-specs">${m.specs
             .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`)
             .join('\n')}</dl>`
         : `<p class="on-request">Specifications for this model on request — call the branch or send an enquiry.</p>`;
@@ -230,8 +228,8 @@ export function productPage(product) {
         : null;
 
       const table = (m.table || variants)
-        ? ((t) => `<div${m.variants ? ' class="sizes"' : ''}>
-  <p class="num table-cap" style="margin-bottom:12px">${esc(t.caption)}</p>
+        ? ((t) => `<div class="fold${m.variants ? ' sizes' : ''}">
+  <p class="table-cap">${esc(t.caption)}</p>
   <div class="table-scroll" role="region" aria-label="${esc(t.caption)}, scroll sideways for more" tabindex="0">
     ${/* roles spelled out: a phone lays these rows out as a grid, and some
           screen readers stop calling it a table once display changes */ ''}<table role="table">
@@ -247,24 +245,25 @@ export function productPage(product) {
 
       // The id is what site search deep-links to, so it comes from the shared
       // modelId rule rather than being spelled out again here.
-      return `<article class="model glass${many ? ' model--part' : ''}" id="${modelId(m.name)}">
+      return `<article class="model${many ? ' model--part' : ''}" id="${modelId(m.name)}">
   ${m.image ? `<figure class="model-media">
     ${img(m.image, { alt: esc(m.name), sizes: many ? SIZES.part : SIZES.model, prefix: '../' })}
   </figure>` : ''}
   <div class="model-info">
     <div class="model-top">
       <h3>${esc(m.name)}</h3>
-      <span class="maker">${esc(m.maker)}</span>
+      ${m.maker === product.maker ? '' : `<p class="maker">${esc(m.maker)}</p>`}
     </div>
     <p${said ? ' class="said"' : ''}>${esc(m.body)}</p>
     ${specs}
     ${features}
-    ${table}
-    <div class="cta-row" style="margin-top:4px">
-      <a class="btn btn-amber" href="${waAbout(m.name)}" target="_blank" rel="noopener">Get price on WhatsApp</a>
-      <a class="btn btn-glass model-enquire" href="../contact.html">Send an enquiry</a>
+    ${many ? table : ''}
+    <div class="cta-row">
+      <a class="btn btn-amber" href="${waAbout(m.name)}" target="_blank" rel="noopener">${icon('whatsapp')}Get price on WhatsApp</a>
+      ${many ? '' : '<a class="m-enquire" href="#enquiry">Send an enquiry</a>'}
     </div>
   </div>
+  ${many ? '' : table}
 </article>`;
     });
   // keyed by the model object so a group can pull its own cards back out
@@ -285,7 +284,11 @@ export function productPage(product) {
             const inGroup = product.models.filter((m) => fitOf(m) === fit);
             return `<section class="model-group" id="fits-${n + 1}">
   <h2 class="group-head">${esc(fit)}<span>${inGroup.length} ${inGroup.length > 1 ? 'blades' : 'blade'}</span></h2>
-  ${inGroup.map((m) => cards.get(m)).join('\n')}
+  ${[...new Set(inGroup.map((m) => m.body))]
+    .filter((body) => product.models.filter((m) => m.body === body).length > 1)
+    .map((body) => `<p class="group-note">${esc(body)}</p>`)
+    .join('')}
+  <div class="m-parts">${inGroup.map((m) => cards.get(m)).join('\n')}</div>
 </section>`;
           })
           .join('\n')
@@ -298,46 +301,51 @@ export function productPage(product) {
       <p class="note jump-note">Figures as published by Bull Agro Implements. Bring the old blade or the machine model to the counter and we will check the fit against it.</p>`
     : '';
 
+  // The makers' photographs are cut-outs, too small and too bare to fill a
+  // banner, so a page opens on the field its machine works in.
+  const banner = { 'power-tiller': 'tiller', 'round-baler': 'baler' }[product.slug] ?? 'cultivator';
+  const compared = comparison(product);
+
   const body = `${pageHead(1, {
     title: esc(product.name),
     lede: esc(product.intro),
-    image: product.image,
+    image: `assets/hero-${banner}.webp`,
     crumbs: [
       { label: 'Home', href: 'index.html' },
-      { label: 'Products', href: 'index.html#equipment' },
+      { label: 'Products', href: 'products.html' },
       { label: product.name },
     ],
+    cls: 'a-head m-head',
   })}
 
-<section class="band">
-  <div class="wrap product-layout">
-    ${side}
-    <div>
-      <p class="eyebrow">${esc(product.maker)} &middot; ${product.models.length} model${product.models.length > 1 ? 's' : ''}</p>
-      ${jump}
-      ${groups}
-    </div>
-  </div>
-</section>
+<div class="home">
+${ranges}
 
-${comparison(product)}
-
-<section class="band">
+<section class="h-band m-list">
   <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <p class="eyebrow">Support</p>
-        <h2>Bought here, serviced here</h2>
-      </div>
-      <p class="lede">Every machine we sell is installed, demonstrated and serviced by the branch it came from.</p>
+    <div class="m-top">
+      <h2>${esc(product.maker)} &middot; ${product.models.length} model${product.models.length > 1 ? 's' : ''}</h2>
+      ${compared ? '<a href="#compare">Side by side</a>' : ''}
     </div>
-    ${supportTiles}
+    ${jump}
+    ${groups}
   </div>
 </section>
 
-<section class="band">
+${compared}
+
+<section class="h-care p-support on-dark">
+  ${img(`assets/hero-${banner === 'tiller' ? 'baler' : 'tiller'}.webp`, { cls: 'h-care-img', alt: '', sizes: SIZES.half, prefix: '../' })}
+  <div class="h-care-copy">
+    <h2>Bought here, serviced here</h2>
+    <ul>${support.map((s) => `<li><h3>${esc(s.title)}</h3><p>${esc(s.body)}</p></li>`).join('\n')}</ul>
+  </div>
+</section>
+
+<section class="h-band">
   <div class="wrap">${enquiryPanel(1, 'Ask about ' + esc(product.name).toLowerCase())}</div>
-</section>`;
+</section>
+</div>`;
 
   return shell({
     depth: 1,
