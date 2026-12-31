@@ -2,7 +2,7 @@ import { readdirSync, openSync, readSync, closeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  business, nav, products, branches, branchCount, productOfferings, searchTerms, districts,
+  business, nav, products, branches, branchCount, productOfferings, districts,
   ticker,
 } from './data.mjs';
 import { icon } from './icons.mjs';
@@ -320,10 +320,6 @@ function footer(depth, current) {
       ${current === 'home' ? `<details class="seo-block">
         <summary>Product offerings</summary>
         <div class="terms">${termPills(productOfferings)}</div>
-      </details>
-      <details class="seo-block">
-        <summary>Common search terms</summary>
-        <div class="terms">${termPills(searchTerms)}</div>
       </details>` : ''}
       <div class="foot-bottom">
         <span>${esc(business.name)} &middot; Established ${business.since}</span>
@@ -371,7 +367,9 @@ export function branchGrid() {
 
 /** Shared block: the enquiry panel, used on the home and contact pages. */
 export function enquiryPanel(depth, heading) {
-  const machineOptions = products
+  // Opens on a prompt, not on the first range: an untouched list used to send
+  // "Machine: Blades" on behalf of people who had never chosen blades.
+  const machineOptions = '<option value="">Select a machine</option>\n' + products
     .map((p) => `<option>${esc(p.name)}</option>`)
     .join('\n') + '\n<option>Spares or service</option>';
   // Each branch carries its own WhatsApp number, so the enquiry opens a chat
@@ -413,12 +411,12 @@ export function enquiryPanel(depth, heading) {
         <label for="mode-fix">Repair or spares</label>
       </fieldset>
       <div class="field">
-        <label for="f-name">Your name</label>
-        <input id="f-name" name="name" type="text" autocomplete="name">
+        <label for="f-name">Your name <span class="req">(required)</span></label>
+        <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="form-note">
       </div>
       <div class="field">
-        <label for="f-phone">Phone number</label>
-        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel">
+        <label for="f-phone">Phone number <span class="req">(required)</span></label>
+        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="form-note">
       </div>
       <div class="field only-buy">
         <label for="f-machine">Machine you are interested in</label>

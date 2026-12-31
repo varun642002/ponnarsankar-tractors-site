@@ -55,7 +55,16 @@ path, so a default build serves it unstyled from `localhost`. Build with the loc
 check that page:
 
 ```bash
-SITE_ORIGIN=http://localhost:4321 node build.mjs
+SITE_ORIGIN=http://localhost:4321 SITE_DIST=.test-dist node build.mjs
+SITE_DIST=.test-dist node serve.mjs
+```
+
+Keep `SITE_DIST` in that command. A build with a local origin writes that address into every
+canonical link, the sitemap and the share image, and one left in `dist/` was once uploaded to
+the live site. `check.mjs` now fails on it. To publish by hand, always build and check first:
+
+```bash
+npm run check && npx wrangler pages deploy dist --project-name=ponnarsankar-tractors --branch=main
 ```
 
 ## Regenerating images and fonts

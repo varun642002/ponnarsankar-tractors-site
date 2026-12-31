@@ -31,10 +31,11 @@ export default defineConfig({
     },
   ],
 
-  // Build against the test origin so the 404's <base> resolves locally.
+  // Build against the test origin so the 404's <base> resolves locally, and
+  // into its own folder: that origin must never end up in a dist/ to deploy.
   webServer: {
     command: 'node build.mjs && node serve.mjs',
-    env: { SITE_ORIGIN: origin, PORT: String(PORT) },
+    env: { SITE_ORIGIN: origin, SITE_DIST: '.test-dist', PORT: String(PORT) },
     url: `${origin}/index.html`,
     reuseExistingServer: false,
     timeout: 60_000,

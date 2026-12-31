@@ -136,13 +136,13 @@ test('the language toggle goes both ways and lands on a real page', async ({ pag
   const toTamil = await pick();
   await expect(toTamil).toHaveAttribute('lang', 'ta');
   await toTamil.click();
-  await expect(page).toHaveURL(/\/ta\/products\/rotavator\.html$/);
+  await expect(page).toHaveURL(/\/ta\/products\/rotavator$/);
   expect(await page.locator('html').getAttribute('lang')).toBe('ta');
 
   const back = await pick();
   await expect(back).toHaveText('English');
   await back.click();
-  await expect(page).toHaveURL(/\/products\/rotavator\.html$/);
+  await expect(page).toHaveURL(/\/products\/rotavator$/);
   expect(await page.locator('html').getAttribute('lang')).toBe('en');
 });
 

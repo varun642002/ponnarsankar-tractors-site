@@ -10,3 +10,6 @@ cf-deploy.tmp.mjs
 # Written by build.mjs when a Tamil page still carries English: a work list,
 # not a source file. It is absent when the translation is complete.
 ta-missing.json
+
+# the build the browser tests make, with a local address in it
+.test-dist/

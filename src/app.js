@@ -255,9 +255,14 @@
       var d = new FormData(form);
       var name = String(d.get('name') || '').trim();
       var phone = String(d.get('phone') || '').trim();
+      form.elements.name.setAttribute('aria-invalid', String(!name));
+      form.elements.phone.setAttribute('aria-invalid', String(!phone));
       if (!name || !phone) {
         note.className = 'form-note';
-        note.textContent = 'Add your name and phone number so we can call you back.';
+        note.textContent = document.documentElement.lang === 'ta'
+          ? 'நாங்கள் உங்களைத் திரும்ப அழைக்க, உங்கள் பெயரையும் தொலைபேசி எண்ணையும் எழுதுங்கள்.'
+          : 'Add your name and phone number so we can call you back.';
+        (name ? form.elements.phone : form.elements.name).focus();
         return;
       }
       var branch = String(d.get('branch') || '');
@@ -280,7 +285,7 @@
         lines.push('Can bring it in: ' + d.get('bring'));
       } else {
         var extra = String(d.get('message') || '').trim();
-        lines.push('Machine: ' + d.get('machine'));
+        lines.push('Machine: ' + (d.get('machine') || 'not decided yet'));
         lines.push('Branch: ' + branch);
         if (extra) lines.push('Details: ' + extra);
       }

@@ -62,6 +62,12 @@ await page.evaluate(() =>
     [...document.images].map((i) => (i.complete ? null : i.decode().catch(() => null))),
   ),
 );
+// the site's address is printed on every sheet; a preview build would print its own
+if (/127\.0\.0\.1|localhost/.test(await page.evaluate(() => document.body.innerText))) {
+  await browser.close();
+  server.close();
+  throw new Error('dist/ was built with a local address. Run: node build.mjs');
+}
 await page.emulateMedia({ media: 'print' });
 await page.pdf({
   path: out,

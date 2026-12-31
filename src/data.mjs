@@ -6,20 +6,11 @@ export const business = {
   name: 'Ponnar Sankar Tractors',
   tagline: 'Since 1988',
   since: 1988,
-  // The home page leads on the length of the trading record rather than the
-  // year, which asks the reader to do the arithmetic. Rounded down to the
-  // decade so the claim is always true and never needs editing: 1988 reads as
-  // "30+" today and becomes "40+" on its own in 2028.
-  /* The exact count, for the places that state a number outright. Derived for
-     the same reason as the rounded one below: the About page said "35+" and
-     "Thirty-five years" while the home page said "30+", and none of the three
-     agreed with 1988 — it is 38 years. One number, counted. */
+  /* The one figure for how long the shop has traded, counted from `since`.
+     Every page uses it: "30+", "35+" and "38" were once all on show at once.
+     The printed brochure gives the year instead, because paper cannot count. */
   get yearsTrading() {
     return new Date().getFullYear() - this.since;
-  },
-  get decadesTrading() {
-    const years = new Date().getFullYear() - this.since;
-    return `${Math.floor(years / 10) * 10}+ years`;
   },
   phones: [
     { display: '+91 90423 50451', raw: '+919042350451' },
@@ -88,10 +79,10 @@ export const branches = [
 // Counted, never typed: the branch list has changed once already, and the
 // pages that say how many there are should not have to be found by hand.
 export const branchCount = branches.length;
-export const branchWord =
-  ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][
-    branchCount
-  ] ?? String(branchCount);
+export const countWord = (n) =>
+  ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n]
+  ?? String(n);
+export const branchWord = countWord(branchCount);
 
 export const nav = [
   { label: 'Home', ta: 'முகப்பு', href: 'index.html' },
@@ -183,7 +174,7 @@ export const whyUs = [
     body: 'Official dealership for VST Tillers Tractors and Gomadhi Engineering, so every machine carries a manufacturer warranty.',
   },
   {
-    title: '35+ years of experience',
+    title: `${business.yearsTrading} years of experience`,
     body: 'Over three decades helping farmers pick and maintain the right equipment for their own land and crop.',
   },
   {
@@ -199,7 +190,7 @@ export const whyUs = [
     body: 'Customised recommendations, from a smallholder buying a first tiller to a commercial contractor.',
   },
   {
-    title: 'Six locations',
+    title: `${branchWord[0].toUpperCase()}${branchWord.slice(1)} locations`,
     body: 'Branches placed across Namakkal, Trichy and Karur districts, so service is never far away.',
   },
 ];
@@ -589,7 +580,6 @@ export const products = [
           ['Bale density', 'Adjustable'],
         ],
         features: [
-          'Can be operated on lower-HP tractors',
           'Trouble-free binding with easy adjustments',
           'Lubrication system with a self-cleaning brush',
           'Bale counter fitted',
@@ -614,9 +604,9 @@ export const products = [
         name: 'GES HD / Super HD Series',
         image: "assets/rotavator.webp",
         maker: 'Gomadhi Engineering',
-        body: 'Designed to work efficiently in all types of crop and soil: removes weeds, mixes manure and fertiliser into the soil, chops stubble, breaks clods and levels the field. Requires a 30–85 HP tractor with 540 or 1000 PTO RPM.',
+        body: 'Designed to work efficiently in all types of crop and soil: removes weeds, mixes manure and fertiliser into the soil, chops stubble, breaks clods and levels the field. Requires a 60–85 HP tractor with 540 or 1000 PTO RPM.',
         specs: [
-          ['Tractor', '30 – 85 HP'],
+          ['Tractor', '60 – 85 HP'],
           ['PTO', '540 / 1000 RPM'],
           ['Gearbox', 'Heavy duty'],
           ['Rear roller', 'Adjustable'],
@@ -837,82 +827,6 @@ export const productOfferings = [
   'Tractor Implements | டிராக்டர் உபகரணங்கள்',
   'Agricultural Equipment | விவசாய உபகரணங்கள்',
   'Farm Machinery | பண்ணை இயந்திரங்கள்',
-].map(pair);
-
-export const searchTerms = [
-  'Power Tiller Namakkal | பவர் டில்லர் நாமக்கல்',
-  'VST Power Tiller Namakkal | VST பவர் டில்லர் நாமக்கல்',
-  'Power Tiller Trichy | பவர் டில்லர் திருச்சி',
-  'Round Baler Namakkal | ரவுண்ட் பேலர் நாமக்கல்',
-  'Rotavator Namakkal | ரோட்டவேட்டர் நாமக்கல்',
-  'Tractor Implements Namakkal | டிராக்டர் உபகரணங்கள் நாமக்கல்',
-  'Tractor Spares Namakkal | டிராக்டர் உதிரி பாகங்கள் நாமக்கல்',
-  'Agricultural Equipment Namakkal | விவசாய உபகரணங்கள் நாமக்கல்',
-  'Tractor Cultivator Namakkal | டிராக்டர் கல்டிவேட்டர் நாமக்கல்',
-  'Tractor Tipper Namakkal | டிராக்டர் டிப்பர் நாமக்கல்',
-  'Water Tanker Namakkal | வாட்டர் டேங்கர் நாமக்கல்',
-  'Mulcher Namakkal | மல்ச்சர் நாமக்கல்',
-  'Power Tiller Trichirapalli | பவர் டில்லர் திருச்சிராப்பள்ளி',
-  'Tractor Implements Trichy | டிராக்டர் உபகரணங்கள் திருச்சி',
-  'VST Dealer Namakkal | VST டீலர் நாமக்கல்',
-  'Gomadhi Dealer Namakkal | கோமதி டீலர் நாமக்கல்',
-  'Farm Machinery Namakkal | பண்ணை இயந்திரங்கள் நாமக்கல்',
-  'Tractor Parts Namakkal | டிராக்டர் பாகங்கள் நாமக்கல்',
-  'Agricultural Tools Namakkal | விவசாய கருவிகள் நாமக்கல்',
-  'Power Tiller Karur | பவர் டில்லர் கரூர்',
-  'Tractor Implements Karur | டிராக்டர் உபகரணங்கள் கரூர்',
-  'Power Tiller Salem | பவர் டில்லர் சேலம்',
-  'Rotavator Trichy | ரோட்டவேட்டர் திருச்சி',
-  'Tractor Subsoiler Namakkal | டிராக்டர் சப்சாயிலர் நாமக்கல்',
-  'Chisel Plough Namakkal | சிசல் பிளோ நாமக்கல்',
-  'Tractor Ridger Namakkal | டிராக்டர் ரிட்ஜர் நாமக்கல்',
-  'Hydraulic Tipper Namakkal | ஹைட்ராலிக் டிப்பர் நாமக்கல்',
-  'Best Power Tiller Dealer Namakkal | சிறந்த பவர் டில்லர் டீலர் நாமக்கல்',
-  'Affordable Tractor Implements | மலிவு டிராக்டர் உபகரணங்கள்',
-  'Quality Farm Equipment | தரமான பண்ணை உபகரணங்கள்',
-  'Tractor Accessories Namakkal | டிராக்டர் துணைப் பொருட்கள் நாமக்கல்',
-  'Agriculture Machinery Tamil Nadu | விவசாய இயந்திரங்கள் தமிழ்நாடு',
-  // Added after the blades page, the branch pages and the advice guides went
-  // up. Every term below is one the site can now actually answer — a term we
-  // have no page for would be a promise we do not keep. The towns come from
-  // the branch list, the models from the product pages, and the questions
-  // from the guides.
-  'Rotavator Blades Namakkal | ரோட்டாவேட்டர் கத்திகள் நாமக்கல்',
-  'Power Tiller Blades Namakkal | பவர் டில்லர் கத்திகள் நாமக்கல்',
-  'Bull Agro Blades Dealer | புல் அக்ரோ கத்திகள் விற்பனையாளர்',
-  'Star Italy Rotavator Blades | ஸ்டார் இட்டலி ரோட்டாவேட்டர் கத்திகள்',
-  'L Type Rotavator Blade | L வகை ரோட்டாவேட்டர் கத்தி',
-  'C Type Rotavator Blade | C வகை ரோட்டாவேட்டர் கத்தி',
-  'Weeder Blade Namakkal | களை எடுக்கும் கத்தி நாமக்கல்',
-  'Rotavator Blade Hole Size | ரோட்டாவேட்டர் கத்தி துளை அளவு',
-  'VST Shakti 130 DI | VST சக்தி 130 DI',
-  'VST Shakti 165 DI Dealer | VST சக்தி 165 DI விற்பனையாளர்',
-  'VST 95 DI Ignito | VST 95 DI இக்னிட்டோ',
-  'VST Kisan Power Tiller | VST கிசான் பவர் டில்லர்',
-  'Power Tiller Paramathi Velur | பவர் டில்லர் பரமத்தி வேலூர்',
-  'Tractor Implements Kulithalai | டிராக்டர் உபகரணங்கள் குளித்தலை',
-  'Farm Machinery Thuraiyur | விவசாய இயந்திரங்கள் துறையூர்',
-  'Tractor Spares Manapaarai | டிராக்டர் உதிரிபாகங்கள் மணப்பாறை',
-  'Power Tiller Myalampatti | பவர் டில்லர் மயிலாம்பட்டி',
-  'Farm Machinery Subsidy Tamil Nadu | விவசாய இயந்திர மானியம் தமிழ்நாடு',
-  'Power Tiller Subsidy Application | பவர் டில்லர் மானிய விண்ணப்பம்',
-  'Subsidy Quotation For Implement | மானியத்திற்கான விலைப்புள்ளி',
-  'TNAGRISNET Machinery Subsidy | TNAGRISNET இயந்திர மானியம்',
-  'Power Tiller Service Namakkal | பவர் டில்லர் சேவை நாமக்கல்',
-  'Power Tiller Repair Trichy | பவர் டில்லர் பழுதுபார்ப்பு திருச்சி',
-  'Genuine VST Spare Parts | அசல் VST உதிரிபாகங்கள்',
-  'Which Power Tiller For My Land | என் நிலத்திற்கு எந்த பவர் டில்லர்',
-  'Which Rotavator For My Tractor | என் டிராக்டருக்கு எந்த ரோட்டாவேட்டர்',
-  'PTO 540 Or 1000 Difference | PTO 540 அல்லது 1000 வேறுபாடு',
-  'Power Tiller Or Rotavator | பவர் டில்லர் அல்லது ரோட்டாவேட்டர்',
-  'Round Baler For Paddy Straw | நெல் வைக்கோலுக்கு ரவுண்ட் பேலர்',
-  'Straw Baler Tamil Nadu | வைக்கோல் பேலர் தமிழ்நாடு',
-  'Tractor Water Tanker 5000 Litre | டிராக்டர் தண்ணீர் டேங்கர் 5000 லிட்டர்',
-  'Tractor Water Tanker 10000 Litre | டிராக்டர் தண்ணீர் டேங்கர் 10000 லிட்டர்',
-  'Mulcher For Crop Residue | பயிர் கழிவுக்கு மல்ச்சர்',
-  'Chisel Plough Dealer Trichy | சிசல் கலப்பை விற்பனையாளர் திருச்சி',
-  'Castrol Tractor Oil Dealer | காஸ்ட்ரோல் டிராக்டர் ஆயில் விற்பனையாளர்',
-  'Servo Tractor Oil Namakkal | சர்வோ டிராக்டர் ஆயில் நாமக்கல்',
 ].map(pair);
 
 // ---------------------------------------------------------------------------
@@ -1215,7 +1129,7 @@ export const guides = [
         h: 'Width is bought with horsepower',
         p: [
           'Every foot of rotavator width needs engine power behind it. Buy wider than the tractor can drive and the symptoms are not dramatic: the rotor bogs in heavy patches, you drop to a lower gear, and the day takes longer than it would have with a narrower machine properly driven.',
-          'Our GES HD and Super HD series are built for tractors from 30 to 85 HP. Below 30 HP you are into the mini series territory, which is a different machine, not a smaller setting on the same one.',
+          'Our GES HD and Super HD series are built for tractors from 60 to 85 HP. If yours is smaller, ask us before you order: it needs a different machine, not a smaller setting on the same one.',
         ],
       },
       {
@@ -1241,7 +1155,7 @@ export const guides = [
       {
         h: 'Bring the tractor model',
         p: [
-          'Tell us the make, model and horsepower of your tractor and what you grow. That is enough for us to narrow eight rotavator configurations down to the one or two worth looking at — and to tell you honestly if the machine you had in mind is wrong for the tractor you own.',
+          'Tell us the make, model and horsepower of your tractor and what you grow. That is enough for us to narrow the three rotavator models down to the one worth looking at — and to tell you honestly if the machine you had in mind is wrong for the tractor you own.',
         ],
       },
     ],

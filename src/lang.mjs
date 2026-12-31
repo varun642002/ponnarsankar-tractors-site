@@ -83,7 +83,31 @@ export const taPath = (path) => `${TA}/${path}`;
    site because the Tamil tree broke exactly that test: ta/index.html is a home
    page too, and a test for the literal string did not recognise it. */
 export function address(origin, path) {
-  return `${origin}/${path.replace(/(^|\/)index\.html$/, '$1')}`;
+  return `${origin}/${cleanPath(path)}`;
+}
+
+/* The host serves about.html at /about and redirects the .html spelling to it,
+   so the short form is the page's one real address. Files keep their .html
+   names on disk and page templates keep writing them; every address a reader
+   or a crawler sees goes through here on the way out. */
+export function cleanPath(path) {
+  return path
+    .replace(/(^|\/)index\.html(?=[?#]|$)/, '$1')
+    .replace(/\.html(?=[?#]|$)/, '');
+}
+
+/** cleanPath for a link: an empty path would mean "this page", not "home". */
+export function cleanLink(url) {
+  const out = cleanPath(url);
+  return /^(?:[?#]|$)/.test(out) ? `./${out}` : out;
+}
+
+/** Every page link in a finished document, relative or on our own origin. */
+export function cleanLinks(html, origin) {
+  return html
+    .replace(/(\shref=")([^":]+?\.html(?:[?#][^"]*)?)(")/g, (all, pre, url, post) => pre + cleanLink(url) + post)
+    .replace(new RegExp(`${origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/([^"\\s<)]*\\.html)`, 'g'),
+      (all, path) => address(origin, path));
 }
 
 export function alternates(origin, path) {

@@ -66,7 +66,8 @@ const phoneList = (phones) => phones.map((p) => esc(p.display)).join(' · ');
 
 function cover() {
   const towns = branches.map((b) => esc(b.name.split(',')[0])).join(' · ');
-  const figures = stats
+  // the year, not the count: a printed sheet is still in a drawer next year
+  const figures = [{ value: String(business.since), label: 'In business since' }, ...stats.slice(1)]
     .map((s) => `<li><b>${esc(s.value)}</b><span>${esc(s.label)}</span></li>`)
     .join('');
 
