@@ -175,7 +175,7 @@ test('the header and footer crests actually render', async ({ page }) => {
 });
 
 test('every machine card offers a price on WhatsApp, naming that machine', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/products.html');
   const cards = page.locator('.grid > .card');
   const n = await cards.count();
   expect(n, 'one card per range').toBeGreaterThan(3);
@@ -198,30 +198,38 @@ test('every machine card offers a price on WhatsApp, naming that machine', async
   expect(nested, 'no link may sit inside another link').toEqual([]);
 });
 
-test('the job router sends you to a section that exists, with a true count', async ({ page }) => {
-  await page.goto('/index.html');
-  const jobs = page.locator('.job');
-  await expect(jobs).toHaveCount(3);
-  const targets = [];
-  for (const job of await jobs.all()) {
-    const href = await job.getAttribute('href');
-    const said = Number((await job.locator('.job-count').innerText()).match(/\d+/)[0]);
-    targets.push([href.split('#')[1], said]);
-  }
+test('each job on the products page lists its ranges, with a true count', async ({ page }) => {
   await page.goto('/products.html');
+  const linked = [];
   let total = 0;
-  for (const [id, said] of targets) {
+  for (const id of ['soil', 'harvest', 'haulage']) {
     const sec = page.locator(`section#${id}`);
     await expect(sec, `#${id} must exist on the products page`).toHaveCount(1);
-    // the card claims a number of models; the section it opens must hold them
-    const rows = await sec.locator('.job-row').count();
-    expect(rows, `#${id} ranges`).toBeGreaterThan(0);
-    total += said;
+    const rows = await sec.locator('.job-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+    expect(rows.length, `#${id} ranges`).toBeGreaterThan(0);
+    linked.push(...rows);
+    total += Number((await sec.locator('.eyebrow').first().innerText()).match(/\d+/)[0]);
   }
-  // every range is reachable from some job, none listed twice
-  const linked = await page.locator('.job-row').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   expect(new Set(linked).size, 'no range listed under two jobs').toBe(linked.length);
-  expect(total, 'models counted across the jobs').toBeGreaterThan(linked.length);
+  let models = 0;
+  for (const href of linked) {
+    await page.goto('/' + href.replace(/^\/+/, ''));
+    models += await page.locator('.model').count();
+  }
+  expect(total, 'models claimed across the jobs').toBe(models);
+});
+
+test('every range on the home page is a large photograph that opens its page', async ({ page }) => {
+  await page.goto('/index.html');
+  const hrefs = await page.locator('.h-range').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(new Set(hrefs).size).toBe(8);
+  for (const href of hrefs) expect((await page.request.get('/' + href)).status(), href).toBe(200);
+  const small = await page.locator('.h-pic').evaluateAll((els) =>
+    els.map((e) => e.getBoundingClientRect().width).filter((w) => w < 300));
+  expect(small, 'the photographs are the point of this section').toEqual([]);
+  // the shop whose map pin was wrong must not send anyone to the wrong place
+  const maps = await page.locator('.h-map').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  for (const m of maps) expect(m).toMatch(/^https:\/\/maps\.app\.goo\.gl\//);
 });
 
 test('the video loads nothing from YouTube until it is played', async ({ page }) => {
@@ -229,7 +237,7 @@ test('the video loads nothing from YouTube until it is played', async ({ page })
   page.on('request', (r) => {
     if (/youtube|ytimg|googlevideo|google\.com/.test(r.url())) hits.push(r.url());
   });
-  await page.goto('/index.html');
+  await page.goto('/about.html');
   await page.waitForLoadState('networkidle');
   expect(hits, 'a facade that still phones Google is not a facade').toEqual([]);
   await page.locator('.video-play').click();
@@ -257,6 +265,7 @@ test('the footer hours and service area come from the data, not from typing', as
   const foot = await page.locator('.foot-bottom').innerText();
   expect(foot).toContain('Monday to Saturday');
   for (const d of ['Namakkal', 'Tiruchirapalli', 'Karur']) expect(foot, d).toContain(d);
+  await page.goto('/branches.html');
   await expect(page.locator('.branch.area')).toHaveCount(1);
 });
 
@@ -287,7 +296,7 @@ test('a CSS aspect-ratio on an image is not overridden by its height attribute',
   }
 
   // and the visible consequence: one row of cards, all the same height
-  await page.goto('/index.html');
+  await page.goto('/products.html');
   const heights = await page.locator('.card-img').evaluateAll((els) =>
     els.map((e) => Math.round(e.getBoundingClientRect().height)),
   );
@@ -316,8 +325,8 @@ test('the carousel controls stay on the photograph, clear of the stat pills', as
 test('the hero figures are counted, not typed', async ({ page }) => {
   await page.goto('/index.html');
   const said = await page.locator('.plate dt').allInnerTexts();
-  const ranges = await page.locator('.grid > .card').count();
-  const branches = await page.locator('.branch:not(.area)').count();
+  const ranges = await page.locator('.h-range').count();
+  const branches = await page.locator('.h-shops li').count();
   expect(said.find((t) => t.includes('ranges'))).toBe(`${ranges} ranges`);
   expect(said.find((t) => t.includes('branches'))).toBe(`${branches} branches`);
 });
@@ -408,7 +417,7 @@ test('the carousel controls are off the photograph but still reachable', async (
 });
 
 test('the two rails scroll sideways and the crest is never squeezed', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/products.html');
 
   for (const [sel, what] of [
     ['.grid', 'the range rail'],
@@ -431,6 +440,7 @@ test('the two rails scroll sideways and the crest is never squeezed', async ({ p
     expect(rail.items, `${what} should hold something`).toBeGreaterThan(2);
   }
 
+  await page.goto('/index.html');
   // the crest sits in a shrinking flex item, so it must opt out of max-width
   // 280 is below any phone, deliberately: the squeeze showed up first at the
   // narrow end, and a rule that only holds at common widths is not a rule
@@ -473,7 +483,7 @@ test('no badge is ever drawn empty', async ({ page }) => {
 });
 
 test('a range card opens its page wherever you click, except on the price', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/products.html');
   const card = page.locator('.grid > .card').first();
   await card.scrollIntoViewIfNeeded();
 
@@ -852,10 +862,10 @@ test('the guides quote only figures the product pages also carry', async ({ page
    max-width:860 rule, so on a 320px screen the name was quietly clipped by
    .mark{overflow:hidden}. This checks the outcome rather than the rule — the
    whole wordmark has to fit inside its box at every width a phone comes in. */
-test('the shop name fits beside the controls at every phone width', async ({ page }) => {
-  for (const width of [320, 360, 375, 390, 414, 430, 560, 760]) {
+for (const lang of ['/', '/ta/']) test(`the shop name fits beside the controls at every phone width on ${lang}`, async ({ page }) => {
+  for (const width of [320, 360, 375, 390, 414, 430, 480, 531, 560, 760]) {
     await page.setViewportSize({ width, height: 780 });
-    await page.goto('/');
+    await page.goto(lang);
     const fit = await page.evaluate(() => {
       const logo = document.querySelector('.mark-logo');
       const mark = document.querySelector('.mark');
@@ -1178,8 +1188,8 @@ test('the makers are named once, and not on a logo strip', async ({ page }) => {
 
   // The makers are still named, on their own blocks further down the page,
   // and that is the one place the standing is stated.
-  await expect(page.locator('.brand')).not.toHaveCount(0);
-  await expect(page.locator('.brand .seal').filter({ hasText: 'Authorised dealer' }))
+  await expect(page.locator('.h-maker')).toHaveCount(4);
+  await expect(page.locator('.h-maker .seal').filter({ hasText: 'Authorised dealer' }))
     .toHaveCount(1);
 });
 
@@ -1484,12 +1494,11 @@ test('a jump to a section lands below the sticky header, not behind it', async (
     await expect(header).toBeVisible();
     const box = await header.boundingBox();
 
-    // the first thing in the section, which is what went missing
-    const eyebrow = page.locator('#customer-films .eyebrow');
+    // the first line of the section, which is what went missing
     const heading = page.locator('#customer-films h2');
 
     await expect
-      .poll(async () => (await eyebrow.boundingBox()).y - (box.y + box.height),
+      .poll(async () => (await heading.boundingBox()).y - (box.y + box.height),
         { message: `at ${width}px the section heading sits under the header` })
       .toBeGreaterThan(0);
 
@@ -1532,7 +1541,7 @@ test('the counts on the pages agree with the lists behind them', async ({ page }
   expect(about).toContain(`${years} years of experience`);
   await page.goto('/');
   await expect(page.locator('.plate')).toContainText(`${years} years`);
-  const ranges = await page.locator('.grid > .card').count();
+  const ranges = await page.locator('.h-range').count();
   expect(ranges).toBe(8);
   await page.goto('/products');
   await expect(page.locator('.page-head .lede')).toContainText('Eight ranges');
@@ -1564,10 +1573,14 @@ test('call, WhatsApp and enquiry taps are counted, and carry nothing personal', 
 
   await page.goto('/ta/');
   await page.locator('main a[href^="tel:"]').first().click();
-  await page.locator('.card .card-price').first().click();
   expect(await sent()).toEqual([
     { url: '/api/click', kind: 'call', about: '+919042350451', page: '/ta/' },
-    { url: '/api/click', kind: 'whatsapp', about: 'blades', page: '/ta/' },
+  ]);
+
+  await page.goto('/ta/products');
+  await page.locator('.card .card-price').first().click();
+  expect(await sent()).toEqual([
+    { url: '/api/click', kind: 'whatsapp', about: 'blades', page: '/ta/products' },
   ]);
 
   await page.goto('/products/blades.html');

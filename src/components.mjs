@@ -1,7 +1,7 @@
 /** Fragments shared by more than one page. */
 import {
-  business, badges, support, partners, testimonials, videoReviews, products, branches, branchWord,
-  productOfferings, useCases, useCaseCount, brandGroups, videos, waAbout,
+  business, badges, support, testimonials, videoReviews, products, branches, branchWord,
+  productOfferings, brandGroups, videos, waAbout,
   faqs,
 } from './data.mjs';
 import { esc, img, SIZES, ORIGIN } from './layout.mjs';
@@ -83,7 +83,7 @@ export const localBusiness = {
       parentOrganization: { '@id': `${ORIGIN}/#business` },
       telephone: b.phones.map((x) => x.raw),
       address: postal(b.address),
-      hasMap: b.maps,
+      ...(b.maps ? { hasMap: b.maps } : {}),
       openingHoursSpecification: [HOURS],
     })),
 };
@@ -133,23 +133,6 @@ export const productCards = (depth = 0) =>
     </div>
   </div>
 </div>`,
-    )
-    .join('\n')}</div>`;
-
-// What job do you need a machine for? The counts come from the ranges each
-// card lists, so they cannot go stale.
-export const useCaseCards = (depth = 0) =>
-  `<div class="jobs">${useCases
-    .map(
-      (u) => `<a class="job glass" href="${depth ? '../' : ''}products.html#${u.slug}">
-  <span class="job-count">${useCaseCount(u)} models</span>
-  <h3>${esc(u.title)}<span class="ta">${u.ta}</span></h3>
-  <p>${esc(u.body)}</p>
-  <ul class="tags">${u.ranges
-    .map((slug) => `<li>${esc(products.find((p) => p.slug === slug).name)}</li>`)
-    .join('')}</ul>
-  <span class="pill-link">See the machines &rarr;</span>
-</a>`,
     )
     .join('\n')}</div>`;
 
@@ -222,21 +205,6 @@ export const supportTiles = `<div class="tiles tiles--support">${support
   <h3>${esc(s.title)}</h3>
   <p>${esc(s.body)}</p>
 </div>`,
-  )
-  .join('\n')}</div>`;
-
-export const partnerCards = `<div class="partners">${partners
-  .map(
-    (p) => `<article class="partner glass">
-  <div class="partner-top">
-    <h3>${esc(p.name)}</h3>
-    ${p.logo ? img(p.logo, { cls: 'partner-logo', alt: esc(p.name), sizes: SIZES.logo }) : ''}
-  </div>
-  <span class="seal">${esc(p.seal)}</span>
-  <p class="tagline">${esc(p.body)}</p>
-  <ul class="checks">${p.points.map((t) => `<li>${esc(t)}</li>`).join('\n')}</ul>
-  <a class="pill-link" href="${p.site}" target="_blank" rel="noopener">Visit website &rarr;</a>
-</article>`,
   )
   .join('\n')}</div>`;
 
