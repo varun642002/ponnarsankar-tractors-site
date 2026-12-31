@@ -61,7 +61,7 @@ export function subsidyPage() {
       <p class="lede">We can quote the machine and tell you whether it is on the approved list. Everything else goes through the Agriculture Department.</p>
     </div>
     <div class="quote-panel glass">
-      <p>Applications are made to the Assistant Agricultural Officer at your block office, or through the state portal.</p>
+      <p>Register on the government's Uzhavan app, or ask at your Agricultural Engineering or block agriculture office. General scheme details are on the state portal.</p>
       <div class="cta-row">
         <a class="btn btn-amber" href="${subsidy.portal.href}" target="_blank" rel="noopener">${esc(subsidy.portal.label)}</a>
         <a class="btn btn-glass" href="${business.whatsapp}" target="_blank" rel="noopener">Ask us for a quotation</a>

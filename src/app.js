@@ -50,10 +50,15 @@
   var burger = document.getElementById('burger');
   var drawer = document.getElementById('drawer');
   if (burger && drawer) {
+    // the button's own word is already in the page's language
+    var menuWord = burger.textContent;
+    var closeWord = root.lang === 'ta' ? 'மூடு' : 'Close';
     var setDrawer = function (open) {
+      // hang the panel under the bar, wherever the ticker above has left it
+      if (open) drawer.style.top = Math.round(burger.closest('header').getBoundingClientRect().bottom + 6) + 'px';
       drawer.hidden = !open;
       burger.setAttribute('aria-expanded', String(open));
-      burger.textContent = open ? 'Close' : 'Menu';
+      burger.textContent = open ? closeWord : menuWord;
       root.classList.toggle('drawer-open', open);
     };
     burger.addEventListener('click', function () { setDrawer(drawer.hidden); });

@@ -257,3 +257,51 @@ test('no Tamil page runs off the side of a phone', async ({ page }) => {
   }
   expect(faults, 'Tamil text is overflowing its box').toEqual([]);
 });
+
+/* The Tamil menu words are wider than the English ones. At 1150px they were
+ * drawn over the shop's name, at 930px the footer pushed the page sideways, and
+ * the headline left Call and WhatsApp below the first screen. */
+test('the Tamil home page holds together from phone to desktop', async ({ page }) => {
+  for (const width of [360, 390, 720, 768, 860, 930, 1000, 1080, 1150, 1280, 1366, 1440]) {
+    await page.setViewportSize({ width, height: width < 700 ? 800 : 720 });
+    await page.goto('/ta/index.html');
+    const seen = await page.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      const drawn = (e) => e && getComputedStyle(e).display !== 'none';
+      const nav = document.querySelector('.site-head .nav');
+      const name = [...document.querySelectorAll('.site-head .mark-logo, .site-head .mark-since')]
+        .filter((e) => box(e).width);
+      const next = drawn(nav) ? nav.querySelector('a') : null;
+      return {
+        sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        gap: next ? box(next).left - Math.max(...name.map((e) => box(e).right)) : null,
+        menu: drawn(document.querySelector('#burger')),
+        buttons: Math.max(...[...document.querySelectorAll('.slide.is-active .cta-row .btn')]
+          .map((e) => box(e).bottom)),
+        height: innerHeight,
+      };
+    });
+    expect(seen.sideways, `the page scrolls sideways at ${width}px`).toBeLessThanOrEqual(0);
+    if (seen.gap !== null) expect(seen.gap, `the menu covers the name at ${width}px`).toBeGreaterThan(8);
+    expect(seen.menu, `no Menu button at ${width}px`).toBe(true);
+    expect(seen.buttons, `Call and WhatsApp are off the first screen at ${width}px`)
+      .toBeLessThanOrEqual(seen.height);
+  }
+});
+
+/* On a wide screen the button was drawn but its panel was switched off, so a
+ * press opened nothing and stopped the page scrolling. */
+test('the Menu button opens the menu on a desktop, in both languages', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  for (const path of ['/index.html', '/ta/index.html']) {
+    await page.goto(path);
+    await page.locator('#burger').click();
+    await expect(page.locator('#drawer'), `${path}: Menu opened nothing`).toBeVisible();
+    await expect(page.locator('#burger')).toHaveText(path.startsWith('/ta/') ? 'மூடு' : 'Close');
+    const bar = await page.locator('#burger').boundingBox();
+    const panel = await page.locator('#drawer').boundingBox();
+    expect(panel.y, `${path}: the menu covers its own close button`).toBeGreaterThanOrEqual(bar.y + bar.height);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#drawer')).toBeHidden();
+  }
+});

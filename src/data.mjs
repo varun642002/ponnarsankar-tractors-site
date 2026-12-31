@@ -24,7 +24,7 @@ export const business = {
     region: 'Tamil Nadu',
     postalCode: '638182',
   },
-  hours: 'Monday to Saturday, 9:00 AM to 6:00 PM · Closed on Sundays',
+  hours: 'Monday to Saturday, 9:00 AM to 7:00 PM · Closed on Sundays',
   maps: 'https://maps.app.goo.gl/Zw1SLXmyCeMyBPad9',
   social: [
     { label: 'Facebook', icon: 'facebook', href: 'https://www.facebook.com/profile.php?id=61557239694555' },
@@ -973,7 +973,7 @@ export const faqs = [
   },
   {
     q: 'Is there a government subsidy on farm machinery in Tamil Nadu?',
-    a: 'Yes. Tamil Nadu runs subsidy schemes on tractors, power tillers, rotavators and other equipment through the Agriculture Department, applied for on the state agriculture portal. The paperwork is the same whichever dealer you buy from, and the counter will help you assemble it.',
+    a: 'Yes. Tamil Nadu runs subsidy schemes on tractors, power tillers, rotavators and other equipment through the Agriculture and Agricultural Engineering Departments, and farmers register for them on the government\'s Uzhavan app. The paperwork is the same whichever dealer you buy from, and the counter will help you assemble it.',
   },
   {
     q: 'Which rotavator blades will fit my machine?',
@@ -989,7 +989,7 @@ export const faqs = [
   },
   {
     q: 'What are your opening hours?',
-    a: 'All five branches open Monday to Saturday, 9:00 AM to 6:00 PM, and close on Sundays. Call the branch before you travel for a demonstration or a particular machine, so it is ready when you arrive.',
+    a: 'All five branches open Monday to Saturday, 9:00 AM to 7:00 PM, and close on Sundays. Call the branch before you travel for a demonstration or a particular machine, so it is ready when you arrive.',
   },
 ];
 
@@ -1270,8 +1270,8 @@ export const subsidy = {
     },
     {
       n: '02',
-      title: 'Apply at the block office or on TNAGRISNET',
-      body: 'Applications go to the Assistant Agricultural Officer at your block office, or through the state portal. They confirm which machines are covered this year and at what rate.',
+      title: 'Apply on the Uzhavan app or at the office',
+      body: 'The Agricultural Engineering Department takes farm machinery applications through the government\'s Uzhavan app. Its office, or your block agriculture office, confirms which machines are covered this year, the rate and the dates to apply.',
     },
     {
       n: '03',
