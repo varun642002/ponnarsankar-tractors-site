@@ -36,7 +36,7 @@ export function branchesPage() {
     current: 'branches',
     title: 'Our Branches in Namakkal, Trichy & Karur | Ponnar Sankar',
     description:
-      `${branchWord[0].toUpperCase() + branchWord.slice(1)} Ponnar Sankar Tractors branches across Tamil Nadu: Paramathi Velur head office, ${branches.slice(1).map((b) => b.name).join(', ')}.`,
+      `${branchWord[0].toUpperCase() + branchWord.slice(1)} Ponnar Sankar Tractor Spares branches across Tamil Nadu: Paramathi Velur head office, ${branches.slice(1).map((b) => b.name).join(', ')}.`,
     jsonLd: [localBusiness, breadcrumbSchema([{ label: 'Home', href: 'index.html' }, { label: 'Branches' }])],
     body,
   });
@@ -72,7 +72,7 @@ export function contact() {
     current: 'contact',
     title: 'Contact Us | Tractor Implement Dealer in Namakkal & Trichy',
     description:
-      'Call +91 90423 50451 or +91 94434 24552, or visit the Ponnar Sankar Tractors head office on Bypass Road, Padamudipaalayam, Paramathi Velur, Namakkal.',
+      'Call +91 90423 50451 or +91 94434 24552, or visit the Ponnar Sankar Tractor Spares head office on Bypass Road, Padamudipaalayam, Paramathi Velur, Namakkal.',
     jsonLd: [localBusiness, breadcrumbSchema([{ label: 'Home', href: 'index.html' }, { label: 'Contact' }])],
     body,
   });

@@ -58,8 +58,8 @@ export function notFound(base) {
 
   return shell({
     base,
-    title: 'Page not found — Ponnar Sankar Tractors',
-    description: 'That page could not be found. Browse the equipment ranges, branches and contact details for Ponnar Sankar Tractors.',
+    title: 'Page not found — Ponnar Sankar Tractor Spares',
+    description: 'That page could not be found. Browse the equipment ranges, branches and contact details for Ponnar Sankar Tractor Spares.',
     body,
   });
 }

@@ -1,4 +1,4 @@
-# Ponnar Sankar Tractors
+# Ponnar Sankar Tractor Spares
 
 A redesign of [ponnarsankartractors.com](https://ponnarsankartractors.com/) — the site of a
 VST Tillers and Gomadhi Engineering dealership in Paramathi Velur, Namakkal, Tamil Nadu,

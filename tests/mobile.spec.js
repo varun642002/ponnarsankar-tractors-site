@@ -176,7 +176,7 @@ test('the enquiry form builds a message', async ({ page }) => {
 
   const note = page.locator('#form-note');
   await expect(note).toHaveClass(/form-ok/);
-  await expect(note).toContainText('Enquiry for Ponnar Sankar Tractors');
+  await expect(note).toContainText('Enquiry for Ponnar Sankar Tractor Spares');
   await expect(note).toContainText('Murugan');
 });
 

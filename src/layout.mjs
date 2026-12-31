@@ -562,7 +562,7 @@ ${head}
 <meta property="og:image" content="${ORIGIN}/assets/share-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="A Gomadhi round baler in a harvested field, under the Ponnar Sankar Tractors name">
+<meta property="og:image:alt" content="A Gomadhi round baler in a harvested field, under the Ponnar Sankar Tractor Spares name">
 <meta name="twitter:card" content="summary_large_image">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>

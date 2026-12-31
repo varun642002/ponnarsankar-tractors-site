@@ -299,7 +299,7 @@
       // picks up the phone knows before reading any of it whether this is a
       // sale or a machine standing in a field.
       var lines = [
-        fixing ? 'Repair or spares — Ponnar Sankar Tractors' : 'Enquiry for Ponnar Sankar Tractors',
+        fixing ? 'Repair or spares — Ponnar Sankar Tractor Spares' : 'Enquiry for Ponnar Sankar Tractor Spares',
         'Name: ' + name,
         'Phone: ' + phone,
       ];

@@ -1396,7 +1396,7 @@ test('a repair request asks about the machine, not about acreage', async ({ page
   await page.locator('label[for=mode-buy]').click();
   await page.fill('#f-msg', 'Four acres of paddy');
   await page.click('#enquiry button[type="submit"]');
-  await expect(note).toContainText('Enquiry for Ponnar Sankar Tractors');
+  await expect(note).toContainText('Enquiry for Ponnar Sankar Tractor Spares');
   await expect(note).toContainText('Details: Four acres of paddy');
   await expect(note, 'the repair fields leaked into a buying message').not.toContainText('Fault:');
 });
