@@ -128,6 +128,16 @@ export const makerList = ({ links = false } = {}) => `<div class="h-makers">${br
 </div>`)
   .join('\n')}</div>`;
 
+// Every shop on one line: name, address, number, directions.
+export const shopList = `<ul class="h-shops">${branches
+  .map((b) => `<li>
+  <div><h3>${esc(b.name)}</h3><small>${esc(b.kicker)}</small></div>
+  <address>${b.address.map(esc).join(',<br>')}</address>
+  <a class="h-tel" href="tel:${esc(b.phones[0].raw)}">${esc(b.phones[0].display)}</a>
+  ${b.maps ? `<a class="h-map" href="${b.maps}" target="_blank" rel="noopener">Get directions &rarr;</a>` : ''}
+</li>`)
+  .join('\n')}</ul>`;
+
 // The player is not loaded until it is wanted. A YouTube iframe costs about
 // half a megabyte and sets cookies; almost nobody presses play, so the page
 // ships a thumbnail and a button and builds the iframe on the click.

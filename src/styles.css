@@ -670,14 +670,7 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 /* the machine is cut out of its studio sweep, so it sits straight on the
    panel with no tile or frame around it */
 
-/* ---------- branches ---------- */
-.branch-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))}
-.branch{border-radius:var(--r-lg);padding:24px;display:grid;gap:12px;align-content:start;min-width:0;transition:transform .36s var(--spring),border-color .2s ease}
-.branch:hover{transform:translateY(-5px);border-color:var(--amber)}
-.branch.head{border-color:var(--amber)}
-@media (min-width:900px){.branch.head{grid-column:span 2}}
-.branch h3{font-size:22px}
-.branch address{font-style:normal;font-size:15.5px;color:var(--ink-soft)}
+/* ---------- phone numbers ---------- */
 .tel{display:grid;gap:8px;justify-items:start}
 .tel-row{
   display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;
@@ -696,11 +689,6 @@ html[lang="ta"] .nav > a,html[lang="ta"] .nav-top{letter-spacing:0;padding-inlin
 .copy.is-done{animation:pop .42s var(--spring)}
 .on-dark .copy{color:var(--on-field-soft);border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08)}
 .on-dark .copy:hover{border-color:var(--amber-bright);color:var(--amber-bright)}
-.hours{
-  margin-top:22px;font-family:var(--mono);font-size:12px;color:var(--ink-soft);
-  padding:12px 20px;border-radius:var(--r-pill);
-  background:var(--glass);border:1px solid var(--line);display:inline-block;
-}
 
 /* ---------- product detail ---------- */
 .product-layout{display:grid;gap:24px}
@@ -976,7 +964,7 @@ main:focus{outline:none}
   .soon span,.foot-bottom{font-size:12px}
   .num,.maker,.seal,.spec-pills dt,.field label,.foot h3,.seo-block > summary,
   .terms span,.terms span i,.plate dd,.crumbs,.note,
-  .on-request,.hours{font-size:12px}
+  .on-request{font-size:12px}
   .form-note{font-size:12.5px}
 }
 
@@ -1017,15 +1005,6 @@ main:focus{outline:none}
   .video-icon::after{border-width:12px 0 12px 20px}
   .video-info{padding:22px 20px}
 }
-
-/* ======================================================= service area */
-/* The card that sits after the branches: the districts reached from them. */
-.branch.area{border-style:dashed}
-.branch.area .kicker{
-  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--amber);
-}
-.branch.area .cta-row{margin-top:4px}
 
 /* ========================================================== fact ticker */
 /* A strip of checkable facts that runs under the dark band at the top of
@@ -1426,7 +1405,6 @@ main:focus{outline:none}
 
   /* the whole card is the link, so an arrow is enough to say so */
   .video-info .eyebrow{display:none}
-  .branch.area .btn{padding-inline:16px}
 
   .tiles{gap:10px}
   .tile{padding:16px 18px;gap:6px}
@@ -1435,15 +1413,6 @@ main:focus{outline:none}
   /* the dealership points repeat the support section just above */
   .voice-pic img{height:150px}
 
-  /* name and directions share a row; the district is in the address */
-  .branch-grid{gap:10px}
-  .branch{padding:16px 18px;gap:8px 12px}
-  .branch:not(.area){display:flex;flex-wrap:wrap;align-items:center}
-  .branch:not(.area) > *{order:2;flex:0 0 100%}
-  .branch:not(.area) > h3{order:0;flex:1 1 0;min-width:min-content}
-  .branch:not(.area) > .pill-link{order:1;flex:none;white-space:nowrap}
-  .branch:not(.head):not(.area) > .num{display:none}
-  .branch.head > .num{flex:none}
 
   .panel-brief .tel,.panel-brief .panel-address,.panel-brief .panel-map{display:none}
 
@@ -1758,3 +1727,39 @@ html[lang="ta"] .p-copy > .ta{display:none}
 html[lang="ta"] .s-steps h3,html[lang="ta"] .s-guide h3{font-size:19px;line-height:1.35}
 html[lang="ta"] .a-head h1{max-width:16em}
 @media (max-width:359px){html[lang="ta"] .p-copy h3,html[lang="ta"] .p-copy h2{font-size:16px}}
+
+/* ================================================= contact and branches */
+.c-direct{background:var(--field)}
+.c-direct .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 48px;padding-block:20px}
+.c-big{display:inline-flex;align-items:center;gap:12px;min-height:52px;color:var(--on-field);text-decoration:none;font-family:var(--display);font-weight:700;font-size:clamp(26px,2.5vw,34px);white-space:nowrap}
+.c-big .icon{width:26px;height:26px;color:var(--amber-bright)}
+.c-big:hover{color:var(--amber-bright)}
+.c-direct p{color:var(--on-field-soft)}
+.home .c-where{margin-bottom:28px}
+
+.b-shop address{font-style:normal;color:var(--ink-soft);margin:10px 0 6px}
+.b-shop h3{font-size:30px}
+.b-shop .h-tel{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:24px}
+.b-shop .h-map{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:16px;color:var(--field)}
+.b-kind{color:var(--ink-soft)}
+.on-dark .b-kind{color:var(--on-field-soft)}
+.b-main{display:grid;gap:18px;align-items:center;background:var(--field-deep);color:var(--on-field);border-radius:var(--r-md);padding:clamp(24px,3.4vw,48px)}
+.b-main h3{font-size:clamp(28px,3vw,42px)}
+.b-main address{color:var(--on-field);margin-bottom:0}
+.b-main .h-tel{color:var(--on-field);font-size:clamp(25px,2.4vw,32px)}
+.b-main .h-tel:hover{color:var(--amber-bright)}
+.b-main .btn{justify-self:start}
+@media (min-width:1000px){.b-main{grid-template-columns:1.5fr 1fr auto;gap:40px}}
+.b-shops{display:grid;gap:36px 28px;margin-top:40px;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr))}
+.b-shops .b-shop{border-top:3px solid var(--field);padding-top:16px;min-width:0}
+.b-area{background:var(--field-deep)}
+.b-area .h-end-img{opacity:.42}
+.b-area h2{margin-top:6px}
+@media (max-width:719px){.b-area .h-end-img{opacity:.25}}
+.b-area .lede{margin-top:16px;max-width:56ch}
+@media (max-width:719px){
+  .b-shops{gap:26px;margin-top:30px}
+  .b-shops h3{font-size:25px}
+}
+html[lang="ta"] .b-shop h3{font-size:21px}
+html[lang="ta"] .b-main h3{font-size:clamp(21px,2.2vw,29px)}
