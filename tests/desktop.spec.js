@@ -1550,3 +1550,62 @@ test('an enquiry never names a machine nobody chose', async ({ page }) => {
   await page.click('#enquiry button[type="submit"]');
   await expect(page.locator('#form-note')).toContainText('Machine: not decided yet');
 });
+
+/* The shop reads these counts to see which pages bring work in. */
+test('call, WhatsApp and enquiry taps are counted, and carry nothing personal', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.sent = [];
+    navigator.sendBeacon = (url, body) => { window.sent.push([url, body]); return true; };
+    window.open = () => ({});
+    // stay on the page: what is under test is the note, not the phone
+    addEventListener('click', (e) => { if (e.target.closest('a[href^="tel:"],a[href*="wa.me"]')) e.preventDefault(); });
+  });
+  const sent = () => page.evaluate(() => window.sent.map(([url, b]) => ({ url, ...JSON.parse(b) })));
+
+  await page.goto('/ta/');
+  await page.locator('main a[href^="tel:"]').first().click();
+  await page.locator('.card .card-price').first().click();
+  expect(await sent()).toEqual([
+    { url: '/api/click', kind: 'call', about: '+919042350451', page: '/ta/' },
+    { url: '/api/click', kind: 'whatsapp', about: 'blades', page: '/ta/' },
+  ]);
+
+  await page.goto('/products/blades.html');
+  await page.locator('.model a[href*="wa.me"]').first().click();
+  await page.locator('#enquiry [name="name"]').fill('Someone Private');
+  await page.locator('#enquiry [name="phone"]').fill('9000000000');
+  await page.locator('#enquiry [type="submit"]').click();
+  expect(await sent()).toEqual([
+    { url: '/api/click', kind: 'whatsapp', about: 'm-bull-power', page: '/products/blades' },
+    { url: '/api/click', kind: 'enquiry', about: '', page: '/products/blades' },
+  ]);
+});
+
+test('the counter keeps good taps, drops rubbish, and hides the totals', async () => {
+  const { onRequestPost, indiaDay } = await import('../functions/api/click.js');
+  const { onRequestGet, label } = await import('../functions/api/clicks.js');
+  const kept = [];
+  const CLICKS = { prepare: () => ({ bind: (...row) => ({ run: async () => { kept.push(row); } }) }) };
+  const post = (body, origin = 'https://shop.test') => onRequestPost({
+    env: { CLICKS },
+    request: new Request('https://shop.test/api/click', { method: 'POST', headers: { origin }, body: JSON.stringify(body) }),
+  });
+  const good = { kind: 'call', about: '+919042350451', page: '/' };
+  expect((await post(good)).status).toBe(204);
+  expect(kept).toEqual([[indiaDay(), 'call', '+919042350451', '/']]);
+  for (const bad of [
+    { ...good, kind: 'other' }, { ...good, page: '<script>' }, { ...good, about: 'a name typed in' }, { ...good, page: '/' + 'a'.repeat(500) },
+  ]) expect((await post(bad)).status).toBe(204);
+  expect((await post(good, 'https://elsewhere.test')).status).toBe(204);
+  expect(kept.length, 'only the real tap').toBe(1);
+  expect(indiaDay(Date.UTC(2026, 11, 31, 19)), 'half past midnight in Namakkal').toBe('2027-01-01');
+
+  const read = (env, key) => onRequestGet({ env, request: new Request('https://shop.test/api/clicks', { headers: key ? { authorization: `Bearer ${key}` } : {} }) });
+  expect((await read({ CLICKS, STATS_KEY: 'k' })).status).toBe(401);
+  expect((await read({ CLICKS, STATS_KEY: 'k' }, 'wrong')).status).toBe(401);
+  expect((await read({ CLICKS }, 'undefined')).status, 'no key set means closed, not open').toBe(401);
+  expect(label('+918807650277')).toContain('Myalampatti');
+  const { products } = await import('../src/data.mjs');
+  const { modelId } = await import('../src/layout.mjs');
+  for (const m of products.flatMap((p) => p.models)) expect(label(modelId(m.name))).toBe(m.name);
+});
