@@ -1728,12 +1728,12 @@ main:focus{outline:none}
    need smaller type to hold them, and a narrow phone goes back to one. */
 @media (max-width:719px){
   .plate,.badges,.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  :lang(ta) .badge{padding:11px 9px}
-  :lang(ta) .badge b{font-size:14px}
+  /* half a row is too narrow for the longest word in the promises */
+  :lang(ta) .badges{grid-template-columns:minmax(0,1fr)}
   :lang(ta) .foot-grid a{font-size:14px}
   .model--part .maker{padding-inline:10px;letter-spacing:.06em}
 }
 @media (max-width:350px){
-  :lang(ta) :is(.badges,.foot-grid){grid-template-columns:minmax(0,1fr)}
+  :lang(ta) .foot-grid{grid-template-columns:minmax(0,1fr)}
   .model--part .maker{white-space:normal}
 }
