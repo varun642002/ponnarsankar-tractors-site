@@ -318,6 +318,7 @@ function footer(depth, current) {
           <h3>Quick links</h3>
           <ul>${quickLinks}
             <li><a href="${p}brochure.html">Brochure <span class="pdf-note">4 pages, PDF</span></a></li>
+            <li><a href="${p}privacy.html">Privacy policy</a></li>
             <li><a href="${p}sitemap.xml">Sitemap</a></li></ul>
         </div>
         <div>

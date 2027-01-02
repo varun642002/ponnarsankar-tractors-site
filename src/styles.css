@@ -1795,3 +1795,8 @@ html[lang="ta"] .g-head h1{font-size:clamp(25px,2.8vw,40px)}
 html[lang="ta"] .home .guide-section h2{font-size:clamp(21px,2vw,28px)}
 html[lang="ta"] .home .g-title{font-size:clamp(23px,2.4vw,34px)}
 @media (max-width:359px){html[lang="ta"] .fold.g-table tr{grid-template-columns:1fr 2fr}html[lang="ta"] .g-table td:not(:first-child){font-size:12.5px}}
+
+/* The privacy page: one readable column, nothing to look at but the words. */
+.privacy > *{max-width:68ch}
+.privacy h2{font-size:clamp(22px,2.2vw,28px);margin-top:36px}
+.privacy p{margin-top:12px;line-height:1.65}

@@ -53,6 +53,7 @@ const pages = [
   ),
   rec('Advice', 'Guides written from the figures on our own product pages', 'guides.html', 'Page', 'help how to choose'),
   rec('Subsidy', subsidy.lede ?? 'The Tamil Nadu farm machinery subsidy, and what it asks for', 'subsidy.html', 'Page', 'government scheme மானியம் maaniyam'),
+  rec('Privacy policy', 'What we collect, why, and how to have it deleted', 'privacy.html', 'Page', 'data personal delete தனியுரிமை'),
   rec('Contact', 'Phone, WhatsApp and the enquiry form', 'contact.html', 'Page', 'call enquiry quote email'),
 ];
 
