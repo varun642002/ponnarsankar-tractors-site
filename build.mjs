@@ -12,6 +12,7 @@ import { productsIndex, productPage } from './src/pages/products.mjs';
 import { about } from './src/pages/about.mjs';
 import { branchesPage, contact } from './src/pages/branches.mjs';
 import { subsidyPage } from './src/pages/subsidy.mjs';
+import { privacyPage } from './src/pages/privacy.mjs';
 import { guidesIndex, guidePage } from './src/pages/guides.mjs';
 import { notFound } from './src/pages/not-found.mjs';
 import { brochure } from './src/pages/brochure.mjs';
@@ -40,6 +41,7 @@ const pages = [
   ['contact.html', contact(), '0.8'],
   ['guides.html', guidesIndex(), '0.8'],
   ['brochure.html', brochure(), '0.6'],
+  ['privacy.html', privacyPage(), '0.3'],
   ...products.map((p) => [`products/${p.slug}.html`, productPage(p), '0.9']),
   ...guides.map((g) => [`guides/${g.slug}.html`, guidePage(g), '0.7']),
 ];

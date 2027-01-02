@@ -25,6 +25,7 @@ const PAGES = [
   '/products/power-tiller.html',
   '/products/blades.html',
   '/subsidy.html',
+  '/privacy.html',
   '/branches.html',
   '/contact.html',
   '/about.html',
